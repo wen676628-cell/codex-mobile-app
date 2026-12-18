@@ -1,6 +1,21 @@
 import type { Theme } from "@openchamber/shared/themes";
 import { createContext } from "react";
 
+export type ThemeStyle = "ink" | "sand";
+
+export interface ThemeGlass {
+	thin: string;
+	regular: string;
+	thick: string;
+	border: string;
+	borderSubtle: string;
+	pill: string;
+	pillActive: string;
+	userBubble: string;
+	assistantBubble: string;
+	scrim: string;
+}
+
 export interface ThemeColors {
 	background: string;
 	foreground: string;
@@ -112,6 +127,8 @@ export interface ThemeContextValue {
 	isDark: boolean;
 	colors: ThemeColors;
 	variant: "light" | "dark";
+	themeStyle: ThemeStyle;
+	glass: ThemeGlass;
 }
 
 export const ThemeContext = createContext<ThemeContextValue | null>(null);

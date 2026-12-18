@@ -1340,8 +1340,8 @@ const styles = StyleSheet.create({
 		paddingTop: 8,
 	},
 	inputContainer: {
-		paddingHorizontal: 6, // px-1.5 - matches PWA mobile
-		paddingTop: 0,
-		paddingBottom: 8, // pb-2 - matches PWA mobile
+		paddingHorizontal: 10,
+		paddingTop: 6,
+		paddingBottom: 8,
 	},
 });

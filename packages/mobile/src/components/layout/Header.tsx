@@ -70,7 +70,7 @@ export function Header({
 	diffFileCount = 0,
 }: HeaderProps) {
 	const insets = useSafeAreaInsets();
-	const { colors } = useTheme();
+	const { colors, glass } = useTheme();
 
 	const showContextUsage =
 		activeTab === "chat" && contextUsage && contextUsage.totalTokens > 0;
@@ -87,8 +87,8 @@ export function Header({
 		<View
 			className={headerStyles.container({})}
 			style={{
-				backgroundColor: colors.background,
-				borderBottomColor: colors.border,
+				backgroundColor: glass.regular,
+				borderBottomColor: glass.borderSubtle,
 				borderBottomWidth: 1,
 				paddingTop: insets.top,
 			}}
@@ -102,6 +102,10 @@ export function Header({
 						size="icon-sm"
 						onPress={onSessionsPress || onMenuPress}
 						accessibilityLabel="Sessions"
+						style={{
+							backgroundColor: glass.thin,
+							borderRadius: 14,
+						}}
 					/>
 					{showContextUsage && (
 						<ContextUsageDisplay usage={contextUsage} size="compact" />
@@ -127,10 +131,13 @@ export function Header({
 										{
 											borderRadius: 10,
 											backgroundColor: isActive
-												? `${colors.primary}18`
-												: "transparent",
+												? glass.pillActive
+												: pressed
+													? glass.pill
+													: "transparent",
+											borderWidth: isActive ? 1 : 0,
+											borderColor: glass.borderSubtle,
 										},
-										pressed && { opacity: 0.65 },
 									]}
 									hitSlop={{ top: 8, right: 8, bottom: 8, left: 8 }}
 									accessibilityLabel={tab.label}
@@ -156,9 +163,9 @@ export function Header({
 											style={{
 												position: "absolute",
 												bottom: 3,
-												width: 14,
-												height: 2,
-												borderRadius: 1,
+												width: 16,
+												height: 2.5,
+												borderRadius: 2,
 												backgroundColor: colors.primary,
 											}}
 										/>

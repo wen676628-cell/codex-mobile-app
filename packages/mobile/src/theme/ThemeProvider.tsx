@@ -18,13 +18,23 @@ import {
 	type ThemeColors,
 	ThemeContext,
 	type ThemeContextValue,
+	type ThemeGlass,
+	type ThemeStyle,
 } from "./context";
+import { applyInkTheme, createInkGlass } from "./inkTheme";
+import { withOpacity } from "../utils/colors";
 
-export type { ThemeColors, ThemeContextValue } from "./context";
+export type {
+	ThemeColors,
+	ThemeContextValue,
+	ThemeGlass,
+	ThemeStyle,
+} from "./context";
 
 export type ThemeMode = "system" | "light" | "dark";
 
 const THEME_MODE_KEY = "@openchamber/theme-mode";
+const THEME_STYLE_KEY = "@openchamber/theme-style";
 
 interface ThemeModeContextValue {
 	themeMode: ThemeMode;
@@ -36,8 +46,37 @@ const ThemeModeContext = createContext<ThemeModeContextValue>({
 	setThemeMode: () => {},
 });
 
+interface ThemeStyleContextValue {
+	themeStyle: ThemeStyle;
+	setThemeStyle: (style: ThemeStyle) => void;
+}
+
+const ThemeStyleContext = createContext<ThemeStyleContextValue>({
+	themeStyle: "ink",
+	setThemeStyle: () => {},
+});
+
 export function useThemeMode() {
 	return useContext(ThemeModeContext);
+}
+
+export function useThemeStyle() {
+	return useContext(ThemeStyleContext);
+}
+
+function createSandGlass(colors: ThemeColors): ThemeGlass {
+	return {
+		thin: withOpacity(colors.card, 0.72),
+		regular: withOpacity(colors.card, 0.86),
+		thick: colors.card,
+		border: withOpacity(colors.border, 0.8),
+		borderSubtle: withOpacity(colors.border, 0.55),
+		pill: withOpacity(colors.primary, 0.1),
+		pillActive: withOpacity(colors.primary, 0.16),
+		userBubble: colors.chatUserMessageBackground,
+		assistantBubble: colors.chatAssistantMessageBackground,
+		scrim: withOpacity(colors.background, 0.4),
+	};
 }
 
 function createColors(theme: Theme): ThemeColors {
@@ -177,16 +216,23 @@ interface ThemeProviderProps {
 export function ThemeProvider({ children, forcedTheme }: ThemeProviderProps) {
 	const systemColorScheme = useColorScheme();
 	const [themeMode, setThemeModeState] = useState<ThemeMode>("system");
+	const [themeStyle, setThemeStyleState] = useState<ThemeStyle>("ink");
 	const [isLoaded, setIsLoaded] = useState(false);
 
 	useEffect(() => {
-		AsyncStorage.getItem(THEME_MODE_KEY).then((savedMode) => {
+		Promise.all([
+			AsyncStorage.getItem(THEME_MODE_KEY),
+			AsyncStorage.getItem(THEME_STYLE_KEY),
+		]).then(([savedMode, savedStyle]) => {
 			if (
 				savedMode === "system" ||
 				savedMode === "light" ||
 				savedMode === "dark"
 			) {
 				setThemeModeState(savedMode);
+			}
+			if (savedStyle === "ink" || savedStyle === "sand") {
+				setThemeStyleState(savedStyle);
 			}
 			setIsLoaded(true);
 		});
@@ -197,12 +243,25 @@ export function ThemeProvider({ children, forcedTheme }: ThemeProviderProps) {
 		AsyncStorage.setItem(THEME_MODE_KEY, mode);
 	}, []);
 
+	const setThemeStyle = useCallback((style: ThemeStyle) => {
+		setThemeStyleState(style);
+		AsyncStorage.setItem(THEME_STYLE_KEY, style);
+	}, []);
+
 	const themeModeValue = useMemo<ThemeModeContextValue>(
 		() => ({
 			themeMode,
 			setThemeMode,
 		}),
 		[themeMode, setThemeMode],
+	);
+
+	const themeStyleValue = useMemo<ThemeStyleContextValue>(
+		() => ({
+			themeStyle,
+			setThemeStyle,
+		}),
+		[themeStyle, setThemeStyle],
 	);
 
 	const value = useMemo<ThemeContextValue>(() => {
@@ -216,15 +275,25 @@ export function ThemeProvider({ children, forcedTheme }: ThemeProviderProps) {
 		}
 
 		const theme = isDark ? warmSandDarkTheme : warmSandLightTheme;
-		const colors = createColors(theme);
+		const baseColors = createColors(theme);
+		const colors =
+			themeStyle === "ink"
+				? applyInkTheme(baseColors, isDark)
+				: baseColors;
+		const glass =
+			themeStyle === "ink"
+				? createInkGlass(isDark)
+				: createSandGlass(baseColors);
 
 		return {
 			theme,
 			isDark,
 			colors,
 			variant: isDark ? "dark" : "light",
+			themeStyle,
+			glass,
 		};
-	}, [systemColorScheme, forcedTheme, themeMode]);
+	}, [systemColorScheme, forcedTheme, themeMode, themeStyle]);
 
 	if (!isLoaded) {
 		return null;
@@ -232,7 +301,9 @@ export function ThemeProvider({ children, forcedTheme }: ThemeProviderProps) {
 
 	return (
 		<ThemeModeContext.Provider value={themeModeValue}>
-			<ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
+			<ThemeStyleContext.Provider value={themeStyleValue}>
+				<ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
+			</ThemeStyleContext.Provider>
 		</ThemeModeContext.Provider>
 	);
 }

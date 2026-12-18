@@ -7,10 +7,17 @@ import {
 	Pressable,
 	Text,
 	TextInput,
+	useWindowDimensions,
 	View,
 } from "react-native";
-import { AiAgentIcon, CloseCircleIcon, SendIcon } from "@/components/icons";
-import { IconButton } from "@/components/ui";
+import {
+	AiAgentIcon,
+	BrainIcon,
+	ChevronDownIcon,
+	CloseCircleIcon,
+	SendIcon,
+	SparkleIcon,
+} from "@/components/icons";
 import { ProviderLogo } from "@/components/ui/ProviderLogo";
 import {
 	FontSizes,
@@ -363,7 +370,16 @@ function getPermissionModeColors(
 }
 
 // Agent badge component with color support and icon
-function AgentBadge({ name, color }: { name: string; color?: string }) {
+function AgentBadge({
+	name,
+	color,
+	compact,
+}: {
+	name: string;
+	color?: string;
+	compact: boolean;
+}) {
+	const { glass } = useTheme();
 	// Default agent colors based on name hash (matching desktop's getAgentColor)
 	const getAgentColor = (agentName: string) => {
 		if (color) return color;
@@ -392,11 +408,25 @@ function AgentBadge({ name, color }: { name: string; color?: string }) {
 	const capitalizedName = name.charAt(0).toUpperCase() + name.slice(1);
 
 	return (
-		<View className={chatInputStyles.agentBadgeContainer({})}>
+		<View
+			className={chatInputStyles.agentBadgeContainer({})}
+			style={{
+				paddingHorizontal: compact ? 6 : 8,
+				paddingVertical: compact ? 6 : 5,
+				borderRadius: 999,
+				borderWidth: 1,
+				borderColor: glass.borderSubtle,
+				backgroundColor: glass.thin,
+			}}
+		>
 			<AiAgentIcon size={14} color={badgeColor} />
-			<Text style={[typography.micro, fontStyle("500"), { color: badgeColor }]}>
-				{capitalizedName}
-			</Text>
+			{!compact && (
+				<Text
+					style={[typography.micro, fontStyle("500"), { color: badgeColor }]}
+				>
+					{capitalizedName}
+				</Text>
+			)}
 		</View>
 	);
 }
@@ -431,7 +461,10 @@ export function ChatInput({
 		(hasActiveSession
 			? DEFAULT_PLACEHOLDER_ACTIVE
 			: DEFAULT_PLACEHOLDER_INACTIVE);
-	const { colors, isDark } = useTheme();
+	const { colors, isDark, glass, themeStyle } = useTheme();
+	const { width } = useWindowDimensions();
+	const compact = width < 360;
+	const iconOnlyAgent = width < 430;
 	const permissionColors = getPermissionModeColors(permissionMode, colors);
 	const inputRef = useRef<TextInput>(null);
 
@@ -443,6 +476,7 @@ export function ChatInput({
 	const [autocompleteItems, setAutocompleteItems] = useState<
 		AutocompleteItem[]
 	>([]);
+	const [isFocused, setIsFocused] = useState(false);
 	const [, setCursorPosition] = useState(0);
 	const draftRequestId = draftRequest?.id;
 	const draftRequestText = draftRequest?.text;
@@ -689,15 +723,26 @@ export function ChatInput({
 			<View
 				className={chatInputStyles.inputContainer({})}
 				style={{
-					borderColor: permissionColors?.border ?? colors.border,
-					borderWidth: 1,
-					backgroundColor: inputBackground,
+					borderColor:
+						permissionColors?.border ??
+						(isFocused ? colors.primary : glass.border),
+					borderWidth: isFocused && !permissionColors ? 1.5 : 1,
+					borderRadius: 22,
+					backgroundColor:
+						themeStyle === "ink" ? glass.regular : inputBackground,
+					shadowColor: colors.foreground,
+					shadowOffset: { width: 0, height: 5 },
+					shadowOpacity: isDark ? 0.22 : 0.06,
+					shadowRadius: 18,
+					elevation: 4,
 				}}
 			>
 				<TextInput
 					ref={inputRef}
 					value={text}
 					onChangeText={handleTextChange}
+					onFocus={() => setIsFocused(true)}
+					onBlur={() => setIsFocused(false)}
 					onSelectionChange={(e) =>
 						setCursorPosition(e.nativeEvent.selection.start)
 					}
@@ -713,7 +758,14 @@ export function ChatInput({
 					]}
 				/>
 
-				<View className={chatInputStyles.toolbar({})}>
+				<View
+					className={chatInputStyles.toolbar({})}
+					style={
+						compact
+							? { gap: 4, paddingHorizontal: 4, paddingVertical: 6 }
+							: undefined
+					}
+				>
 					<View className={chatInputStyles.toolbarLeftSection({})}>
 						{allowAttachments && (
 							<View className={chatInputStyles.toolbarButton({})}>
@@ -726,7 +778,10 @@ export function ChatInput({
 					</View>
 
 					{/* Right section: Model + Agent + Send (flex-1) */}
-					<View className={chatInputStyles.toolbarRightSection({})}>
+					<View
+						className={chatInputStyles.toolbarRightSection({})}
+						style={compact ? { gap: 4 } : undefined}
+					>
 						{onReasoningPress && reasoningEffort && (
 							<Pressable
 								onPress={() => {
@@ -735,24 +790,35 @@ export function ChatInput({
 								}}
 								style={({ pressed }) => [
 									{
-										paddingHorizontal: 8,
-										paddingVertical: 4,
-										borderRadius: 6,
-										backgroundColor: `${colors.primary}1A`,
+										flexDirection: "row",
+										alignItems: "center",
+										gap: 5,
+										paddingHorizontal: compact ? 6 : 9,
+										paddingVertical: compact ? 4 : 5,
+										borderRadius: 999,
+										borderWidth: 1,
+										borderColor: glass.borderSubtle,
+										backgroundColor: glass.thin,
 									},
-									pressed && { opacity: 0.7 },
+									pressed && { opacity: 0.72 },
 								]}
 								accessibilityLabel={`Reasoning effort ${reasoningEffort}`}
+								accessibilityRole="button"
 							>
+								<BrainIcon
+									size={13}
+									color={compact ? colors.primary : colors.foreground}
+								/>
 								<Text
 									style={[
 										typography.micro,
 										fontStyle("600"),
-										{ color: colors.primary },
+										{ color: colors.foreground },
 									]}
 								>
 									{reasoningEffort}
 								</Text>
+								<ChevronDownIcon size={11} color={colors.mutedForeground} />
 							</Pressable>
 						)}
 						{/* Model selector (flex-1 with overflow hidden) */}
@@ -761,14 +827,31 @@ export function ChatInput({
 							<Pressable
 								onPress={handleModelPress}
 								className={chatInputStyles.modelSelector({})}
-								style={({ pressed }) =>
-									pressed && onModelPress ? { opacity: 0.7 } : undefined
-								}
+								style={({ pressed }) => [
+									{
+										paddingHorizontal: compact ? 6 : 8,
+										paddingVertical: compact ? 4 : 5,
+										borderRadius: 999,
+										borderWidth: 1,
+										borderColor: glass.borderSubtle,
+										backgroundColor: glass.thin,
+									},
+									pressed && onModelPress ? { opacity: 0.72 } : undefined,
+								]}
 								disabled={!onModelPress}
+								accessibilityRole="button"
+								accessibilityLabel={
+									modelInfo
+										? `Change model, current ${modelInfo.modelName}`
+										: "Select model"
+								}
 							>
 								{modelInfo ? (
 									<>
-										<ProviderLogo providerId={modelInfo.providerId} size={14} />
+										<ProviderLogo
+											providerId={modelInfo.providerId}
+											size={compact ? 12 : 14}
+										/>
 										<Text
 											style={[
 												typography.micro,
@@ -780,18 +863,32 @@ export function ChatInput({
 										>
 											{modelInfo.modelName}
 										</Text>
+										<ChevronDownIcon
+											size={11}
+											color={colors.mutedForeground}
+										/>
 									</>
 								) : (
-									<Text
-										style={[
-											typography.micro,
-											fontStyle("500"),
-											{ color: colors.mutedForeground },
-										]}
-										numberOfLines={1}
-									>
-										Select model
-									</Text>
+									<>
+										<SparkleIcon
+											size={13}
+											color={colors.mutedForeground}
+										/>
+										<Text
+											style={[
+												typography.micro,
+												fontStyle("500"),
+												{ color: colors.mutedForeground },
+											]}
+											numberOfLines={1}
+										>
+											Select model
+										</Text>
+										<ChevronDownIcon
+											size={11}
+											color={colors.mutedForeground}
+										/>
+									</>
 								)}
 							</Pressable>
 						</View>
@@ -807,29 +904,53 @@ export function ChatInput({
 								}}
 								disabled={!onAgentPress}
 								className={chatInputStyles.agentPressable({})}
+								accessibilityRole="button"
+								accessibilityLabel={`Select agent ${activeAgent.name}`}
 							>
-								<AgentBadge name={activeAgent.name} color={activeAgent.color} />
+								<AgentBadge
+									name={activeAgent.name}
+									color={activeAgent.color}
+									compact={iconOnlyAgent}
+								/>
 							</Pressable>
 						)}
 
 						{/* Send/Stop button (flex-shrink-0) */}
-						<IconButton
-							icon={
-								isLoading ? (
-									<CloseCircleIcon color={colors.destructive} size={20} />
-								) : (
-									<SendIcon
-										color={canSend ? colors.primary : colors.mutedForeground}
-										size={20}
-									/>
-								)
-							}
-							variant="ghost"
-							size="icon-md"
+						<Pressable
 							onPress={handleSend}
-							isDisabled={!canSend && !isLoading}
+							disabled={!canSend && !isLoading}
+							accessibilityRole="button"
 							accessibilityLabel={isLoading ? "Stop" : "Send message"}
-						/>
+							accessibilityState={{ disabled: !canSend && !isLoading }}
+							style={({ pressed }) => ({
+								width: compact ? 40 : 44,
+								height: compact ? 40 : 44,
+								borderRadius: compact ? 20 : 22,
+								alignItems: "center",
+								justifyContent: "center",
+								backgroundColor: isLoading
+									? withOpacity(colors.destructive, 0.16)
+									: canSend
+										? colors.primary
+										: glass.thin,
+								borderWidth: 1,
+								borderColor: isLoading
+									? colors.errorBorder
+									: canSend
+										? colors.primary
+										: glass.borderSubtle,
+								opacity: pressed ? 0.72 : !canSend && !isLoading ? 0.58 : 1,
+							})}
+						>
+							{isLoading ? (
+								<CloseCircleIcon color={colors.destructive} size={20} />
+							) : (
+								<SendIcon
+									color={canSend ? colors.primaryForeground : colors.mutedForeground}
+									size={20}
+								/>
+							)}
+						</Pressable>
 					</View>
 				</View>
 			</View>

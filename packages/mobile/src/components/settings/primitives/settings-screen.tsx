@@ -28,7 +28,7 @@ export function SettingsScreen({
   className,
   style,
 }: SettingsScreenProps) {
-  const { colors } = useTheme();
+  const { colors, glass } = useTheme();
   const insets = useSafeAreaInsets();
 
   const handleBack = () => {
@@ -73,7 +73,8 @@ export function SettingsScreen({
         className={headerClassName}
         style={{
           paddingTop: insets.top + Spacing[2],
-          borderBottomColor: colors.border,
+          backgroundColor: glass.regular,
+          borderBottomColor: glass.borderSubtle,
         }}
       >
         <Pressable

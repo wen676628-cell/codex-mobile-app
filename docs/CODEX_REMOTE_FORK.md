@@ -48,9 +48,12 @@ This fork adapts the React Native / Expo mobile shell from
   upstream account by accident. Incoming `codexremote://pair?...` OS links are
   handled by `app/pair.tsx`.
 - Replaced the OpenCode/OpenChamber app icon, favicon, splash artwork,
-  notification icon and adaptive icon with the Codex mark from the locally
-  installed Codex app. The same mark is used by onboarding, splash and the
-  empty-chat state; assistant responses show a Codex badge.
+  notification icon and adaptive icon with the operator-supplied blue-purple
+  cloud terminal mark. The same mark is used by onboarding, splash and the
+  empty-chat state; assistant responses show the matching Codex badge. OpenAI
+  and Codex model/provider marks now use the local transparent
+  `assets/provider-openai.png` so the old ChatGPT swirl is no longer shown in
+  the composer, model picker, provider settings, or message headers.
 - UI/interaction polish: active-tab pill + underline, green Codex agent badge,
   cleaner Files view (hidden/build folders filtered), and Settings shows the
   connected Bridge host footer.
@@ -79,6 +82,29 @@ This fork adapts the React Native / Expo mobile shell from
   and both the Sessions running pulse and Working shimmer stop when the OS
   Reduce Motion preference is enabled. Their text and status indicators remain
   visible in the reduced-motion state.
+- **Ekko Studio-inspired Codex Ink theme:** the extracted Ekko Studio Warm/Ink
+  tokens were adapted into a selectable `Codex Ink` surface language while
+  keeping `Warm Sand` as a classic option. Appearance now previews both
+  palettes and persists the choice. Ink adds layered glass tokens for the
+  header, composer, settings groups, Bridge health card, and quick-start
+  surfaces, plus neutral monochrome primary controls and Ekko-derived code,
+  diff, success, warning, and error colors.
+- **Chat and compact-phone polish:** the empty state uses a gradient hero card,
+  glass context chips, and quick-start cards with accent rails and press
+  feedback. The composer uses a larger glass surface, pill controls, a semantic
+  icon set, and a solid send action. At widths below 360 points the agent
+  badge collapses to its icon and toolbar spacing tightens so the full model
+  name and all three quick starts remain visible on a 320-point phone.
+- **Expressive icon language:** workspace, model, and reasoning context chips
+  use folder, sparkle, and brain icons. The composer triggers now pair the
+  provider logo with a model chevron, the reasoning brain icon with effort
+  copy and a chevron, and the agent icon with an accessible selector. The
+  reasoning sheet uses effort-colored brain rows and descriptions, the model
+  sheet auto-expands the current provider so models are visible immediately,
+  and the agent sheet is a custom modal with agent avatars, descriptions, and
+  check marks. Provider logos show an immediate circular monogram while remote
+  SVGs load, so model rows never collapse to an unexplained blank. Composer
+  focus uses the Border/primary token instead of a browser outline.
 
 ## Run
 
@@ -116,7 +142,8 @@ session, send message, streamed assistant/tool output, model picker, approval
 cards, reasoning-effort picker, stop/interrupt, per-session diff viewer with
 file statistics, read-only workspace file browsing, file quick-find with
 folder reveal/copy-path, editable quick starts, session search and running
-indicators, a recoverable Bridge health panel and Reduce Motion support.
+indicators, a recoverable Bridge health panel, selectable Codex Ink / Warm Sand
+visual themes, compact 320-point layouts, and Reduce Motion support.
 
 OpenCode-only surfaces remain unported: terminal, Git write actions,
 attachments, session rename/delete/share/fork/revert, push notifications and

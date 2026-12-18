@@ -1,7 +1,15 @@
 import { useCallback, useState, useEffect } from "react";
-import { View, Text, type ViewStyle, type StyleProp } from "react-native";
+import {
+	Image,
+	StyleSheet,
+	View,
+	Text,
+	type ViewStyle,
+	type StyleProp,
+} from "react-native";
 import { SvgUri } from "react-native-svg";
 import { useTheme, typography, fontStyle } from "@/theme";
+import { withOpacity } from "@/utils/colors";
 
 interface ProviderLogoProps {
   providerId: string;
@@ -64,32 +72,101 @@ export function ProviderLogo({ providerId, size = 16, style, onLoad, onError }: 
     return null;
   }
 
+  const normalizedId = providerId.toLowerCase();
+  if (normalizedId.includes("openai") || normalizedId.includes("codex")) {
+    return (
+      <View style={[{ width: size, height: size }, style]}>
+        <Image
+          source={require("../../../assets/provider-openai.png")}
+          style={{ width: size, height: size }}
+          resizeMode="contain"
+          accessibilityIgnoresInvertColors
+        />
+      </View>
+    );
+  }
+
   // Show fallback symbol if error
   if (hasError) {
+    const fallbackSymbol = getProviderSymbol(providerId);
     return (
-      <View style={[{ width: size, height: size, alignItems: "center", justifyContent: "center" }, style]}>
-        <Text style={[typography.micro, fontStyle("600"), { color: colors.foreground, fontSize: size * 0.6 }]}>
-          {getProviderSymbol(providerId)}
+      <View
+        style={[
+          {
+            width: size,
+            height: size,
+            alignItems: "center",
+            justifyContent: "center",
+            borderRadius: size / 2,
+            backgroundColor: withOpacity(colors.primary, 0.12),
+          },
+          style,
+        ]}
+      >
+        <Text
+          style={[
+            typography.micro,
+            fontStyle("700"),
+            {
+              color: colors.foreground,
+              fontSize: size * (fallbackSymbol.length > 1 ? 0.5 : 0.78),
+            },
+          ]}
+        >
+          {fallbackSymbol}
         </Text>
       </View>
     );
   }
 
-  const normalizedId = providerId.toLowerCase();
   const logoUrl = `https://models.dev/logos/${normalizedId}.svg`;
   const fillColor = colors.foreground;
+  const fallbackSymbol = getProviderSymbol(providerId);
 
   return (
-    <View style={[{ width: size, height: size }, style]}>
-      <SvgUri
-        uri={logoUrl}
-        width={size}
-        height={size}
-        fill={fillColor}
-        color={fillColor}
-        onLoad={handleLoad}
-        onError={handleError}
-      />
+    <View
+      style={[
+        {
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: isLoaded
+            ? "transparent"
+            : withOpacity(colors.primary, 0.12),
+        },
+        style,
+      ]}
+    >
+      {!isLoaded && (
+        <Text
+          style={[
+            typography.micro,
+            fontStyle("700"),
+            {
+              color: colors.foreground,
+              fontSize: size * (fallbackSymbol.length > 1 ? 0.5 : 0.78),
+            },
+          ]}
+        >
+          {fallbackSymbol}
+        </Text>
+      )}
+      <View
+        pointerEvents="none"
+        style={[StyleSheet.absoluteFillObject, { opacity: isLoaded ? 1 : 0 }]}
+      >
+        <SvgUri
+          uri={logoUrl}
+          width={size}
+          height={size}
+          fill={fillColor}
+          color={fillColor}
+          onLoad={handleLoad}
+          onError={handleError}
+        />
+      </View>
     </View>
   );
 }

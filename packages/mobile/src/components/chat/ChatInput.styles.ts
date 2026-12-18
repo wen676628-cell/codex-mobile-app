@@ -28,12 +28,12 @@ const inputContainer = tv({
 });
 
 const textInput = tv({
-	base: "min-h-[52px] max-h-[140px] px-3 py-2.5",
+	base: "min-h-[56px] max-h-[148px] px-3.5 py-3 outline-none",
 	variants: {},
 });
 
 const toolbar = tv({
-	base: "flex-row items-center justify-between px-1.5 py-1.5 gap-1.5",
+	base: "flex-row items-center justify-between px-2 py-2 gap-2",
 	variants: {},
 });
 
@@ -49,7 +49,7 @@ const toolbarRightSection = tv({
 });
 
 const toolbarButton = tv({
-	base: "w-10 h-10 items-center justify-center rounded-lg shrink-0",
+	base: "w-10 h-10 items-center justify-center rounded-xl shrink-0",
 	variants: {},
 });
 

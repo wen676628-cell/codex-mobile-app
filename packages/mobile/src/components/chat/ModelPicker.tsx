@@ -14,6 +14,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
 	BrainIcon,
+	CheckIcon,
 	ChevronDownIcon,
 	ChevronRightIcon,
 	ClockIcon,
@@ -179,6 +180,11 @@ function ProviderHeader({
 	return (
 		<Pressable
 			onPress={onPress}
+			accessibilityRole="button"
+			accessibilityLabel={`${providerName} provider${
+				isCurrent ? ", current" : ""
+			}${isExpanded ? ", expanded" : ", collapsed"}`}
+			accessibilityState={{ expanded: isExpanded }}
 			style={({ pressed }) => ({
 				flexDirection: "row",
 				alignItems: "center",
@@ -301,6 +307,11 @@ function ModelRow({
 	return (
 		<Pressable
 			onPress={onSelect}
+			accessibilityRole="button"
+			accessibilityLabel={`${displayName} model${
+				isSelected ? ", selected" : ""
+			}`}
+			accessibilityState={{ selected: isSelected }}
 			style={({ pressed }) => ({
 				flexDirection: "row",
 				alignItems: "center",
@@ -322,9 +333,10 @@ function ModelRow({
 					minWidth: 0,
 				}}
 			>
-				{showProviderIcon && (
-					<ProviderLogoWithFallback providerId={providerId} size={12} />
-				)}
+				<ProviderLogoWithFallback
+					providerId={providerId}
+					size={showProviderIcon ? 12 : 14}
+				/>
 				<Text
 					style={[
 						typography.body,
@@ -353,14 +365,7 @@ function ModelRow({
 			<View style={{ flexDirection: "row", alignItems: "center", gap: Spacing[1.5] }}>
 				<CapabilityIcons model={model} />
 				{isSelected && (
-					<View
-						style={{
-							width: 8,
-							height: 8,
-							borderRadius: 4,
-							backgroundColor: colors.primary,
-						}}
-					/>
+					<CheckIcon size={16} color={colors.primary} />
 				)}
 				{onToggleFavorite && (
 					<Pressable
@@ -413,11 +418,11 @@ export function ModelPicker({
 	onToggleFavorite,
 	recentModels = [],
 }: ModelPickerProps) {
-	const { colors, isDark } = useTheme();
+	const { colors, isDark, glass } = useTheme();
 	const insets = useSafeAreaInsets();
 	const [searchQuery, setSearchQuery] = useState("");
 	const [expandedProviders, setExpandedProviders] = useState<Set<string>>(
-		new Set(),
+		() => new Set(currentProviderId ? [currentProviderId] : []),
 	);
 	const searchInputRef = useRef<TextInput>(null);
 
@@ -427,6 +432,14 @@ export function ModelPicker({
 	// Handle visibility changes and animations
 	useEffect(() => {
 		if (visible) {
+			if (currentProviderId) {
+				setExpandedProviders((previous) => {
+					if (previous.has(currentProviderId)) return previous;
+					const next = new Set(previous);
+					next.add(currentProviderId);
+					return next;
+				});
+			}
 			Animated.timing(fadeAnim, {
 				toValue: 1,
 				duration: 200,
@@ -436,7 +449,7 @@ export function ModelPicker({
 			fadeAnim.setValue(0);
 			setSearchQuery("");
 		}
-	}, [visible, fadeAnim]);
+	}, [visible, fadeAnim, currentProviderId]);
 
 	// Filter to only show providers that are enabled and have models
 	const availableProviders = useMemo(
@@ -623,7 +636,9 @@ export function ModelPicker({
 							<Pressable
 								style={{
 									flex: 1,
-									backgroundColor: colors.background,
+									backgroundColor: colors.card,
+									borderWidth: 1,
+									borderColor: glass.border,
 									borderRadius: Radius.xl,
 									marginVertical: Spacing[4],
 									overflow: "hidden",
@@ -644,7 +659,7 @@ export function ModelPicker({
 										paddingTop: Spacing[4],
 										paddingBottom: Spacing[3],
 										borderBottomWidth: 1,
-										borderBottomColor: colors.border,
+										borderBottomColor: glass.borderSubtle,
 									}}
 								>
 									<Text
@@ -659,6 +674,8 @@ export function ModelPicker({
 									<Pressable
 										onPress={handleClose}
 										hitSlop={12}
+										accessibilityRole="button"
+										accessibilityLabel="Close model picker"
 										style={({ pressed }) => ({
 											padding: Spacing[2],
 											borderRadius: Radius.full,
@@ -685,7 +702,9 @@ export function ModelPicker({
 											paddingHorizontal: Spacing[3],
 											height: 44,
 											borderRadius: Radius.lg,
-											backgroundColor: colors.muted,
+											borderWidth: 1,
+											borderColor: glass.borderSubtle,
+											backgroundColor: glass.thin,
 										}}
 									>
 										<SearchIcon size={16} color={colors.mutedForeground} />

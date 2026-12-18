@@ -1,7 +1,16 @@
 export { useColors, useTheme } from "./hooks";
 export { Radius, SemanticSpacing, Spacing } from "./spacing";
-export type { ThemeColors, ThemeContextValue } from "./ThemeProvider";
-export { ThemeProvider } from "./ThemeProvider";
+export type {
+	ThemeColors,
+	ThemeContextValue,
+	ThemeGlass,
+	ThemeStyle,
+} from "./ThemeProvider";
+export {
+	ThemeProvider,
+	useThemeMode,
+	useThemeStyle,
+} from "./ThemeProvider";
 export { FontFamily, FontSize, FontWeight, LineHeight } from "./typography";
 export {
 	FixedLineHeights,

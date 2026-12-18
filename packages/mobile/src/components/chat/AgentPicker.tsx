@@ -1,17 +1,22 @@
-import BottomSheet, {
-	BottomSheetBackdrop,
-	type BottomSheetBackdropProps,
-	BottomSheetScrollView,
-} from "@gorhom/bottom-sheet";
 import * as Haptics from "expo-haptics";
-import { useCallback, useEffect, useMemo, useRef } from "react";
-import { Text, View } from "react-native";
-import { TouchableOpacity } from "react-native-gesture-handler";
+import { useCallback, useMemo } from "react";
+import {
+	Modal,
+	Pressable,
+	ScrollView,
+	StyleSheet,
+	Text,
+	View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { CheckIcon } from "@/components/icons";
-import { Button } from "@/components/ui";
-import { fontStyle, Spacing, typography, useTheme } from "@/theme";
-import { OPACITY, withOpacity } from "@/utils/colors";
+import {
+	AiAgentIcon,
+	CheckIcon,
+	ChevronRightIcon,
+	XIcon,
+} from "@/components/icons";
+import { fontStyle, Radius, Spacing, typography, useTheme } from "@/theme";
+import { withOpacity } from "@/utils/colors";
 
 export interface Agent {
 	name: string;
@@ -42,165 +47,295 @@ export function AgentPicker({
 	visible,
 	onClose,
 }: AgentPickerProps) {
-	const { colors, isDark } = useTheme();
+	const { colors, glass } = useTheme();
 	const insets = useSafeAreaInsets();
-	const sheetRef = useRef<BottomSheet>(null);
-	const snapPoints = useMemo(() => ["68%", "92%"], []);
 	const agentPalette = [
 		colors.info,
 		colors.success,
 		colors.warning,
 		colors.destructive,
 		colors.primary,
-		colors.infoForeground,
-		colors.successForeground,
-		colors.warningForeground,
 	];
 
-	const primaryAgents = agents.filter(
-		(agent) => agent.mode === "primary" || agent.mode === "all" || !agent.mode,
+	const primaryAgents = useMemo(
+		() =>
+			agents.filter(
+				(agent) =>
+					agent.mode === "primary" || agent.mode === "all" || !agent.mode,
+			),
+		[agents],
 	);
-
-	useEffect(() => {
-		if (visible) {
-			sheetRef.current?.snapToIndex(0);
-		} else {
-			sheetRef.current?.close();
-		}
-	}, [visible]);
 
 	const handleAgentSelect = useCallback(
 		(agentName: string) => {
-			Haptics.selectionAsync();
+			Haptics.selectionAsync().catch(() => {});
 			onAgentChange(agentName);
-			sheetRef.current?.close();
+			onClose();
 		},
-		[onAgentChange],
-	);
-
-	const handleChange = useCallback(
-		(index: number) => {
-			if (index === 0) {
-				Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-			}
-			if (index === -1) {
-				Haptics.selectionAsync().catch(() => {});
-				onClose();
-			}
-		},
-		[onClose],
-	);
-
-	const renderBackdrop = useCallback(
-		(backdropProps: BottomSheetBackdropProps) => (
-			<BottomSheetBackdrop
-				{...backdropProps}
-				disappearsOnIndex={-1}
-				appearsOnIndex={0}
-				pressBehavior="close"
-				opacity={0.55}
-			/>
-		),
-		[],
+		[onAgentChange, onClose],
 	);
 
 	return (
-		<BottomSheet
-			ref={sheetRef}
-			index={-1}
-			snapPoints={snapPoints}
-			enablePanDownToClose
-			backdropComponent={renderBackdrop}
-			onChange={handleChange}
-			bottomInset={insets.bottom + 8}
-			keyboardBehavior="interactive"
-			keyboardBlurBehavior="restore"
-			backgroundStyle={{
-				backgroundColor: withOpacity(colors.background, isDark ? 0.95 : 0.98),
-				borderColor: withOpacity(colors.border, OPACITY.overlay),
-				borderWidth: 1,
-				borderRadius: 26,
-				overflow: "hidden",
-			}}
-			handleIndicatorStyle={{
-				backgroundColor: withOpacity(colors.mutedForeground, 0.9),
-				width: 48,
-				height: 5,
-				borderRadius: 999,
-			}}
-			style={{ zIndex: 1000, elevation: 20 }}
+		<Modal
+			visible={visible}
+			transparent
+			animationType="fade"
+			onRequestClose={onClose}
+			statusBarTranslucent
 		>
-			<View className="px-4 pt-2 pb-3 flex-row items-center justify-between">
-				<Text style={[typography.uiHeader, { color: colors.foreground }]}>
-					Select agent
-				</Text>
-				<Button
-					variant="muted"
-					size="sm"
-					onPress={() => sheetRef.current?.close()}
+			<Pressable style={styles.backdrop} onPress={onClose}>
+				<Pressable
+					onPress={(event) => event.stopPropagation()}
+					style={[
+						styles.sheet,
+						{
+							backgroundColor: colors.card,
+							borderColor: glass.border,
+							paddingBottom: insets.bottom + 16,
+						},
+					]}
 				>
-					<Button.Label>Done</Button.Label>
-				</Button>
-			</View>
+					<View
+						style={[
+							styles.handle,
+							{
+								backgroundColor: withOpacity(
+									colors.mutedForeground,
+									0.5,
+								),
+							},
+						]}
+					/>
 
-			<BottomSheetScrollView
-				contentContainerStyle={{
-					paddingHorizontal: Spacing[4],
-					paddingBottom: Math.max(Spacing[6], insets.bottom + Spacing[4]),
-					gap: Spacing[3],
-				}}
-			>
-				{primaryAgents.map((agent) => {
-					const isSelected = agent.name === currentAgentName;
-					const agentColor = getAgentColor(agent.name, agentPalette);
-
-					return (
-						<TouchableOpacity
-							key={agent.name}
-							onPress={() => handleAgentSelect(agent.name)}
-							className="flex-row items-center justify-between p-3.5 rounded-xl border"
-							style={{
-								backgroundColor: isSelected
-									? withOpacity(agentColor, OPACITY.active)
-									: colors.card,
-								borderColor: isSelected ? agentColor : colors.border,
-							}}
-							accessibilityRole="button"
+					<View style={styles.header}>
+						<View
+							style={[
+								styles.headerIcon,
+								{ backgroundColor: colors.primaryMuted },
+							]}
 						>
-							<View className="flex-1 mr-3">
-								<View className="flex-row items-center gap-2">
-									<View
-										className="w-2 h-2 rounded-full"
-										style={{ backgroundColor: agentColor }}
-									/>
-									<Text
-										style={[
-											typography.uiLabel,
-											{ color: isSelected ? agentColor : colors.foreground },
-											fontStyle("600"),
-										]}
-									>
-										{agent.name.charAt(0).toUpperCase() + agent.name.slice(1)}
-									</Text>
-								</View>
-								{agent.description && (
-									<Text
-										className="mt-1"
-										style={[
-											typography.micro,
-											{ color: colors.mutedForeground },
-										]}
-										numberOfLines={2}
-									>
-										{agent.description}
-									</Text>
-								)}
+							<AiAgentIcon size={20} color={colors.primary} />
+						</View>
+						<View style={styles.headerCopy}>
+							<Text
+								accessibilityRole="header"
+								style={[
+									typography.uiLabel,
+									fontStyle("600"),
+									{ color: colors.foreground },
+								]}
+							>
+								Select agent
+							</Text>
+							<Text
+								style={[
+									typography.micro,
+									{ color: colors.mutedForeground, marginTop: 2 },
+								]}
+							>
+								Choose which agent should handle this session.
+							</Text>
+						</View>
+						<Pressable
+							onPress={onClose}
+							hitSlop={10}
+							accessibilityRole="button"
+							accessibilityLabel="Close agent picker"
+							style={({ pressed }) => ({
+								width: 40,
+								height: 40,
+								borderRadius: 20,
+								alignItems: "center",
+								justifyContent: "center",
+								backgroundColor: pressed ? glass.pill : glass.thin,
+								borderWidth: 1,
+								borderColor: glass.borderSubtle,
+							})}
+						>
+							<XIcon size={18} color={colors.mutedForeground} />
+						</Pressable>
+					</View>
+
+					<ScrollView
+						style={styles.list}
+						contentContainerStyle={styles.listContent}
+						showsVerticalScrollIndicator={false}
+					>
+						{primaryAgents.length === 0 ? (
+							<View
+								style={[
+									styles.empty,
+									{
+										backgroundColor: glass.thin,
+										borderColor: glass.borderSubtle,
+									},
+								]}
+							>
+								<Text
+									style={[
+										typography.meta,
+										{ color: colors.mutedForeground },
+									]}
+								>
+									No agents are available for this session.
+								</Text>
 							</View>
-							{isSelected && <CheckIcon size={18} color={agentColor} />}
-						</TouchableOpacity>
-					);
-				})}
-			</BottomSheetScrollView>
-		</BottomSheet>
+						) : (
+							primaryAgents.map((agent) => {
+								const isSelected = agent.name === currentAgentName;
+								const agentColor = getAgentColor(
+									agent.name,
+									agentPalette,
+								);
+								const displayName =
+									agent.name.charAt(0).toUpperCase() +
+									agent.name.slice(1);
+								return (
+									<Pressable
+										key={agent.name}
+										onPress={() => handleAgentSelect(agent.name)}
+										accessibilityRole="button"
+										accessibilityLabel={`${displayName} agent${
+											agent.description
+												? `. ${agent.description}`
+												: ""
+										}`}
+										accessibilityState={{ selected: isSelected }}
+										style={({ pressed }) => ({
+											flexDirection: "row",
+											alignItems: "center",
+											gap: Spacing[3],
+											minHeight: 62,
+											paddingHorizontal: Spacing[3],
+											paddingVertical: Spacing[2.5],
+											borderRadius: Radius.xl,
+											borderWidth: 1,
+											borderColor: isSelected
+												? agentColor
+												: glass.borderSubtle,
+											backgroundColor: isSelected
+												? withOpacity(agentColor, 0.1)
+												: pressed
+													? glass.pill
+													: glass.thin,
+											opacity: pressed ? 0.78 : 1,
+										})}
+									>
+										<View
+											style={{
+												width: 38,
+												height: 38,
+												borderRadius: Radius.lg,
+												alignItems: "center",
+												justifyContent: "center",
+												backgroundColor: withOpacity(
+													agentColor,
+													0.12,
+												),
+											}}
+										>
+											<AiAgentIcon
+												size={19}
+												color={agentColor}
+											/>
+										</View>
+										<View style={styles.agentCopy}>
+											<Text
+												style={[
+													typography.uiLabel,
+													fontStyle(isSelected ? "600" : "500"),
+													{ color: colors.foreground },
+												]}
+											>
+												{displayName}
+											</Text>
+											{agent.description && (
+												<Text
+													style={[
+														typography.micro,
+														{
+															color: colors.mutedForeground,
+															marginTop: 2,
+															lineHeight: 16,
+														},
+													]}
+													numberOfLines={2}
+												>
+													{agent.description}
+												</Text>
+											)}
+										</View>
+										{isSelected ? (
+											<CheckIcon size={18} color={agentColor} />
+										) : (
+											<ChevronRightIcon
+												size={16}
+												color={colors.mutedForeground}
+											/>
+										)}
+									</Pressable>
+								);
+							})
+						)}
+					</ScrollView>
+				</Pressable>
+			</Pressable>
+		</Modal>
 	);
 }
+
+const styles = StyleSheet.create({
+	backdrop: {
+		flex: 1,
+		backgroundColor: "rgba(15, 18, 24, 0.42)",
+		justifyContent: "flex-end",
+	},
+	sheet: {
+		borderTopLeftRadius: Radius["3xl"],
+		borderTopRightRadius: Radius["3xl"],
+		borderWidth: 1,
+		paddingHorizontal: Spacing[4],
+		paddingTop: Spacing[2],
+	},
+	handle: {
+		alignSelf: "center",
+		width: 44,
+		height: 4,
+		borderRadius: Radius.full,
+		marginBottom: Spacing[3],
+	},
+	header: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: Spacing[3],
+		marginBottom: Spacing[3],
+	},
+	headerIcon: {
+		width: 40,
+		height: 40,
+		borderRadius: Radius.xl,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	headerCopy: {
+		flex: 1,
+		minWidth: 0,
+	},
+	list: {
+		maxHeight: 390,
+	},
+	listContent: {
+		gap: Spacing[2],
+		paddingBottom: 2,
+	},
+	agentCopy: {
+		flex: 1,
+		minWidth: 0,
+	},
+	empty: {
+		borderWidth: 1,
+		borderRadius: Radius.xl,
+		padding: Spacing[4],
+		alignItems: "center",
+	},
+});

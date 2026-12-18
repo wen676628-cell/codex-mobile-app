@@ -23,7 +23,7 @@ export function SettingsGroup({
   className,
   style,
 }: SettingsGroupProps) {
-  const { colors } = useTheme();
+  const { colors, glass, themeStyle } = useTheme();
 
   const childArray = Children.toArray(children).filter(Boolean);
 
@@ -46,7 +46,23 @@ export function SettingsGroup({
 
   return (
     <View className={settingsGroupStyles.container({ className })} style={style}>
-      <View className={settingsGroupStyles.group({})}>{content}</View>
+      <View
+        className={settingsGroupStyles.group({})}
+        style={
+          themeStyle === "ink"
+            ? {
+                borderWidth: 1,
+                borderColor: glass.borderSubtle,
+                backgroundColor: glass.thin,
+                borderRadius: 18,
+                overflow: "hidden",
+                paddingHorizontal: 12,
+              }
+            : undefined
+        }
+      >
+        {content}
+      </View>
       {footer && (
         <Text
           className={settingsGroupStyles.footer({})}

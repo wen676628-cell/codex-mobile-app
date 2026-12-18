@@ -6,7 +6,7 @@ const container = tv({
 });
 
 const content = tv({
-  base: "flex-row items-center justify-between gap-2 px-3 py-2",
+  base: "flex-row items-center justify-between gap-2 px-3 py-1.5",
   variants: {},
 });
 
@@ -21,7 +21,7 @@ const rightSection = tv({
 });
 
 const iconButton = tv({
-  base: "w-9 h-9 items-center justify-center",
+  base: "w-10 h-10 items-center justify-center",
   variants: {
     isActive: {
       true: "",
@@ -31,7 +31,7 @@ const iconButton = tv({
 });
 
 const tabButton = tv({
-  base: "w-9 h-9 items-center justify-center relative",
+  base: "w-10 h-10 items-center justify-center relative",
   variants: {
     isActive: {
       true: "",

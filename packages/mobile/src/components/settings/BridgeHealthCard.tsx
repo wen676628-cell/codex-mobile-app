@@ -29,7 +29,7 @@ interface BridgeHealthCardProps {
 }
 
 export function BridgeHealthCard({ visible }: BridgeHealthCardProps) {
-	const { colors } = useTheme();
+	const { colors, glass } = useTheme();
 	const [phase, setPhase] = useState<BridgeHealthPhase>("idle");
 	const [host, setHost] = useState<CodexHostInfo | null>(null);
 	const [latencyMs, setLatencyMs] = useState<number | null>(null);
@@ -135,9 +135,9 @@ export function BridgeHealthCard({ visible }: BridgeHealthCardProps) {
 				marginBottom: Spacing[5],
 				padding: Spacing[3.5],
 				borderWidth: 1,
-				borderRadius: Radius["2xl"],
-				borderColor: withOpacity(colors.border, OPACITY.strong),
-				backgroundColor: colors.card,
+				borderRadius: 22,
+				borderColor: glass.border,
+				backgroundColor: glass.regular,
 			}}
 		>
 			<View
@@ -208,7 +208,9 @@ export function BridgeHealthCard({ visible }: BridgeHealthCardProps) {
 						justifyContent: "center",
 						backgroundColor: pressed
 							? withOpacity(colors.mutedForeground, OPACITY.light)
-							: "transparent",
+							: glass.thin,
+						borderWidth: 1,
+						borderColor: glass.borderSubtle,
 						opacity: phase === "checking" ? 0.55 : 1,
 					})}
 				>
@@ -235,10 +237,9 @@ export function BridgeHealthCard({ visible }: BridgeHealthCardProps) {
 							paddingHorizontal: Spacing[2],
 							paddingVertical: Spacing[1],
 							borderRadius: Radius.full,
-							backgroundColor: withOpacity(
-								colors.foreground,
-								OPACITY.light,
-							),
+							borderWidth: 1,
+							borderColor: glass.borderSubtle,
+							backgroundColor: glass.thin,
 						}}
 					>
 						<Text
