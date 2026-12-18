@@ -23,7 +23,7 @@ export default {
     scheme: ['codexmobile', 'codexremote', 'opencode'],
     userInterfaceStyle: 'automatic',
     newArchEnabled: true,
-    platforms: ['ios'],
+    platforms: ['ios', 'android'],
     splash: {
       image: './assets/splash-icon.png',
       resizeMode: 'contain',
@@ -52,8 +52,25 @@ export default {
         usesNonExemptEncryption: false,
       },
     },
+    android: {
+      package: getBundleId(),
+      versionCode: 1,
+      adaptiveIcon: {
+        foregroundImage: './assets/adaptive-icon.png',
+        backgroundColor: '#FFFFFF',
+      },
+      permissions: [
+        'android.permission.CAMERA',
+        'android.permission.RECORD_AUDIO',
+        'android.permission.USE_BIOMETRIC',
+      ],
+      blockedPermissions: ['android.permission.SYSTEM_ALERT_WINDOW'],
+      usesCleartextTraffic: true,
+      softwareKeyboardLayoutMode: 'resize',
+    },
     plugins: [
       'expo-router',
+      './plugins/withAndroidCleartext',
       [
         'expo-splash-screen',
         {

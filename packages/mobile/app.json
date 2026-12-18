@@ -13,7 +13,8 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "platforms": [
-      "ios"
+      "ios",
+      "android"
     ],
     "splash": {
       "image": "./assets/splash-icon.png",
@@ -23,7 +24,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "dev.ayan.codexmobile",
-      "buildNumber": "3",
+      "buildNumber": "1",
       "infoPlist": {
         "NSCameraUsageDescription": "Codex Mobile needs camera access to scan Codex Bridge pairing QR codes",
         "NSFaceIDUsageDescription": "Codex Mobile uses Face ID to secure your bridge authentication tokens",
@@ -42,8 +43,27 @@
         "usesNonExemptEncryption": false
       }
     },
+    "android": {
+      "package": "dev.ayan.codexmobile",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#FFFFFF"
+      },
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.USE_BIOMETRIC"
+      ],
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ],
+      "usesCleartextTraffic": true,
+      "softwareKeyboardLayoutMode": "resize"
+    },
     "plugins": [
       "expo-router",
+      "./plugins/withAndroidCleartext",
       [
         "expo-splash-screen",
         {

@@ -135,6 +135,25 @@ dependencies. The fork also removes FlashList v1-only props so the current
 `@shopify/flash-list` v2 typings remain clean, and Metro produces a Hermes iOS
 bundle from the adapted router tree.
 
+## Mobile release builds
+
+`.github/workflows/mobile-release.yml` builds the first mobile release line on
+GitHub Actions:
+
+- **Android** (Ubuntu runner): Expo prebuild, signed release APK, and signed
+  AAB. Signing credentials come from the `ANDROID_KEYSTORE_BASE64`,
+  `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and
+  `ANDROID_KEY_PASSWORD` repository secrets; the keystore itself is never
+  committed.
+- **iOS** (macOS runner): Expo prebuild plus CocoaPods, then a simulator `.app`
+  zip and an unsigned device IPA produced with `CODE_SIGNING_ALLOWED=NO`.
+  Sideloading tools can re-sign the IPA with a user's Apple ID; App Store
+  distribution still requires a real Apple distribution certificate and
+  provisioning profile.
+
+Both jobs upload workflow artifacts named
+`CodexMobile-<version>-android` and `CodexMobile-<version>-ios`.
+
 ## Current scope
 
 Supported in the native shell: Codex session list, history hydration, new
@@ -144,6 +163,9 @@ file statistics, read-only workspace file browsing, file quick-find with
 folder reveal/copy-path, editable quick starts, session search and running
 indicators, a recoverable Bridge health panel, selectable Codex Ink / Warm Sand
 visual themes, compact 320-point layouts, and Reduce Motion support.
+
+Android release builds enable cleartext traffic for local/HTTP Codex Bridge
+URLs and block the unused `SYSTEM_ALERT_WINDOW` permission.
 
 OpenCode-only surfaces remain unported: terminal, Git write actions,
 attachments, session rename/delete/share/fork/revert, push notifications and
