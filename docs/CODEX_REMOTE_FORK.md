@@ -68,6 +68,17 @@ This fork adapts the React Native / Expo mobile shell from
 - The workspace picker and chat header keep project/model/effort context
   visible before work starts, while permissions and interrupts remain on the
   existing T3 Code-style mobile approval path.
+- **Codex++ inspired connection health:** Settings now starts with a Bridge
+  health card that reports online/checking/unreachable state with an icon and
+  text, host identity, protocol, measured latency, and last-check time. A
+  44-point refresh control re-runs `/v1/info`, announces the changed state to
+  assistive technology, and shows the actual recovery error instead of a dead
+  end.
+- **UI UX Pro Max accessibility pass:** quick-start descriptions wrap to two
+  lines instead of clipping, the helper copy explicitly says `Tap to prefill`,
+  and both the Sessions running pulse and Working shimmer stop when the OS
+  Reduce Motion preference is enabled. Their text and status indicators remain
+  visible in the reduced-motion state.
 
 ## Run
 
@@ -91,7 +102,8 @@ bunx expo export --platform ios --output-dir dist-export --clear
 The suite covers pairing-link decoding, relay URL construction, session and
 history mapping, streamed text accumulation, tool name/input/output retention,
 approvals, interrupted-turn completion, unified diff parsing, quick-start data,
-workspace labels, session search and recent-activity ordering.
+workspace labels, session search, recent-activity ordering, bridge health
+labels, latency formatting and check-time recovery copy.
 `packages/mobile` type-check also passes against the installed Expo
 dependencies. The fork also removes FlashList v1-only props so the current
 `@shopify/flash-list` v2 typings remain clean, and Metro produces a Hermes iOS
@@ -104,7 +116,7 @@ session, send message, streamed assistant/tool output, model picker, approval
 cards, reasoning-effort picker, stop/interrupt, per-session diff viewer with
 file statistics, read-only workspace file browsing, file quick-find with
 folder reveal/copy-path, editable quick starts, session search and running
-indicators.
+indicators, a recoverable Bridge health panel and Reduce Motion support.
 
 OpenCode-only surfaces remain unported: terminal, Git write actions,
 attachments, session rename/delete/share/fork/revert, push notifications and

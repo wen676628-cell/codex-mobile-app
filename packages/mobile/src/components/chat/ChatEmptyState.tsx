@@ -1,4 +1,11 @@
-import { Image, Pressable, ScrollView, Text, View } from "react-native";
+import {
+	Image,
+	Pressable,
+	ScrollView,
+	Text,
+	useWindowDimensions,
+	View,
+} from "react-native";
 import {
 	BookOpenIcon,
 	ChevronRightIcon,
@@ -72,9 +79,11 @@ function ContextChip({ label, value }: { label: string; value: string }) {
 function QuickStartCard({
 	item,
 	onPress,
+	compact,
 }: {
 	item: QuickStart;
 	onPress: () => void;
+	compact: boolean;
 }) {
 	const { colors } = useTheme();
 	const accent =
@@ -92,8 +101,8 @@ function QuickStartCard({
 			style={({ pressed }) => ({
 				flexDirection: "row",
 				alignItems: "center",
-				gap: Spacing[3],
-				padding: Spacing[3],
+				gap: compact ? Spacing[2.5] : Spacing[3],
+				padding: compact ? Spacing[2.5] : Spacing[3],
 				borderWidth: 1,
 				borderRadius: Radius.lg,
 				borderColor: withOpacity(colors.border, OPACITY.strong),
@@ -102,8 +111,8 @@ function QuickStartCard({
 		>
 			<View
 				style={{
-					width: 36,
-					height: 36,
+					width: compact ? 32 : 36,
+					height: compact ? 32 : 36,
 					borderRadius: Radius.md,
 					alignItems: "center",
 					justifyContent: "center",
@@ -125,11 +134,15 @@ function QuickStartCard({
 				<Text
 					style={[
 						typography.micro,
-						{ color: colors.mutedForeground, marginTop: 2 },
+						{
+							color: colors.mutedForeground,
+							marginTop: 2,
+							lineHeight: 16,
+						},
 					]}
-					numberOfLines={1}
+					numberOfLines={compact ? 1 : 2}
 				>
-					{item.description}
+					{compact ? item.compactDescription : item.description}
 				</Text>
 			</View>
 			<ChevronRightIcon size={16} color={colors.mutedForeground} />
@@ -142,6 +155,8 @@ export function ChatEmptyState({
 	onQuickStart,
 }: ChatEmptyStateProps) {
 	const { colors } = useTheme();
+	const { height } = useWindowDimensions();
+	const compact = height < 700;
 	const contextItems = [
 		context?.workspaceName ? { label: "Workspace", value: context.workspaceName } : null,
 		context?.modelName ? { label: "Model", value: context.modelName } : null,
@@ -155,53 +170,91 @@ export function ChatEmptyState({
 			style={{ flex: 1 }}
 			contentContainerStyle={{
 				flexGrow: 1,
-				paddingHorizontal: Spacing[5],
-				paddingTop: Spacing[5],
-				paddingBottom: Spacing[5],
+				paddingHorizontal: compact ? Spacing[4] : Spacing[5],
+				paddingTop: compact ? Spacing[3] : Spacing[5],
+				paddingBottom: compact ? Spacing[4] : Spacing[5],
 			}}
 			showsVerticalScrollIndicator={false}
 			keyboardShouldPersistTaps="handled"
 		>
-			<View style={{ alignItems: "center" }}>
-				<Image
-					source={require("../../../assets/icon.png")}
-					style={{ width: 64, height: 64, borderRadius: 16 }}
-					resizeMode="cover"
-				/>
-				<Text
-					style={[
-						typography.h2,
-						{
-							color: colors.foreground,
-							marginTop: Spacing[3],
-							textAlign: "center",
-						},
-					]}
+			{compact ? (
+				<View
+					style={{
+						flexDirection: "row",
+						alignItems: "center",
+						gap: Spacing[3],
+					}}
 				>
-					What should Codex work on?
-				</Text>
-				<Text
-					style={[
-						typography.meta,
-						{
-							color: colors.mutedForeground,
-							marginTop: Spacing[1],
-							textAlign: "center",
-						},
-					]}
-				>
-					Start a focused task or choose a quick start. You can edit it before sending.
-				</Text>
-			</View>
+					<Image
+						source={require("../../../assets/icon.png")}
+						style={{ width: 48, height: 48, borderRadius: 12 }}
+						resizeMode="cover"
+					/>
+					<View style={{ flex: 1, minWidth: 0 }}>
+						<Text
+							style={[
+								typography.h2,
+								{ color: colors.foreground },
+							]}
+						>
+							What should Codex work on?
+						</Text>
+						<Text
+							style={[
+								typography.micro,
+								{
+									color: colors.mutedForeground,
+									marginTop: 2,
+									lineHeight: 16,
+								},
+							]}
+						>
+							Pick a quick start or write your own.
+						</Text>
+					</View>
+				</View>
+			) : (
+				<View style={{ alignItems: "center" }}>
+					<Image
+						source={require("../../../assets/icon.png")}
+						style={{ width: 64, height: 64, borderRadius: 16 }}
+						resizeMode="cover"
+					/>
+					<Text
+						style={[
+							typography.h2,
+							{
+								color: colors.foreground,
+								marginTop: Spacing[3],
+								textAlign: "center",
+							},
+						]}
+					>
+						What should Codex work on?
+					</Text>
+					<Text
+						style={[
+							typography.meta,
+							{
+								color: colors.mutedForeground,
+								marginTop: Spacing[1],
+								textAlign: "center",
+							},
+						]}
+					>
+						Start focused work or tap a quick start. Each one stays editable before sending.
+					</Text>
+				</View>
+			)}
 
 			{contextItems.length > 0 && (
 				<View
 					style={{
 						flexDirection: "row",
 						flexWrap: "wrap",
-						justifyContent: "center",
+						justifyContent: compact ? "flex-start" : "center",
 						gap: Spacing[1.5],
-						marginTop: Spacing[4],
+						marginTop: compact ? Spacing[2.5] : Spacing[4],
 					}}
 				>
 					{contextItems.map((item) => (
@@ -214,7 +267,12 @@ export function ChatEmptyState({
 				</View>
 			)}
 
-			<View style={{ marginTop: Spacing[5], gap: Spacing[2] }}>
+			<View
+				style={{
+					marginTop: compact ? Spacing[3] : Spacing[5],
+					gap: compact ? Spacing[1.5] : Spacing[2],
+				}}
+			>
 				<View
 					style={{
 						flexDirection: "row",
@@ -232,13 +290,14 @@ export function ChatEmptyState({
 						Quick starts
 					</Text>
 					<Text style={[typography.micro, { color: colors.mutedForeground }]}>
-						Prefills only
+						Tap to prefill
 					</Text>
 				</View>
 				{CODEX_QUICK_STARTS.map((item) => (
 					<QuickStartCard
 						key={item.id}
 						item={item}
+						compact={compact}
 						onPress={() => onQuickStart?.(item.prompt)}
 					/>
 				))}

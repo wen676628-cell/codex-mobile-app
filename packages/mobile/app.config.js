@@ -17,7 +17,7 @@ export default {
   expo: {
     name: getAppName(),
     slug: 'codex-mobile-remote',
-    version: '1.3.0',
+    version: '1.4.0',
     orientation: 'portrait',
     icon: './assets/icon.png',
     scheme: ['codexmobile', 'codexremote', 'opencode'],

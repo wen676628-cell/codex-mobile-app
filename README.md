@@ -6,9 +6,10 @@
 > [docs/CODEX_REMOTE_FORK.md](docs/CODEX_REMOTE_FORK.md) for the exact
 > protocol mapping, supported features, and remaining native-shell gaps.
 >
-> Version 1.3 adds context-aware new-chat quick starts, session search with
+> Version 1.4 adds context-aware new-chat quick starts, session search with
 > recent-activity ordering, file quick-find with folder reveal and copy-path,
-> plus the Codex reasoning-effort, diff, and mobile approval flows.
+> a recoverable Bridge health card in Settings, Reduce Motion support, plus the
+> Codex reasoning-effort, diff, and mobile approval flows.
 
 A native iOS app for [OpenCode](https://opencode.ai) - the AI coding agent. Built with Expo and React Native.
 

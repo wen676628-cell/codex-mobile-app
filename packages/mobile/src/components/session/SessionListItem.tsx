@@ -20,6 +20,7 @@ import {
 	XIcon,
 } from "@/components/icons";
 import { IconButton } from "@/components/ui";
+import { useReduceMotion } from "@/hooks/useReduceMotion";
 import { Fonts, FontSizes, getFontFamily, typography, useTheme } from "@/theme";
 import { withOpacity, OPACITY } from "@/utils/colors";
 import { SessionActionsMenu } from "./SessionActionsMenu";
@@ -99,6 +100,7 @@ export function SessionListItem({
 	onDelete,
 }: SessionListItemProps) {
 	const { colors, isDark } = useTheme();
+	const reduceMotion = useReduceMotion();
 	const [showMenu, setShowMenu] = useState(false);
 	const [isEditing, setIsEditing] = useState(false);
 	const [editTitle, setEditTitle] = useState("");
@@ -107,7 +109,7 @@ export function SessionListItem({
 	const menuButtonRef = useRef<View>(null);
 
 	useEffect(() => {
-		if (isStreaming) {
+		if (isStreaming && !reduceMotion) {
 			const animation = Animated.loop(
 				Animated.sequence([
 					Animated.timing(animatedOpacity, {
@@ -126,7 +128,7 @@ export function SessionListItem({
 			return () => animation.stop();
 		}
 		animatedOpacity.setValue(1);
-	}, [isStreaming, animatedOpacity]);
+	}, [isStreaming, reduceMotion, animatedOpacity]);
 
 	const handleSelect = useCallback(async () => {
 		if (isMissingDirectory) return;

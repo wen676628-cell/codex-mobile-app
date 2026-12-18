@@ -59,6 +59,7 @@ export function SettingsRow(props: SettingsRowProps) {
           <Switch
             value={props.toggle}
             onValueChange={handleToggleChange}
+            accessibilityLabel={title}
             trackColor={{
               false: colors.muted,
               true: colors.primary,
@@ -78,6 +79,8 @@ export function SettingsRow(props: SettingsRowProps) {
     return (
       <Pressable
         onPress={handlePress}
+        accessibilityRole="button"
+        accessibilityLabel={value ? `${title}, ${value}` : title}
         style={({ pressed }) => ({
           opacity: pressed ? 0.6 : 1,
         })}

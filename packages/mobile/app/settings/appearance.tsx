@@ -1,3 +1,4 @@
+import * as Haptics from "expo-haptics";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { SettingsScreen } from "@/components/settings";
 import { Fonts, FontSizes, Spacing, useTheme } from "@/theme";
@@ -20,7 +21,13 @@ function ThemeModeSelector() {
 				return (
 					<Pressable
 						key={option.value}
-						onPress={() => setThemeMode(option.value)}
+						onPress={() => {
+							Haptics.selectionAsync().catch(() => {});
+							setThemeMode(option.value);
+						}}
+						accessibilityRole="button"
+						accessibilityLabel={`Use ${option.label} appearance`}
+						accessibilityState={{ selected: isSelected }}
 						style={[
 							styles.segment,
 						isSelected && [
@@ -81,6 +88,7 @@ const styles = StyleSheet.create({
 	},
 	segment: {
 		flex: 1,
+		minHeight: 44,
 		paddingVertical: 8,
 		paddingHorizontal: 12,
 		alignItems: "center",

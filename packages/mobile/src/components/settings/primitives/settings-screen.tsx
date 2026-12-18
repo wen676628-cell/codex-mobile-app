@@ -80,6 +80,8 @@ export function SettingsScreen({
           onPress={handleBack}
           className={headerButtonClassName}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          accessibilityRole="button"
+          accessibilityLabel={showClose ? "Close settings" : "Back"}
         >
           {showClose ? (
             <XIcon size={20} color={colors.mutedForeground} />
@@ -89,6 +91,7 @@ export function SettingsScreen({
         </Pressable>
         <Text
           className={titleClassName}
+          accessibilityRole="header"
           style={{
             color: colors.foreground,
             fontSize: FontSizes.uiHeader,

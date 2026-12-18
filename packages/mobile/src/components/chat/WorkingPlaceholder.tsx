@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Animated, Easing, Text, View } from "react-native";
+import { useReduceMotion } from "../../hooks/useReduceMotion";
 import { Fonts, FontSizes, useTheme } from "../../theme";
 import { workingPlaceholderStyles } from "./WorkingPlaceholder.styles";
 
@@ -21,6 +22,7 @@ export function WorkingPlaceholder({
 	activityType,
 }: WorkingPlaceholderProps) {
 	const { colors } = useTheme();
+	const reduceMotion = useReduceMotion();
 	const [displayState, setDisplayState] = useState<DisplayState>("idle");
 	const [displayedStatus, setDisplayedStatus] = useState("");
 	const shimmerAnim = useRef(new Animated.Value(0)).current;
@@ -30,7 +32,7 @@ export function WorkingPlaceholder({
 
 	// Shimmer animation loop
 	useEffect(() => {
-		if (displayState === "showing") {
+		if (displayState === "showing" && !reduceMotion) {
 			const animation = Animated.loop(
 				Animated.sequence([
 					Animated.timing(shimmerAnim, {
@@ -52,7 +54,7 @@ export function WorkingPlaceholder({
 		} else {
 			shimmerAnim.setValue(0);
 		}
-	}, [displayState, shimmerAnim]);
+	}, [displayState, reduceMotion, shimmerAnim]);
 
 	const clearPendingTimeout = useCallback(() => {
 		if (timeoutRef.current) {
@@ -159,7 +161,7 @@ export function WorkingPlaceholder({
 				className={workingPlaceholderStyles.indicator({})}
 				style={{ backgroundColor: getActivityColor() }}
 			>
-				{displayState === "showing" && (
+				{displayState === "showing" && !reduceMotion && (
 					<Animated.View
 						className={workingPlaceholderStyles.pulse({})}
 						style={{
@@ -181,7 +183,10 @@ export function WorkingPlaceholder({
 				)}
 			</View>
 			<Animated.View
-				style={{ opacity: displayState === "showing" ? opacity : 1 }}
+				style={{
+					opacity:
+						displayState === "showing" && !reduceMotion ? opacity : 1,
+				}}
 			>
 				<Text
 					style={{

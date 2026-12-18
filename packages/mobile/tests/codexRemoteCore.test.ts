@@ -16,6 +16,13 @@ import {
   filterSessionsByQuery,
   sortSessionsByRecentActivity,
 } from "../src/components/session/sessionFilters";
+import {
+  describeBridgeHealthError,
+  formatBridgeCheckedAt,
+  formatBridgeLatency,
+  getBridgeHealthLabel,
+  getBridgeHealthTone,
+} from "../src/components/settings/bridgeHealth";
 
 test("decodes pairing links and direct bridge URLs", () => {
   const target = resolveCodexConnection({
@@ -270,6 +277,9 @@ test("provides editable Codex quick starts and workspace labels", () => {
   expect(
     CODEX_QUICK_STARTS.find((item) => item.id === "plan")?.prompt,
   ).toContain("wait for my approval before editing files");
+  expect(
+    CODEX_QUICK_STARTS.every((item) => item.compactDescription.length > 0),
+  ).toBe(true);
   expect(getWorkspaceLabel("D:\\codex\\2026-12-16\\repo\\")).toBe("repo");
   expect(getWorkspaceLabel("/workspace/acme/")).toBe("acme");
   expect(getWorkspaceLabel(null)).toBe("No workspace");
@@ -305,4 +315,30 @@ test("searches sessions by title, folder, and model with recent activity first",
   expect(
     sortSessionsByRecentActivity(sessions, new Set(["old-release"]))[0]?.id,
   ).toBe("old-release");
+});
+
+test("formats bridge health status, latency, and recovery copy", () => {
+  expect(getBridgeHealthLabel("checking")).toBe("Checking Bridge");
+  expect(getBridgeHealthLabel("online")).toBe("Bridge online");
+  expect(getBridgeHealthLabel("error")).toBe("Bridge unreachable");
+  expect(getBridgeHealthTone("online")).toBe("success");
+  expect(getBridgeHealthTone("error")).toBe("danger");
+
+  expect(formatBridgeLatency(0.4)).toBe("<1 ms");
+  expect(formatBridgeLatency(42.4)).toBe("42 ms");
+  expect(formatBridgeLatency(1250)).toBe("1.3 s");
+  expect(formatBridgeLatency(null)).toBe("—");
+
+  expect(formatBridgeCheckedAt(null)).toBe("Not checked");
+  expect(formatBridgeCheckedAt(1_000, 31_000)).toBe("Checked just now");
+  expect(formatBridgeCheckedAt(1_000, 121_000)).toBe("Checked 2m ago");
+  expect(describeBridgeHealthError("Failed to fetch")).toContain(
+    "could not reach the Bridge",
+  );
+  expect(describeBridgeHealthError("Codex Bridge HTTP 401")).toContain(
+    "rejected this token",
+  );
+  expect(describeBridgeHealthError("Codex Bridge HTTP 404")).toContain(
+    "No Codex Bridge endpoint",
+  );
 });
