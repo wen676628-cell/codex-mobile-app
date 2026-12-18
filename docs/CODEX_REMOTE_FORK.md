@@ -45,7 +45,8 @@ This fork adapts the React Native / Expo mobile shell from
 - Rebranded the native project as **Codex Mobile** (`codex-mobile-remote`,
   `dev.ayan.codexmobile`, schemes `codexmobile` / `codexremote` / `opencode`)
   and removed the upstream EAS owner/project id so builds cannot target the
-  upstream account by accident.
+  upstream account by accident. Incoming `codexremote://pair?...` OS links are
+  handled by `app/pair.tsx`.
 - Replaced the OpenCode/OpenChamber app icon, favicon, splash artwork,
   notification icon and adaptive icon with the Codex mark from the locally
   installed Codex app. The same mark is used by onboarding, splash and the

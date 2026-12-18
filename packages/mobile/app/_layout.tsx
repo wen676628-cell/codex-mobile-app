@@ -29,6 +29,7 @@ function RootLayoutContent() {
 				}}
 			>
 				<Stack.Screen name="index" />
+				<Stack.Screen name="pair" />
 				<Stack.Screen name="onboarding" />
 				<Stack.Screen name="(tabs)" options={{ headerShown: false }} />
 				<Stack.Screen
