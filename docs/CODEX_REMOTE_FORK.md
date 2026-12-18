@@ -39,9 +39,20 @@ This fork adapts the React Native / Expo mobile shell from
   Settings. New Codex sessions send the selected workspace as `cwd`.
 - Added Codex reasoning-effort selection: model metadata from `/v1/models`
   drives a composer chip/picker, and `reasoningEffort` is sent with each turn.
-- Reduced the Codex-mode tab bar to Chat and Diff, hiding unsupported
+- Reduced the Codex-mode tab bar to Chat, Diff and Files, hiding unsupported
   OpenCode-only screens; Settings is reduced to Bridge, Workspace, Appearance
   and Disconnect.
+- Rebranded the native project as **Codex Mobile** (`codex-mobile-remote`,
+  `dev.ayan.codexmobile`, schemes `codexmobile` / `codexremote` / `opencode`)
+  and removed the upstream EAS owner/project id so builds cannot target the
+  upstream account by accident.
+- Replaced the OpenCode/OpenChamber app icon, favicon, splash artwork,
+  notification icon and adaptive icon with the Codex mark from the locally
+  installed Codex app. The same mark is used by onboarding, splash and the
+  empty-chat state; assistant responses show a Codex badge.
+- UI/interaction polish: active-tab pill + underline, green Codex agent badge,
+  cleaner Files view (hidden/build folders filtered), and Settings shows the
+  connected Bridge host footer.
 
 ## Run
 
@@ -62,7 +73,7 @@ bun run --cwd packages/mobile type-check
 bunx expo export --platform ios --output-dir dist-export --clear
 ```
 
-The adapter suite has 4 tests / 27 assertions covering pairing-link decoding,
+The adapter suite has 4 tests / 29 assertions covering pairing-link decoding,
 relay URL construction, session and history mapping, streamed text
 accumulation, tool name/input/output retention, approvals, interrupted-turn
 completion, and unified diff parsing. `packages/mobile` type-check also passes

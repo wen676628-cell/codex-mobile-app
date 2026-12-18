@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Animated, Pressable, Text, View } from "react-native";
+import { Animated, Image, Pressable, Text, View } from "react-native";
 import { FontFamilySans, FontSizes, fontStyle, Radius, Spacing, typography, useTheme } from "@/theme";
 import { withOpacity, OPACITY } from "@/utils/colors";
 import { MarkdownRenderer } from "../markdown/MarkdownRenderer";
@@ -95,6 +95,19 @@ function MessageProviderLogo({ providerId, modelName }: { providerId?: string; m
 		setLogoLoaded(false);
 		setLogoError(false);
 	}, [resolvedProviderId]);
+
+	if (
+		resolvedProviderId === "codex" ||
+		modelName?.toLowerCase() === "codex"
+	) {
+		return (
+			<Image
+				source={require("../../../assets/icon.png")}
+				style={{ width: 18, height: 18, borderRadius: 5 }}
+				resizeMode="cover"
+			/>
+		);
+	}
 
 	// If we can't determine the provider or logo failed, show the text fallback
 	if (!resolvedProviderId || logoError) {
@@ -435,6 +448,7 @@ function AssistantMessage({
 	];
 
 	const getAgentColor = (name: string) => {
+		if (name.toLowerCase() === "codex") return "#10A37F";
 		let hash = 0;
 		for (let i = 0; i < name.length; i++) {
 			hash = name.charCodeAt(i) + ((hash << 5) - hash);

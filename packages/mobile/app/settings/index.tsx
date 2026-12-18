@@ -1,5 +1,6 @@
 import * as Linking from "expo-linking";
 import { router } from "expo-router";
+import { useEffect, useState } from "react";
 import { Alert } from "react-native";
 import {
 	SettingsGroup,
@@ -7,11 +8,32 @@ import {
 	SettingsScreen,
 } from "@/components/settings";
 import { useConnectionStore } from "@/stores/useConnectionStore";
+import { codexRemoteApi } from "../../src/api/codexRemote";
 import packageJson from "../../package.json";
 
 export default function SettingsIndexScreen() {
-	const { disconnect, mode } = useConnectionStore();
+	const { disconnect, mode, isConnected } = useConnectionStore();
 	const isCodex = mode === "codex";
+	const [hostLabel, setHostLabel] = useState<string | null>(null);
+
+	useEffect(() => {
+		if (!isCodex || !isConnected) {
+			setHostLabel(null);
+			return;
+		}
+		let active = true;
+		codexRemoteApi
+			.getHost()
+			.then((host) => {
+				if (active) setHostLabel(`${host.name} · ${host.platform}`);
+			})
+			.catch(() => {
+				if (active) setHostLabel(null);
+			});
+		return () => {
+			active = false;
+		};
+	}, [isCodex, isConnected]);
 
 	const handleDisconnect = () => {
 		Alert.alert(
@@ -41,7 +63,15 @@ export default function SettingsIndexScreen() {
 
 	return (
 		<SettingsScreen title="Settings" showClose>
-			<SettingsGroup>
+			<SettingsGroup
+				footer={
+					isCodex
+						? hostLabel
+							? `Connected to ${hostLabel}`
+							: "Codex Bridge connected"
+						: undefined
+				}
+			>
 				<SettingsRow
 					title={isCodex ? "Codex Bridge" : "Connection"}
 					onPress={() =>

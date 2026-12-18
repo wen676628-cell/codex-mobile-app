@@ -1,47 +1,22 @@
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Button } from "@/components/ui";
 import { QrCodeIcon } from "@/components/icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Svg, { Circle, Path } from "react-native-svg";
 import { typography, useTheme } from "../../src/theme";
 
 function Logo({ size = 64 }: { size?: number }) {
-	const { colors } = useTheme();
-
 	return (
-		<View
+		<Image
+			source={require("../../assets/icon.png")}
 			style={{
 				width: size,
 				height: size,
-				alignItems: "center",
-				justifyContent: "center",
-				backgroundColor: colors.primary,
-				borderRadius: size / 4,
+				borderRadius: size * 0.23,
 			}}
-		>
-			<Svg
-				width={size * 0.5}
-				height={size * 0.5}
-				viewBox="0 0 24 24"
-				fill="none"
-			>
-				<Circle
-					cx="12"
-					cy="12"
-					r="9"
-					stroke={colors.primaryForeground}
-					strokeWidth="1.5"
-				/>
-				<Path
-					d="M8.5 12h7M12 8.5v7"
-					stroke={colors.primaryForeground}
-					strokeWidth="1.5"
-					strokeLinecap="round"
-				/>
-			</Svg>
-		</View>
+			resizeMode="cover"
+		/>
 	);
 }
 
@@ -63,7 +38,7 @@ export default function OnboardingIndex() {
 			>
 				{/* Hero */}
 				<View style={styles.hero}>
-					<Logo size={64} />
+					<Logo size={84} />
 					<Text
 						style={[typography.h1, { color: colors.foreground, marginTop: 24 }]}
 					>

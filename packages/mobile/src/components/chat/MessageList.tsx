@@ -6,12 +6,11 @@ import type {
 	NativeSyntheticEvent,
 	TextStyle,
 } from "react-native";
-import { Text, View } from "react-native";
+import { Image, Text, View } from "react-native";
 import { ArrowDownIcon } from "@/components/icons";
 import { IconButton } from "@/components/ui";
 import { getShadowColor, ShadowTokens, typography, useTheme } from "@/theme";
 import { withOpacity, OPACITY } from "@/utils/colors";
-import { OpenChamberLogo } from "../ui/OpenChamberLogo";
 import { TextLoop } from "../ui/TextLoop";
 import { ChatMessage } from "./ChatMessage";
 import { messageListStyles } from "./MessageList.styles";
@@ -53,7 +52,17 @@ function EmptyState() {
 
 	return (
 		<View className={messageListStyles.emptyContainer({})}>
-			<OpenChamberLogo width={140} height={140} opacity={0.2} isAnimated />
+			<Image
+				source={require("../../../assets/icon.png")}
+				style={{
+					width: 92,
+					height: 92,
+					borderRadius: 22,
+					opacity: 0.92,
+					marginBottom: 8,
+				}}
+				resizeMode="cover"
+			/>
 			<TextLoop
 				interval={4}
 				style={{ minHeight: 28 }}

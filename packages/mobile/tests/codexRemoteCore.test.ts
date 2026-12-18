@@ -90,6 +90,24 @@ test("maps Codex sessions and history into the shell message model", () => {
   expect(
     (messages[1]?.parts[1]?.state as { status: string }).status,
   ).toBe("error");
+
+  const branded = historyToShellMessages(
+    {
+      sessionId: "s1",
+      cursor: 11,
+      items: [
+        {
+          kind: "assistant",
+          id: "a2",
+          text: "Codex reply",
+          at: "2026-01-01T00:00:04.000Z",
+        },
+      ],
+    },
+    { providerID: "codex", modelID: "gpt-5.3-codex" },
+  );
+  expect(branded[0]?.info.providerID).toBe("codex");
+  expect(branded[0]?.info.modelID).toBe("gpt-5.3-codex");
 });
 
 test("maps streamed text, tools, approvals, and turn completion", () => {

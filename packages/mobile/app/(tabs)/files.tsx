@@ -163,11 +163,22 @@ export default function FilesScreen() {
 				setError(null);
 				const result = await filesApi.listDirectory(path);
 
-				const sorted = result.entries.sort((a, b) => {
+				const ignored = new Set([
+					"node_modules",
+					"dist",
+					"build",
+					"target",
+					".next",
+					".expo",
+				]);
+				const sorted = result.entries
+					.filter(
+						(entry) =>
+							!entry.name.startsWith(".") && !ignored.has(entry.name),
+					)
+					.sort((a, b) => {
 					if (a.isDirectory && !b.isDirectory) return -1;
 					if (!a.isDirectory && b.isDirectory) return 1;
-					if (a.name.startsWith(".") && !b.name.startsWith(".")) return 1;
-					if (!a.name.startsWith(".") && b.name.startsWith(".")) return -1;
 					return a.name.localeCompare(b.name);
 				});
 

@@ -360,6 +360,7 @@ function AgentBadge({ name, color }: { name: string; color?: string }) {
 	// Default agent colors based on name hash (matching desktop's getAgentColor)
 	const getAgentColor = (agentName: string) => {
 		if (color) return color;
+		if (agentName.toLowerCase() === "codex") return "#10A37F";
 
 		// Simple hash-based color selection
 		const agentColors = [

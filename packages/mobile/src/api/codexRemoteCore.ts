@@ -107,6 +107,7 @@ export interface ShellSession {
   directory?: string;
   parentID?: string;
   title?: string;
+  model?: string;
   time?: { created: number; updated: number };
   path?: string;
 }
@@ -117,6 +118,8 @@ export interface ShellMessage {
     role: "user" | "assistant";
     createdAt?: number;
     finish?: string;
+    providerID?: string;
+    modelID?: string;
     time?: { created?: number; completed?: number };
   };
   parts: Array<Record<string, unknown>>;
@@ -229,6 +232,7 @@ export function toShellSession(
   return {
     id: session.id,
     title: session.title,
+    model: session.model,
     projectID: session.workspaceId,
     directory: workspace?.path,
     path: workspace?.path,
@@ -247,7 +251,10 @@ function toolState(
   return "completed";
 }
 
-export function historyToShellMessages(history: CodexHistory): ShellMessage[] {
+export function historyToShellMessages(
+  history: CodexHistory,
+  assistantMeta?: { providerID?: string; modelID?: string },
+): ShellMessage[] {
   const messages: ShellMessage[] = [];
   let assistant: ShellMessage | null = null;
 
@@ -276,6 +283,12 @@ export function historyToShellMessages(history: CodexHistory): ShellMessage[] {
           role: "assistant",
           createdAt,
           finish: "stop",
+          ...(assistantMeta?.providerID
+            ? { providerID: assistantMeta.providerID }
+            : {}),
+          ...(assistantMeta?.modelID
+            ? { modelID: assistantMeta.modelID }
+            : {}),
           time: { created: createdAt, completed: createdAt },
         },
         parts: [],

@@ -15,6 +15,7 @@ export interface Session {
 	directory?: string;
 	parentID?: string;
 	title?: string;
+	model?: string;
 	summary?: {
 		additions: number;
 		deletions: number;

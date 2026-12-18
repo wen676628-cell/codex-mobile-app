@@ -121,10 +121,18 @@ export const codexRemoteApi = {
   },
 
   async getMessages(sessionId: string): Promise<ShellMessage[]> {
-    const history = await codexRequest<CodexHistory>(
-      `/v1/sessions/${encodeURIComponent(sessionId)}/history`,
-    );
-    return historyToShellMessages(history);
+    const [history, session] = await Promise.all([
+      codexRequest<CodexHistory>(
+        `/v1/sessions/${encodeURIComponent(sessionId)}/history`,
+      ),
+      codexRequest<CodexSession>(
+        `/v1/sessions/${encodeURIComponent(sessionId)}`,
+      ).catch(() => null),
+    ]);
+    return historyToShellMessages(history, {
+      providerID: "codex",
+      modelID: session?.model,
+    });
   },
 
   async sendMessage(

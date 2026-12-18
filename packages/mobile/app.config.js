@@ -2,32 +2,32 @@ const IS_DEV = process.env.APP_VARIANT === 'development';
 const IS_PREVIEW = process.env.APP_VARIANT === 'preview';
 
 const getAppName = () => {
-  if (IS_DEV) return 'OpenCode Dev';
-  if (IS_PREVIEW) return 'OpenCode Preview';
-  return 'OpenCode';
+  if (IS_DEV) return 'Codex Mobile Dev';
+  if (IS_PREVIEW) return 'Codex Mobile Preview';
+  return 'Codex Mobile';
 };
 
 const getBundleId = () => {
-  if (IS_DEV) return 'ceo.nerd.opencode.dev';
-  if (IS_PREVIEW) return 'ceo.nerd.opencode.preview';
-  return 'ceo.nerd.opencode';
+  if (IS_DEV) return 'dev.ayan.codexmobile.dev';
+  if (IS_PREVIEW) return 'dev.ayan.codexmobile.preview';
+  return 'dev.ayan.codexmobile';
 };
 
 export default {
   expo: {
     name: getAppName(),
-    slug: 'opencode',
-    version: '1.0.0',
+    slug: 'codex-mobile-remote',
+    version: '1.2.0',
     orientation: 'portrait',
     icon: './assets/icon.png',
-    scheme: 'opencode',
+    scheme: ['codexmobile', 'codexremote', 'opencode'],
     userInterfaceStyle: 'automatic',
     newArchEnabled: true,
     platforms: ['ios'],
     splash: {
       image: './assets/splash-icon.png',
       resizeMode: 'contain',
-      backgroundColor: '#100F0F',
+      backgroundColor: '#0B0B0C',
     },
     ios: {
       supportsTablet: true,
@@ -35,12 +35,12 @@ export default {
       buildNumber: '1',
       infoPlist: {
         NSCameraUsageDescription:
-          'OpenCode needs camera access to scan QR codes for server pairing',
+          'Codex Mobile needs camera access to scan Codex Bridge pairing QR codes',
         NSFaceIDUsageDescription:
-          'OpenCode uses Face ID to secure your authentication tokens',
+          'Codex Mobile uses Face ID to secure your bridge authentication tokens',
         NSLocalNetworkUsageDescription:
-          'OpenCode discovers local servers on your network',
-        NSBonjourServices: ['_opencode._tcp', '_http._tcp'],
+          'Codex Mobile connects to Codex Bridge on your local network',
+        NSBonjourServices: ['_http._tcp'],
         LSSupportsOpeningDocumentsInPlace: true,
         UIFileSharingEnabled: true,
         NSAppTransportSecurity: {
@@ -57,7 +57,7 @@ export default {
       [
         'expo-splash-screen',
         {
-          backgroundColor: '#100F0F',
+          backgroundColor: '#0B0B0C',
           image: './assets/splash-icon.png',
           imageWidth: 200,
         },
@@ -78,14 +78,14 @@ export default {
         'expo-camera',
         {
           cameraPermission:
-            'Allow OpenCode to access your camera to scan QR codes',
+            'Allow Codex Mobile to access your camera to scan pairing QR codes',
         },
       ],
       [
         'expo-local-authentication',
         {
           faceIDPermission:
-            'Allow OpenCode to use Face ID for secure authentication',
+            'Allow Codex Mobile to use Face ID for secure authentication',
         },
       ],
       [
@@ -103,10 +103,6 @@ export default {
       router: {
         origin: false,
       },
-      eas: {
-        projectId: '0f1f6641-2847-4b02-9961-7d1354754b44',
-      },
     },
-    owner: 'heynerd',
   },
 };

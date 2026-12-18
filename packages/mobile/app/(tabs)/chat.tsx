@@ -838,27 +838,33 @@ export default function ChatScreen() {
 						let messageProviderId: string | undefined;
 
 						if (msg.info.role === "assistant") {
-							if (msg.info.providerID) lastProviderID = msg.info.providerID;
-							if (msg.info.modelID) lastModelID = msg.info.modelID;
 							if (msg.info.mode) lastAgentName = msg.info.mode;
 
-							// Set providerId for logo display
-							messageProviderId = msg.info.providerID;
+							if (msg.info.providerID === "codex") {
+								messageProviderId = "codex";
+								messageModelName = "Codex";
+							} else {
+								if (msg.info.providerID) lastProviderID = msg.info.providerID;
+								if (msg.info.modelID) lastModelID = msg.info.modelID;
 
-							// Derive model display name from provider/model IDs
-							if (msg.info.providerID && msg.info.modelID) {
-								const provider = providersRef.current.find(
-									(p) => p.id === msg.info.providerID,
-								);
-								const model = provider?.models?.find(
-									(m) => m.id === msg.info.modelID,
-								);
-								if (model) {
-									const displayName = model.name || model.id;
-									messageModelName =
-										displayName.length > 40
-											? `${displayName.substring(0, 37)}...`
-											: displayName;
+								// Set providerId for logo display
+								messageProviderId = msg.info.providerID;
+
+								// Derive model display name from provider/model IDs
+								if (msg.info.providerID && msg.info.modelID) {
+									const provider = providersRef.current.find(
+										(p) => p.id === msg.info.providerID,
+									);
+									const model = provider?.models?.find(
+										(m) => m.id === msg.info.modelID,
+									);
+									if (model) {
+										const displayName = model.name || model.id;
+										messageModelName =
+											displayName.length > 40
+												? `${displayName.substring(0, 37)}...`
+												: displayName;
+									}
 								}
 							}
 
@@ -1005,9 +1011,9 @@ export default function ChatScreen() {
 					parts: [],
 					isStreaming: true,
 					createdAt: Date.now(),
-					modelName: modelInfo?.modelName,
-					providerId: currentProviderId,
-					agentName: activeAgent?.name,
+					modelName: mode === "codex" ? "Codex" : modelInfo?.modelName,
+					providerId: mode === "codex" ? "codex" : currentProviderId,
+					agentName: mode === "codex" ? undefined : activeAgent?.name,
 				};
 
 				setMessages((prev) => [...prev, assistantMessage]);

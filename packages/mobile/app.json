@@ -1,11 +1,15 @@
 {
   "expo": {
-    "name": "OpenCode",
-    "slug": "opencode",
+    "name": "Codex Mobile",
+    "slug": "codex-mobile-remote",
     "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "scheme": "opencode",
+    "scheme": [
+      "codexmobile",
+      "codexremote",
+      "opencode"
+    ],
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "platforms": [
@@ -14,18 +18,17 @@
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#100F0F"
+      "backgroundColor": "#0B0B0C"
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "ceo.nerd.opencode",
+      "bundleIdentifier": "dev.ayan.codexmobile",
       "buildNumber": "3",
       "infoPlist": {
-        "NSCameraUsageDescription": "OpenCode needs camera access to scan QR codes for server pairing",
-        "NSFaceIDUsageDescription": "OpenCode uses Face ID to secure your authentication tokens",
-        "NSLocalNetworkUsageDescription": "OpenCode discovers local servers on your network",
+        "NSCameraUsageDescription": "Codex Mobile needs camera access to scan Codex Bridge pairing QR codes",
+        "NSFaceIDUsageDescription": "Codex Mobile uses Face ID to secure your bridge authentication tokens",
+        "NSLocalNetworkUsageDescription": "Codex Mobile connects to Codex Bridge on your local network",
         "NSBonjourServices": [
-          "_opencode._tcp",
           "_http._tcp"
         ],
         "LSSupportsOpeningDocumentsInPlace": true,
@@ -44,7 +47,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#100F0F",
+          "backgroundColor": "#0B0B0C",
           "image": "./assets/splash-icon.png",
           "imageWidth": 200
         }
@@ -68,13 +71,13 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow OpenCode to access your camera to scan QR codes"
+          "cameraPermission": "Allow Codex Mobile to access your camera to scan pairing QR codes"
         }
       ],
       [
         "expo-local-authentication",
         {
-          "faceIDPermission": "Allow OpenCode to use Face ID for secure authentication"
+          "faceIDPermission": "Allow Codex Mobile to use Face ID for secure authentication"
         }
       ],
       [
@@ -91,11 +94,7 @@
     "extra": {
       "router": {
         "origin": false
-      },
-      "eas": {
-        "projectId": "0f1f6641-2847-4b02-9961-7d1354754b44"
       }
-    },
-    "owner": "heynerd"
+    }
   }
 }

@@ -123,6 +123,15 @@ export function Header({
 									key={tab.id}
 									onPress={() => handleTabPress(tab.id)}
 									className={headerStyles.tabButton({ isActive })}
+									style={({ pressed }) => [
+										{
+											borderRadius: 10,
+											backgroundColor: isActive
+												? `${colors.primary}18`
+												: "transparent",
+										},
+										pressed && { opacity: 0.65 },
+									]}
 									hitSlop={{ top: 8, right: 8, bottom: 8, left: 8 }}
 									accessibilityLabel={tab.label}
 									accessibilityRole="tab"
@@ -142,6 +151,18 @@ export function Header({
 											/>
 										)}
 									</View>
+									{isActive && (
+										<View
+											style={{
+												position: "absolute",
+												bottom: 3,
+												width: 14,
+												height: 2,
+												borderRadius: 1,
+												backgroundColor: colors.primary,
+											}}
+										/>
+									)}
 								</Pressable>
 							);
 							})}
