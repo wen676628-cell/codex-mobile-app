@@ -23,6 +23,7 @@ import { IconButton } from "@/components/ui";
 import { Fonts, FontSizes, getFontFamily, typography, useTheme } from "@/theme";
 import { withOpacity, OPACITY } from "@/utils/colors";
 import { SessionActionsMenu } from "./SessionActionsMenu";
+import { getSessionActivityTimestamp } from "./sessionFilters";
 
 export interface SessionCacheInfo {
 	isCached: boolean;
@@ -165,7 +166,7 @@ export function SessionListItem({
 	}, [onToggleExpand]);
 
 	const sessionTitle = session.title || `Session ${session.id.slice(0, 8)}`;
-	const timestamp = session.time?.created || session.createdAt;
+	const timestamp = getSessionActivityTimestamp(session);
 	const hasChildren = childCount > 0;
 	const isShared = !!session.share?.url;
 	const additions = session.summary?.additions;
@@ -239,6 +240,9 @@ export function SessionListItem({
 					disabled={isMissingDirectory}
 					activeOpacity={0.7}
 					style={{ borderRadius: 4, flex: 1 }}
+					accessibilityRole="button"
+					accessibilityState={{ selected: isSelected }}
+					accessibilityLabel={`${sessionTitle}${isStreaming ? ", running" : ""}`}
 				>
 					<Animated.Text
 						className="mb-px"
@@ -280,6 +284,30 @@ export function SessionListItem({
 						<Text style={[typography.micro, { color: withOpacity(colors.foreground, OPACITY.secondary) }]}>
 							{formatDateLabel(timestamp)}
 						</Text>
+
+						{isStreaming && (
+							<Animated.View
+								className="flex-row items-center gap-1"
+								style={{ opacity: animatedOpacity }}
+							>
+								<View
+									style={{
+										width: 6,
+										height: 6,
+										borderRadius: 3,
+										backgroundColor: colors.primary,
+									}}
+								/>
+								<Text
+									style={[
+										typography.micro,
+										{ color: colors.primary, fontWeight: "600" },
+									]}
+								>
+									Running
+								</Text>
+							</Animated.View>
+						)}
 
 						{isShared && <ShareIcon color={colors.info} size={12} />}
 

@@ -5,11 +5,12 @@ import BottomSheet, {
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Haptics from "expo-haptics";
 import { forwardRef, useCallback, useEffect, useMemo, useState } from "react";
-import { Text, View } from "react-native";
+import { Text, TextInput, View } from "react-native";
 import { TouchableOpacity } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Session } from "@/api/sessions";
-import { PlusIcon, WifiOffIcon } from "@/components/icons";
+import { PlusIcon, SearchIcon, WifiOffIcon, XIcon } from "@/components/icons";
+import { IconButton } from "@/components/ui";
 import {
 	getNetworkStatus,
 	type NetworkStatus,
@@ -19,6 +20,10 @@ import { AnimationTokens, RadiusTokens, fontStyle, typography, useTheme } from "
 import { OPACITY, withOpacity } from "@/utils/colors";
 import { DirectoryRow } from "./DirectoryRow";
 import { type SessionCacheInfo, SessionListItem } from "./SessionListItem";
+import {
+	filterSessionsByQuery,
+	sortSessionsByRecentActivity,
+} from "./sessionFilters";
 import { SheetHeader } from "./SheetHeader";
 
 const EXPANDED_PARENTS_STORAGE_KEY = "oc.sessions.expandedParents";
@@ -133,6 +138,7 @@ export const SessionSheet = forwardRef<BottomSheet, SessionSheetProps>(
 		const [expandedSessionGroups, setExpandedSessionGroups] = useState<
 			Set<string>
 		>(new Set());
+		const [searchQuery, setSearchQuery] = useState("");
 		const [networkStatus, setNetworkStatus] =
 			useState<NetworkStatus>(getNetworkStatus);
 
@@ -166,20 +172,28 @@ export const SessionSheet = forwardRef<BottomSheet, SessionSheetProps>(
 			overshootClamping: true,
 		});
 
-		const sortedSessions = useMemo(() => {
-			return [...sessions].sort((a, b) => {
-				const timeA = a.time?.created || a.createdAt || 0;
-				const timeB = b.time?.created || b.createdAt || 0;
-				return timeB - timeA;
-			});
-		}, [sessions]);
+		const recentSessions = useMemo(
+			() =>
+				sortSessionsByRecentActivity(
+					sessions,
+					streamingSessionIds,
+				) as Session[],
+			[sessions, streamingSessionIds],
+		);
+
+		const filteredSessions = useMemo(
+			() => filterSessionsByQuery(recentSessions, searchQuery) as Session[],
+			[recentSessions, searchQuery],
+		);
+
+		const hasSearchQuery = searchQuery.trim().length > 0;
 
 		const { childrenMap, sessionMap, parentMap } = useMemo(() => {
-			const sessionMap = new Map(sortedSessions.map((s) => [s.id, s]));
+			const sessionMap = new Map(filteredSessions.map((s) => [s.id, s]));
 			const childrenMap = new Map<string, Session[]>();
 			const parentMap = new Map<string, string>();
 
-			for (const session of sortedSessions) {
+			for (const session of filteredSessions) {
 				if (session.parentID && sessionMap.has(session.parentID)) {
 					const existing = childrenMap.get(session.parentID) || [];
 					existing.push(session);
@@ -197,11 +211,15 @@ export const SessionSheet = forwardRef<BottomSheet, SessionSheetProps>(
 			}
 
 			return { childrenMap, sessionMap, parentMap };
-		}, [sortedSessions]);
+		}, [filteredSessions]);
 
 		useEffect(() => {
 			return subscribeToNetworkStatus(setNetworkStatus);
 		}, []);
+
+		useEffect(() => {
+			setSearchQuery("");
+		}, [currentSessionId]);
 
 		useEffect(() => {
 			const loadExpandedParents = async () => {
@@ -256,7 +274,7 @@ export const SessionSheet = forwardRef<BottomSheet, SessionSheetProps>(
 			const groups = new Map<string, SessionGroupData>();
 			const normalizedRoot = normalizePath(currentDirectory);
 
-			const roots = sortedSessions.filter((session) => {
+			const roots = filteredSessions.filter((session) => {
 				if (!session.parentID) return true;
 				return !sessionMap.has(session.parentID);
 			});
@@ -285,7 +303,7 @@ export const SessionSheet = forwardRef<BottomSheet, SessionSheetProps>(
 				}
 			});
 
-			if (!groups.has("main")) {
+			if (!groups.has("main") && !hasSearchQuery) {
 				groups.set("main", {
 					id: "main",
 					label: "Main workspace",
@@ -300,7 +318,13 @@ export const SessionSheet = forwardRef<BottomSheet, SessionSheetProps>(
 				if (a.isMain !== b.isMain) return a.isMain ? -1 : 1;
 				return a.label.localeCompare(b.label);
 			});
-		}, [sortedSessions, sessionMap, currentDirectory, buildNode]);
+		}, [
+			filteredSessions,
+			sessionMap,
+			currentDirectory,
+			buildNode,
+			hasSearchQuery,
+		]);
 
 		const handleSelectSession = useCallback(
 			(session: Session) => {
@@ -359,6 +383,7 @@ export const SessionSheet = forwardRef<BottomSheet, SessionSheetProps>(
 		}, []);
 
 		const handleDismiss = useCallback(() => {
+			setSearchQuery("");
 			(ref as React.RefObject<BottomSheet>)?.current?.close();
 		}, [ref]);
 
@@ -671,6 +696,69 @@ export const SessionSheet = forwardRef<BottomSheet, SessionSheetProps>(
 					onOpenMultiRunLauncher={onOpenMultiRunLauncher}
 				/>
 
+				<View
+					style={{
+						flexDirection: "row",
+						alignItems: "center",
+						gap: 8,
+						marginHorizontal: 12,
+						marginBottom: 8,
+						paddingLeft: 12,
+						paddingRight: 4,
+						minHeight: 42,
+						borderWidth: 1,
+						borderRadius: 12,
+						borderColor: withOpacity(colors.border, OPACITY.strong),
+						backgroundColor: colors.background,
+					}}
+				>
+					<SearchIcon size={16} color={colors.mutedForeground} />
+					<TextInput
+						value={searchQuery}
+						onChangeText={setSearchQuery}
+						placeholder="Search sessions or folders"
+						placeholderTextColor={colors.mutedForeground}
+						autoCapitalize="none"
+						autoCorrect={false}
+						returnKeyType="search"
+						accessibilityLabel="Search sessions"
+						style={[
+							typography.uiLabel,
+							{
+								flex: 1,
+								minWidth: 0,
+								color: colors.foreground,
+								paddingVertical: 8,
+							},
+						]}
+					/>
+					{hasSearchQuery && (
+						<IconButton
+							icon={<XIcon color={colors.mutedForeground} size={16} />}
+							variant="ghost"
+							size="icon-sm"
+							onPress={() => setSearchQuery("")}
+							accessibilityLabel="Clear session search"
+						/>
+					)}
+				</View>
+
+				{hasSearchQuery && filteredSessions.length > 0 && (
+					<Text
+						style={[
+							typography.micro,
+							{
+								color: withOpacity(colors.foreground, OPACITY.secondary),
+								paddingHorizontal: 16,
+								paddingBottom: 6,
+							},
+						]}
+					>
+						{filteredSessions.length}{" "}
+						{filteredSessions.length === 1 ? "result" : "results"}
+					</Text>
+				)}
+
 				{isLoading ? (
 					<View className="items-center py-6 gap-1">
 						<Text
@@ -699,6 +787,26 @@ export const SessionSheet = forwardRef<BottomSheet, SessionSheetProps>(
 							]}
 						>
 							Create your first session to start coding.
+						</Text>
+					</View>
+				) : filteredSessions.length === 0 && hasSearchQuery ? (
+					<View className="items-center py-8 px-8 gap-1">
+						<Text
+							style={[
+								typography.uiLabel,
+								{ color: colors.foreground, fontWeight: "600" },
+							]}
+						>
+							No matching sessions
+						</Text>
+						<Text
+							className="text-center"
+							style={[
+								typography.micro,
+								{ color: colors.mutedForeground },
+							]}
+						>
+							Try a session title, folder name, model, or session ID.
 						</Text>
 					</View>
 				) : (

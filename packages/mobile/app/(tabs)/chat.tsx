@@ -39,6 +39,7 @@ import {
 	PermissionCard,
 	ReasoningPicker,
 } from "../../src/components/chat";
+import { getWorkspaceLabel } from "../../src/components/chat/quickStarts";
 import { WorkingPlaceholder } from "../../src/components/chat/WorkingPlaceholder";
 import {
 	useContextUsageContext,
@@ -137,6 +138,11 @@ export default function ChatScreen() {
 	const [showReasoningPicker, setShowReasoningPicker] = useState(false);
 	const [openChamberSettings, setOpenChamberSettings] =
 		useState<SettingsPayload | null>(null);
+	const [draftRequest, setDraftRequest] = useState<{
+		id: number;
+		text: string;
+	} | null>(null);
+	const draftSequenceRef = useRef(0);
 
 	// Favorite models state
 	const [favoriteModels, setFavoriteModels] = useState<Set<string>>(new Set());
@@ -223,6 +229,34 @@ export default function ChatScreen() {
 		() => reasoningModel?.reasoningEfforts ?? [],
 		[reasoningModel],
 	);
+
+	const emptyContext = useMemo(() => {
+		const effort = mode === "codex" ? currentReasoningEffort : undefined;
+		return {
+			workspaceName: getWorkspaceLabel(directory),
+			modelName: modelInfo?.modelName ?? (mode === "codex" ? "Codex" : undefined),
+			reasoningEffort: effort
+				? effort.charAt(0).toUpperCase() + effort.slice(1)
+				: undefined,
+		};
+	}, [
+		directory,
+		mode,
+		currentReasoningEffort,
+		modelInfo?.modelName,
+	]);
+
+	useEffect(() => {
+		setDraftRequest(null);
+	}, [currentSessionId]);
+
+	const handleQuickStart = useCallback((prompt: string) => {
+		draftSequenceRef.current += 1;
+		setDraftRequest({
+			id: draftSequenceRef.current,
+			text: prompt,
+		});
+	}, []);
 
 	useEffect(() => {
 		setCurrentReasoningEffort((previous) =>
@@ -1165,6 +1199,8 @@ export default function ChatScreen() {
 						onSelectSession={handleSelectSession}
 						hasMore={hasMoreMessages}
 						onLoadMore={handleLoadMore}
+						emptyContext={emptyContext}
+						onQuickStart={handleQuickStart}
 					/>
 				</View>
 
@@ -1247,6 +1283,7 @@ export default function ChatScreen() {
 							Keyboard.dismiss();
 							setShowAgentPicker(true);
 						}}
+						draftRequest={draftRequest}
 					/>
 				</View>
 			</KeyboardAvoidingView>

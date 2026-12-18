@@ -54,10 +54,20 @@ This fork adapts the React Native / Expo mobile shell from
 - UI/interaction polish: active-tab pill + underline, green Codex agent badge,
   cleaner Files view (hidden/build folders filtered), and Settings shows the
   connected Bridge host footer.
-- Product Design audit fixes: Windows workspace paths now collapse to the
-  folder name instead of overflowing the session/Files header; the session
-  sheet shows a centered **Sessions** title; the legacy OpenChamber action is
-  demoted to a ghost button so Codex pairing remains the only primary action.
+- New-chat guidance now follows the mobile new-session pattern from Ekko
+  Studio and PiDeck: the empty chat shows the active workspace, model and
+  reasoning effort, then offers three quick starts (review, plan, or tests).
+  Choosing one only prefills the composer so it remains editable before send.
+- Sessions gained quick search across title, folder, model and ID, recent
+  activity sorting, streaming-first ordering, and an explicit `Running`
+  indicator. This combines Ekko's session search/sorting with Orca's
+  attention-first mobile workflow.
+- Files gained a real workspace quick-find flow over the existing Bridge
+  `/v1/files/search` endpoint. Results can open their containing folder or
+  copy the full path for `@` mention in chat, matching PiDeck's file navigation.
+- The workspace picker and chat header keep project/model/effort context
+  visible before work starts, while permissions and interrupts remain on the
+  existing T3 Code-style mobile approval path.
 
 ## Run
 
@@ -78,20 +88,23 @@ bun run --cwd packages/mobile type-check
 bunx expo export --platform ios --output-dir dist-export --clear
 ```
 
-The adapter suite has 4 tests / 29 assertions covering pairing-link decoding,
-relay URL construction, session and history mapping, streamed text
-accumulation, tool name/input/output retention, approvals, interrupted-turn
-completion, and unified diff parsing. `packages/mobile` type-check also passes
-against the installed Expo dependencies. The fork also removes FlashList v1-only
-props so the current `@shopify/flash-list` v2 typings remain clean, and Metro
-produces a Hermes iOS bundle from the adapted router tree.
+The suite covers pairing-link decoding, relay URL construction, session and
+history mapping, streamed text accumulation, tool name/input/output retention,
+approvals, interrupted-turn completion, unified diff parsing, quick-start data,
+workspace labels, session search and recent-activity ordering.
+`packages/mobile` type-check also passes against the installed Expo
+dependencies. The fork also removes FlashList v1-only props so the current
+`@shopify/flash-list` v2 typings remain clean, and Metro produces a Hermes iOS
+bundle from the adapted router tree.
 
 ## Current scope
 
 Supported in the native shell: Codex session list, history hydration, new
 session, send message, streamed assistant/tool output, model picker, approval
 cards, reasoning-effort picker, stop/interrupt, per-session diff viewer with
-file statistics, read-only workspace file browsing and file-mention search.
+file statistics, read-only workspace file browsing, file quick-find with
+folder reveal/copy-path, editable quick starts, session search and running
+indicators.
 
 OpenCode-only surfaces remain unported: terminal, Git write actions,
 attachments, session rename/delete/share/fork/revert, push notifications and

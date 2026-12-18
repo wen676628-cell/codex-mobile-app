@@ -4,83 +4,27 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import type {
 	NativeScrollEvent,
 	NativeSyntheticEvent,
-	TextStyle,
 } from "react-native";
-import { Image, Text, View } from "react-native";
+import { View } from "react-native";
 import { ArrowDownIcon } from "@/components/icons";
 import { IconButton } from "@/components/ui";
-import { getShadowColor, ShadowTokens, typography, useTheme } from "@/theme";
-import { withOpacity, OPACITY } from "@/utils/colors";
-import { TextLoop } from "../ui/TextLoop";
+import { getShadowColor, ShadowTokens, useTheme } from "@/theme";
+import { ChatEmptyState, type ChatEmptyContext } from "./ChatEmptyState";
 import { ChatMessage } from "./ChatMessage";
 import { messageListStyles } from "./MessageList.styles";
 import type { Message } from "./types";
 
-	type MessageListProps = {
-		messages: Message[];
-		isLoading?: boolean;
-		onRevert?: (messageId: string) => void;
-		onFork?: (messageId: string) => void;
-		onSelectSession?: (sessionId: string) => void;
-		hasMore?: boolean;
-		onLoadMore?: () => void;
-	};
-
-
-const phrases = [
-	"Fix the failing tests",
-	"Refactor this to be more readable",
-	"Add form validation",
-	"Optimize this function",
-	"Write tests for this",
-	"Explain how this works",
-	"Add a new feature",
-	"Help me debug this",
-	"Review my code",
-	"Simplify this logic",
-	"Add error handling",
-	"Create a new component",
-	"Update the documentation",
-	"Find the bug here",
-	"Improve performance",
-	"Add type definitions",
-];
-
-function EmptyState() {
-	const { colors } = useTheme();
-	const textColor = withOpacity(colors.foreground, OPACITY.scrim);
-
-	return (
-		<View className={messageListStyles.emptyContainer({})}>
-			<Image
-				source={require("../../../assets/icon.png")}
-				style={{
-					width: 92,
-					height: 92,
-					borderRadius: 22,
-					opacity: 0.92,
-					marginBottom: 8,
-				}}
-				resizeMode="cover"
-			/>
-			<TextLoop
-				interval={4}
-				style={{ minHeight: 28 }}
-				textStyle={
-					{
-						...typography.markdown,
-						textAlign: "center",
-						color: textColor,
-					} as TextStyle
-				}
-			>
-				{phrases.map((phrase) => (
-					<Text key={phrase} style={[typography.markdown, { color: textColor, textAlign: "center" }]}>"{phrase}…"</Text>
-				))}
-			</TextLoop>
-		</View>
-	);
-}
+type MessageListProps = {
+	messages: Message[];
+	isLoading?: boolean;
+	onRevert?: (messageId: string) => void;
+	onFork?: (messageId: string) => void;
+	onSelectSession?: (sessionId: string) => void;
+	hasMore?: boolean;
+	onLoadMore?: () => void;
+	emptyContext?: ChatEmptyContext;
+	onQuickStart?: (prompt: string) => void;
+};
 
 export function MessageList({
 	messages,
@@ -90,6 +34,8 @@ export function MessageList({
 	onSelectSession,
 	hasMore,
 	onLoadMore,
+	emptyContext,
+	onQuickStart,
 }: MessageListProps) {
 	const { colors, isDark } = useTheme();
 	const listRef = useRef<FlashListRef<Message>>(null);
@@ -188,7 +134,9 @@ export function MessageList({
 	}, []);
 
 	if (messages.length === 0 && !isLoading) {
-		return <EmptyState />;
+		return (
+			<ChatEmptyState context={emptyContext} onQuickStart={onQuickStart} />
+		);
 	}
 
 	return (

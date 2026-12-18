@@ -8,6 +8,14 @@ import {
   resolveCodexConnection,
   toShellSession,
 } from "../src/api/codexRemoteCore";
+import {
+  CODEX_QUICK_STARTS,
+  getWorkspaceLabel,
+} from "../src/components/chat/quickStarts";
+import {
+  filterSessionsByQuery,
+  sortSessionsByRecentActivity,
+} from "../src/components/session/sessionFilters";
 
 test("decodes pairing links and direct bridge URLs", () => {
   const target = resolveCodexConnection({
@@ -251,4 +259,50 @@ test("parses unified Codex diffs into per-file summaries", () => {
   expect(files[1]?.path).toBe("docs/new.md");
   expect(files[1]?.additions).toBe(2);
   expect(files[1]?.diff).toContain("+++ b/docs/new.md");
+});
+
+test("provides editable Codex quick starts and workspace labels", () => {
+  expect(CODEX_QUICK_STARTS.map((item) => item.id)).toEqual([
+    "review",
+    "plan",
+    "tests",
+  ]);
+  expect(
+    CODEX_QUICK_STARTS.find((item) => item.id === "plan")?.prompt,
+  ).toContain("wait for my approval before editing files");
+  expect(getWorkspaceLabel("D:\\codex\\2026-12-16\\repo\\")).toBe("repo");
+  expect(getWorkspaceLabel("/workspace/acme/")).toBe("acme");
+  expect(getWorkspaceLabel(null)).toBe("No workspace");
+});
+
+test("searches sessions by title, folder, and model with recent activity first", () => {
+  const sessions = [
+    {
+      id: "old-release",
+      title: "Release notes",
+      directory: "/workspace/docs",
+      model: "gpt-5",
+      time: { created: 100, updated: 200 },
+    },
+    {
+      id: "active-tests",
+      title: "Fix failing tests",
+      directory: "D:\\workspace\\mobile",
+      model: "gpt-5-codex",
+      time: { created: 150, updated: 300 },
+    },
+  ];
+
+  expect(filterSessionsByQuery(sessions, "fail mobile")).toHaveLength(1);
+  expect(filterSessionsByQuery(sessions, "fail mobile")[0]?.id).toBe(
+    "active-tests",
+  );
+  expect(filterSessionsByQuery(sessions, "gpt-5-codex")[0]?.id).toBe(
+    "active-tests",
+  );
+  expect(filterSessionsByQuery(sessions, "  ")).toHaveLength(2);
+  expect(sortSessionsByRecentActivity(sessions)[0]?.id).toBe("active-tests");
+  expect(
+    sortSessionsByRecentActivity(sessions, new Set(["old-release"]))[0]?.id,
+  ).toBe("old-release");
 });

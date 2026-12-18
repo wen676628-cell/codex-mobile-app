@@ -65,6 +65,11 @@ interface AgentInfo {
 	color?: string;
 }
 
+interface DraftRequest {
+	id: number;
+	text: string;
+}
+
 interface ChatInputProps {
 	onSend: (message: string, attachedFiles?: AttachedFile[]) => void;
 	onStop?: () => void;
@@ -85,6 +90,8 @@ interface ChatInputProps {
 	onAgentPress?: () => void;
 	/** Whether a session is currently active (for placeholder text) */
 	hasActiveSession?: boolean;
+	/** A quick-start prompt that should prefill, not send, the composer. */
+	draftRequest?: DraftRequest | null;
 }
 
 function AgentIcon() {
@@ -416,6 +423,7 @@ export function ChatInput({
 	onReasoningPress,
 	onAgentPress,
 	hasActiveSession = true,
+	draftRequest,
 }: ChatInputProps) {
 	// Use custom placeholder if provided, otherwise use conditional defaults
 	const inputPlaceholder =
@@ -436,6 +444,19 @@ export function ChatInput({
 		AutocompleteItem[]
 	>([]);
 	const [, setCursorPosition] = useState(0);
+	const draftRequestId = draftRequest?.id;
+	const draftRequestText = draftRequest?.text;
+
+	useEffect(() => {
+		if (draftRequestId === undefined || draftRequestText === undefined) return;
+		setText(draftRequestText);
+		setAttachedFiles([]);
+		setAutocompleteType(null);
+		setAutocompleteQuery("");
+		setAutocompleteItems([]);
+		Haptics.selectionAsync().catch(() => {});
+		requestAnimationFrame(() => inputRef.current?.focus());
+	}, [draftRequestId, draftRequestText]);
 
 	const handleFileAttached = useCallback((file: AttachedFile) => {
 		setAttachedFiles((prev) => [...prev, file]);
