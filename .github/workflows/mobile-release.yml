@@ -8,6 +8,15 @@ on:
         required: true
         default: "1.5.0"
         type: string
+      platform:
+        description: "Platforms to build"
+        required: true
+        default: "both"
+        type: choice
+        options:
+          - both
+          - android
+          - ios
   push:
     tags:
       - "codex-mobile-v*"
@@ -18,6 +27,7 @@ permissions:
 jobs:
   android:
     name: Android APK + AAB
+    if: ${{ inputs.platform != 'ios' }}
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
@@ -69,7 +79,8 @@ jobs:
 
   ios:
     name: iOS unsigned IPA + simulator
-    runs-on: macos-15
+    if: ${{ inputs.platform != 'android' }}
+    runs-on: macos-14
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
