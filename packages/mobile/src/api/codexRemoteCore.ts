@@ -33,6 +33,30 @@ export interface CodexWorkspace {
   behind?: number;
 }
 
+export interface CodexFileEntry {
+  name: string;
+  path: string;
+  isDirectory: boolean;
+  size?: number;
+  modifiedTime?: number;
+}
+
+export interface CodexFileList {
+  path: string;
+  entries: CodexFileEntry[];
+}
+
+export interface CodexFileSearch {
+  root: string;
+  count: number;
+  files: Array<{
+    name: string;
+    path: string;
+    relativePath: string;
+    extension?: string;
+  }>;
+}
+
 export interface CodexModel {
   id: string;
   displayName: string;

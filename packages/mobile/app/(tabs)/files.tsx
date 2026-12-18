@@ -141,7 +141,9 @@ function PathBreadcrumb({
 export default function FilesScreen() {
 	const insets = useSafeAreaInsets();
 	const { colors } = useTheme();
-	const { isConnected, directory } = useConnectionStore();
+	const { isConnected, directory, mode } = useConnectionStore();
+	const directoryRoute: "/onboarding/workspace" | "/onboarding/directory" =
+		mode === "codex" ? "/onboarding/workspace" : "/onboarding/directory";
 
 	const [currentPath, setCurrentPath] = useState<string>(directory || "/");
 	const [entries, setEntries] = useState<FileListEntry[]>([]);
@@ -254,7 +256,7 @@ export default function FilesScreen() {
 				<Button
 					variant="primary"
 					size="lg"
-					onPress={() => router.push("/onboarding/directory")}
+					onPress={() => router.push(directoryRoute)}
 					style={{ marginTop: 24 }}
 				>
 					<Button.Label>Select Directory</Button.Label>
@@ -273,7 +275,7 @@ export default function FilesScreen() {
 		>
 			<View style={[styles.header, { borderBottomColor: colors.border }]}>
 				<Pressable
-					onPress={() => router.push("/onboarding/directory")}
+					onPress={() => router.push(directoryRoute)}
 					style={[styles.directoryButton, { backgroundColor: colors.muted }]}
 				>
 					<FolderIcon color={colors.primary} />

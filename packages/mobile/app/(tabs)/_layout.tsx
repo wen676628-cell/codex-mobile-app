@@ -27,10 +27,11 @@ import { useConnectionStore } from "../../src/stores/useConnectionStore";
 import { useTheme } from "../../src/theme";
 import ChatScreen from "./chat";
 import DiffScreen from "./diff";
+import FilesScreen from "./files";
 import GitScreen from "./git";
 import TerminalScreen from "./terminal";
 
-type MainTab = "chat" | "diff" | "terminal" | "git";
+type MainTab = "chat" | "diff" | "files" | "terminal" | "git";
 
 export default function TabsLayout() {
 	const { colors } = useTheme();
@@ -321,6 +322,8 @@ export default function TabsLayout() {
 				return <GitScreen />;
 			case "diff":
 				return <DiffScreen />;
+			case "files":
+				return <FilesScreen />;
 			case "terminal":
 				return <TerminalScreen />;
 			default:
@@ -337,7 +340,11 @@ export default function TabsLayout() {
 					<Header
 						activeTab={activeTab}
 						onTabChange={handleTabChange}
-						visibleTabs={mode === "codex" ? ["chat", "diff"] : undefined}
+						visibleTabs={
+							mode === "codex"
+								? ["chat", "diff", "files"]
+								: ["chat", "diff", "terminal", "git"]
+						}
 						onMenuPress={handleMenuPress}
 						onSettingsPress={handleSettingsPress}
 						onSessionsPress={openSessionSheet}

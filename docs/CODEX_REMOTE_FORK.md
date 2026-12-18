@@ -32,6 +32,9 @@ This fork adapts the React Native / Expo mobile shell from
 - Added Codex Diff tab support: `/v1/sessions/:id/diff` is parsed into
   per-file unified diffs, filtered per selected file and shown with the
   existing diff viewer and file counts.
+- Added a read-only Files tab and working `@` file mentions backed by Bridge
+  `/v1/files/list` and `/v1/files/search`; binary/symlink/ignored-directory
+  traversal stays server-side and workspace-bounded.
 - Added workspace selection from onboarding, Session Sheet creation and
   Settings. New Codex sessions send the selected workspace as `cwd`.
 - Added Codex reasoning-effort selection: model metadata from `/v1/models`
@@ -72,9 +75,9 @@ produces a Hermes iOS bundle from the adapted router tree.
 Supported in the native shell: Codex session list, history hydration, new
 session, send message, streamed assistant/tool output, model picker, approval
 cards, reasoning-effort picker, stop/interrupt, per-session diff viewer with
-file statistics, and workspace selection.
+file statistics, read-only workspace file browsing and file-mention search.
 
-OpenCode-only surfaces remain unported: terminal, files, Git write actions,
+OpenCode-only surfaces remain unported: terminal, Git write actions,
 attachments, session rename/delete/share/fork/revert, push notifications and
 voice input. The companion PWA already provides a wider feature set while
 those native screens are being ported.

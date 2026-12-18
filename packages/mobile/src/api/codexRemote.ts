@@ -8,6 +8,8 @@ import {
   toShellSession,
   type CodexHistory,
   type CodexDiffFile,
+  type CodexFileList,
+  type CodexFileSearch,
   type CodexHostInfo,
   type CodexModel,
   type CodexSession,
@@ -73,6 +75,24 @@ export const codexRemoteApi = {
 
   getWorkspaces(): Promise<CodexWorkspace[]> {
     return codexRequest<CodexWorkspace[]>("/v1/workspaces");
+  },
+
+  listFiles(path?: string): Promise<CodexFileList> {
+    const query = path ? `?path=${encodeURIComponent(path)}` : "";
+    return codexRequest<CodexFileList>(`/v1/files/list${query}`);
+  },
+
+  searchFiles(
+    root: string,
+    query: string,
+    limit = 50,
+  ): Promise<CodexFileSearch> {
+    const params = new URLSearchParams({
+      root,
+      q: query,
+      limit: String(limit),
+    });
+    return codexRequest<CodexFileSearch>(`/v1/files/search?${params.toString()}`);
   },
 
   async listSessions(): Promise<ShellSession[]> {

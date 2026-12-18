@@ -6,6 +6,7 @@ import { type ContextUsage, ContextUsageDisplay } from "@/components/chat";
 import {
 	ChatIcon,
 	CodeIcon,
+	FileIcon,
 	GitBranchIcon,
 	PlaylistAddIcon,
 	SettingsIcon,
@@ -15,7 +16,7 @@ import { IconButton } from "@/components/ui";
 import { useTheme } from "@/theme";
 import { headerStyles } from "./Header.styles";
 
-type MainTab = "chat" | "diff" | "terminal" | "git";
+type MainTab = "chat" | "diff" | "files" | "terminal" | "git";
 
 interface TabConfig {
 	id: MainTab;
@@ -25,6 +26,7 @@ interface TabConfig {
 const tabs: TabConfig[] = [
 	{ id: "chat", label: "Chat" },
 	{ id: "diff", label: "Diff" },
+	{ id: "files", label: "Files" },
 	{ id: "terminal", label: "Terminal" },
 	{ id: "git", label: "Git" },
 ];
@@ -47,6 +49,8 @@ function getTabIcon(tabId: MainTab, color: string, size: number) {
 			return <ChatIcon color={color} size={size} />;
 		case "diff":
 			return <CodeIcon color={color} size={size} />;
+		case "files":
+			return <FileIcon color={color} size={size} />;
 		case "terminal":
 			return <TerminalIcon color={color} size={size} />;
 		case "git":
