@@ -42,12 +42,17 @@ export default function CodexConnectScreen() {
 			});
 			const host = await codexRemoteApi.probeConnection(target);
 			await setConnection(target.baseUrl, target.token, "codex");
+			const workspaces = await codexRemoteApi
+				.getWorkspaces()
+				.catch(() => []);
 			Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
 			Alert.alert(
 				"Connected",
 				`${host.name} · ${host.platform} · protocol ${host.protocolVersion}`,
 			);
-			router.replace("/(tabs)/chat");
+			router.replace(
+				workspaces.length > 1 ? "/onboarding/workspace" : "/(tabs)/chat",
+			);
 		} catch (error) {
 			Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
 			Alert.alert(

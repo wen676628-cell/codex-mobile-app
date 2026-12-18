@@ -1,6 +1,28 @@
 import { apiDelete, apiGet, apiPost, apiPut } from "../lib/httpClient";
+import { getConnectionState } from "../stores/useConnectionStore";
+import { codexRemoteApi } from "./codexRemote";
 
 const API_BASE = "/api/git";
+let activeCodexSessionId: string | null = null;
+
+export function setCodexActiveSessionId(sessionId: string | null): void {
+	activeCodexSessionId = sessionId;
+}
+
+function isCodexMode(): boolean {
+	return getConnectionState().mode === "codex";
+}
+
+async function getCurrentCodexWorkspace() {
+	const workspaces = await codexRemoteApi.getWorkspaces();
+	const directory = getConnectionState().directory;
+	return workspaces.find((workspace) => workspace.path === directory) ?? workspaces[0] ?? null;
+}
+
+async function getCodexDiffFiles() {
+	if (!activeCodexSessionId) return { diff: "", files: [] };
+	return codexRemoteApi.getDiffFiles(activeCodexSessionId);
+}
 
 export interface GitStatusFile {
 	path: string;
@@ -100,6 +122,13 @@ export interface GitLog {
 
 export const gitApi = {
 	async checkIsGitRepository(): Promise<boolean> {
+		if (isCodexMode()) {
+			try {
+				return Boolean((await getCurrentCodexWorkspace())?.isGit);
+			} catch {
+				return false;
+			}
+		}
 		const data = await apiGet<{ isGitRepository: boolean }>(
 			`${API_BASE}/check`,
 			{},
@@ -109,6 +138,35 @@ export const gitApi = {
 	},
 
 	async getStatus(): Promise<GitStatus> {
+		if (isCodexMode()) {
+			const [workspace, diffState] = await Promise.all([
+				getCurrentCodexWorkspace(),
+				getCodexDiffFiles(),
+			]);
+			const diffStats: Record<
+				string,
+				{ insertions: number; deletions: number }
+			> = {};
+			for (const file of diffState.files) {
+				diffStats[file.path] = {
+					insertions: file.additions,
+					deletions: file.deletions,
+				};
+			}
+			return {
+				current: workspace?.branch ?? "HEAD",
+				tracking: null,
+				ahead: workspace?.ahead ?? 0,
+				behind: workspace?.behind ?? 0,
+				files: diffState.files.map((file) => ({
+					path: file.path,
+					index: " ",
+					working_dir: "M",
+				})),
+				isClean: diffState.files.length === 0,
+				diffStats,
+			};
+		}
 		return apiGet<GitStatus>(`${API_BASE}/status`, {}, true);
 	},
 
@@ -251,6 +309,12 @@ export const gitApi = {
 	},
 
 	async getDiff(path: string, staged = false): Promise<{ diff: string }> {
+		if (isCodexMode()) {
+			const state = await getCodexDiffFiles();
+			return {
+				diff: state.files.find((file) => file.path === path)?.diff ?? "",
+			};
+		}
 		return apiGet<{ diff: string }>(
 			`${API_BASE}/diff`,
 			{ path, staged: staged ? "true" : undefined },

@@ -70,6 +70,13 @@ export interface CodexHistory {
   cursor: number;
 }
 
+export interface CodexDiffFile {
+  path: string;
+  additions: number;
+  deletions: number;
+  diff: string;
+}
+
 export interface ShellSession {
   id: string;
   projectID?: string;
@@ -292,6 +299,89 @@ export function historyToShellMessages(history: CodexHistory): ShellMessage[] {
   }
 
   return messages;
+}
+
+function decodeGitPath(value: string): string {
+  const trimmed = value.trim().replace(/^"|"$/g, "");
+  return trimmed.replace(/\\"/g, '"').replace(/\\\\/g, "\\");
+}
+
+function pathFromDiffGit(line: string): string | undefined {
+  const match = line.match(/^diff --git a\/(.+) b\/(.+)$/);
+  if (!match) return undefined;
+  const right = decodeGitPath(match[2] ?? "");
+  const left = decodeGitPath(match[1] ?? "");
+  if (right && right !== "/dev/null") return right;
+  if (left && left !== "/dev/null") return left;
+  return right || left || undefined;
+}
+
+export function parseCodexDiff(diff: string): CodexDiffFile[] {
+  if (!diff.trim()) return [];
+  const files: CodexDiffFile[] = [];
+  let current: {
+    path: string;
+    lines: string[];
+    additions: number;
+    deletions: number;
+  } | null = null;
+
+  const flush = () => {
+    if (!current || !current.path) {
+      current = null;
+      return;
+    }
+    files.push({
+      path: current.path,
+      additions: current.additions,
+      deletions: current.deletions,
+      diff: `${current.lines.join("\n")}\n`,
+    });
+    current = null;
+  };
+
+  for (const line of diff.replace(/\r\n/g, "\n").split("\n")) {
+    if (line.startsWith("diff --git ")) {
+      flush();
+      current = {
+        path: pathFromDiffGit(line) ?? "unknown",
+        lines: [line],
+        additions: 0,
+        deletions: 0,
+      };
+      continue;
+    }
+
+    if (!current) {
+      if (!line.trim()) continue;
+      current = {
+        path: "unknown",
+        lines: [line],
+        additions: 0,
+        deletions: 0,
+      };
+      continue;
+    }
+
+    current.lines.push(line);
+    if (line.startsWith("+++ ")) {
+      const next = decodeGitPath(line.slice(4));
+      if (next && next !== "/dev/null") current.path = next.replace(/^b\//, "");
+      continue;
+    }
+    if (line.startsWith("--- ")) {
+      const previous = decodeGitPath(line.slice(4)).replace(/^a\//, "");
+      if (current.path === "unknown" && previous && previous !== "/dev/null") {
+        current.path = previous;
+      }
+      continue;
+    }
+    if (line.startsWith("@@")) continue;
+    if (line.startsWith("+")) current.additions += 1;
+    else if (line.startsWith("-")) current.deletions += 1;
+  }
+  flush();
+  return files;
 }
 
 export function createStreamMappingState(): StreamMappingState {

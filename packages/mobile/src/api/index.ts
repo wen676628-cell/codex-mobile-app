@@ -22,7 +22,7 @@ export type {
 	GitStatus,
 	GitStatusFile,
 } from "./git";
-export { gitApi } from "./git";
+export { gitApi, setCodexActiveSessionId } from "./git";
 export type { Model, Provider, AuthMethod, OAuthStartResult } from "./providers";
 export { providersApi } from "./providers";
 export type {

@@ -78,8 +78,10 @@ interface ChatInputProps {
 	) => Promise<Array<{ name: string; path: string; extension?: string }>>;
 	permissionMode?: EditPermissionMode;
 	modelInfo?: ModelInfo;
+	reasoningEffort?: string;
 	activeAgent?: AgentInfo;
 	onModelPress?: () => void;
+	onReasoningPress?: () => void;
 	onAgentPress?: () => void;
 	/** Whether a session is currently active (for placeholder text) */
 	hasActiveSession?: boolean;
@@ -407,8 +409,10 @@ export function ChatInput({
 	onFileSearch,
 	permissionMode,
 	modelInfo,
+	reasoningEffort,
 	activeAgent,
 	onModelPress,
+	onReasoningPress,
 	onAgentPress,
 	hasActiveSession = true,
 }: ChatInputProps) {
@@ -701,6 +705,34 @@ export function ChatInput({
 
 					{/* Right section: Model + Agent + Send (flex-1) */}
 					<View className={chatInputStyles.toolbarRightSection({})}>
+						{onReasoningPress && reasoningEffort && (
+							<Pressable
+								onPress={() => {
+									Haptics.selectionAsync();
+									onReasoningPress();
+								}}
+								style={({ pressed }) => [
+									{
+										paddingHorizontal: 8,
+										paddingVertical: 4,
+										borderRadius: 6,
+										backgroundColor: `${colors.primary}1A`,
+									},
+									pressed && { opacity: 0.7 },
+								]}
+								accessibilityLabel={`Reasoning effort ${reasoningEffort}`}
+							>
+								<Text
+									style={[
+										typography.micro,
+										fontStyle("600"),
+										{ color: colors.primary },
+									]}
+								>
+									{reasoningEffort}
+								</Text>
+							</Pressable>
+						)}
 						{/* Model selector (flex-1 with overflow hidden) */}
 						<View className={chatInputStyles.modelInfoContainer({})}
 						>

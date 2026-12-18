@@ -2,7 +2,12 @@ import type BottomSheet from "@gorhom/bottom-sheet";
 import { router } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { gitApi, type Session, sessionsApi } from "../../src/api";
+import {
+	gitApi,
+	type Session,
+	sessionsApi,
+	setCodexActiveSessionId,
+} from "../../src/api";
 import type { ContextUsage } from "../../src/components/chat";
 import { Header } from "../../src/components/layout/Header";
 import { SessionSheet } from "../../src/components/session";
@@ -29,7 +34,7 @@ type MainTab = "chat" | "diff" | "terminal" | "git";
 
 export default function TabsLayout() {
 	const { colors } = useTheme();
-	const { isConnected, directory, mode } = useConnectionStore();
+	const { isConnected, directory, mode, setDirectory } = useConnectionStore();
 	const [activeTab, setActiveTab] = useState<MainTab>("chat");
 	const [contextUsage, setContextUsage] = useState<ContextUsage | null>(null);
 	const [diffFileCount, setDiffFileCount] = useState(0);
@@ -72,9 +77,25 @@ export default function TabsLayout() {
 	// Fetch git status to show file count indicator on git tab
 	useEffect(() => {
 		if (mode === "codex") {
-			setDiffFileCount(0);
-			setIsGitRepo(false);
-			return;
+			setCodexActiveSessionId(currentSessionId ?? null);
+			if (!isConnected || !directory || !currentSessionId) {
+				setDiffFileCount(0);
+				setIsGitRepo(false);
+				return;
+			}
+			const fetchCodexDiff = async () => {
+				try {
+					const status = await gitApi.getStatus();
+					setDiffFileCount(status?.files?.length ?? 0);
+					setIsGitRepo(Boolean(status?.current && status.current !== "HEAD"));
+				} catch {
+					setDiffFileCount(0);
+					setIsGitRepo(false);
+				}
+			};
+			fetchCodexDiff();
+			const interval = setInterval(fetchCodexDiff, 10000);
+			return () => clearInterval(interval);
 		}
 		if (!isConnected || !directory) {
 			setDiffFileCount(0);
@@ -97,7 +118,7 @@ export default function TabsLayout() {
 		// Poll for changes every 10 seconds
 		const interval = setInterval(fetchGitStatus, 10000);
 		return () => clearInterval(interval);
-	}, [isConnected, directory, mode]);
+	}, [isConnected, directory, mode, currentSessionId]);
 
 	const fetchSessions = useCallback(async () => {
 		setIsLoadingSessions(true);
@@ -148,11 +169,16 @@ export default function TabsLayout() {
 		// ChatScreen will handle loading messages via its own effect
 	}, []);
 
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
-	const createNewSession = useCallback((_newDirectory?: string | null) => {
-		setCurrentSessionIdRef.current(null);
-		sheetRef.current?.close();
-	}, []);
+	const createNewSession = useCallback(
+		(newDirectory?: string | null) => {
+			if (mode === "codex" && newDirectory) {
+				void setDirectory(newDirectory);
+			}
+			setCurrentSessionIdRef.current(null);
+			sheetRef.current?.close();
+		},
+		[mode, setDirectory],
+	);
 
 	const renameSession = useCallback(
 		async (targetSessionId: string, title: string) => {
@@ -220,8 +246,10 @@ export default function TabsLayout() {
 	);
 
 	const handleChangeDirectory = useCallback(() => {
-		router.push("/onboarding/directory");
-	}, []);
+		router.push(
+			mode === "codex" ? "/onboarding/workspace" : "/onboarding/directory",
+		);
+	}, [mode]);
 
 	// TODO: Implement worktree manager and multi-run launcher for mobile
 	// const handleOpenWorktreeManager = useCallback(() => {}, []);
@@ -309,7 +337,7 @@ export default function TabsLayout() {
 					<Header
 						activeTab={activeTab}
 						onTabChange={handleTabChange}
-						visibleTabs={mode === "codex" ? ["chat"] : undefined}
+						visibleTabs={mode === "codex" ? ["chat", "diff"] : undefined}
 						onMenuPress={handleMenuPress}
 						onSettingsPress={handleSettingsPress}
 						onSessionsPress={openSessionSheet}

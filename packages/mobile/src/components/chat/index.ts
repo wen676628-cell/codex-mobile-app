@@ -9,6 +9,7 @@ export type { AttachedFile } from "./FileAttachment";
 export { MessageActionsMenu } from "./MessageActionsMenu";
 export { MessageList } from "./MessageList";
 export { ModelPicker } from "./ModelPicker";
+export { ReasoningPicker } from "./ReasoningPicker";
 export type { Permission, PermissionResponse } from "./permission";
 export { PermissionCard } from "./permission";
 export { StatusRow } from "./StatusRow";

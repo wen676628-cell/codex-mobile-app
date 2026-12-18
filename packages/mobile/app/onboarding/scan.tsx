@@ -78,8 +78,13 @@ export default function ScanScreen() {
 					});
 					await codexRemoteApi.probeConnection(target);
 					await setConnection(target.baseUrl, target.token, "codex");
+					const workspaces = await codexRemoteApi
+						.getWorkspaces()
+						.catch(() => []);
 					Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-					router.replace("/(tabs)/chat");
+					router.replace(
+						workspaces.length > 1 ? "/onboarding/workspace" : "/(tabs)/chat",
+					);
 					return;
 				}
 				Alert.alert(

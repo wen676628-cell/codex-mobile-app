@@ -74,7 +74,11 @@ export default function ConnectionScreen() {
 
 			<SettingsGroup>
 				{isCodex ? (
-					<SettingsRow title="Workspace" value={directoryDisplay} />
+					<SettingsRow
+						title="Workspace"
+						value={directoryDisplay}
+						onPress={() => router.push("/onboarding/workspace")}
+					/>
 				) : (
 					<SettingsRow
 						title="Directory"

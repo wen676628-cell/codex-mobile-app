@@ -4,6 +4,7 @@ import {
   createStreamMappingState,
   historyToShellMessages,
   mapCodexStreamMessage,
+  parseCodexDiff,
   resolveCodexConnection,
   toShellSession,
 } from "../src/api/codexRemoteCore";
@@ -201,4 +202,35 @@ test("maps streamed text, tools, approvals, and turn completion", () => {
   expect(
     (completed?.properties.info as { finish?: string } | undefined)?.finish,
   ).toBe("cancelled");
+});
+
+test("parses unified Codex diffs into per-file summaries", () => {
+  const files = parseCodexDiff(
+    [
+      "diff --git a/src/a.ts b/src/a.ts",
+      "index 1111111..2222222 100644",
+      "--- a/src/a.ts",
+      "+++ b/src/a.ts",
+      "@@ -1,2 +1,3 @@",
+      " open",
+      "-old",
+      "+new",
+      "+extra",
+      "diff --git a/docs/new.md b/docs/new.md",
+      "new file mode 100644",
+      "--- /dev/null",
+      "+++ b/docs/new.md",
+      "@@ -0,0 +1,2 @@",
+      "+one",
+      "+two",
+      "",
+    ].join("\n"),
+  );
+  expect(files.length).toBe(2);
+  expect(files[0]?.path).toBe("src/a.ts");
+  expect(files[0]?.additions).toBe(2);
+  expect(files[0]?.deletions).toBe(1);
+  expect(files[1]?.path).toBe("docs/new.md");
+  expect(files[1]?.additions).toBe(2);
+  expect(files[1]?.diff).toContain("+++ b/docs/new.md");
 });

@@ -18,7 +18,13 @@ import {
 	LayoutColumnsIcon,
 } from "@/components/icons";
 import { IconButton } from "@/components/ui";
-import { type GitStatus, type GitStatusFile, gitApi } from "../../src/api";
+import {
+	type GitStatus,
+	type GitStatusFile,
+	gitApi,
+	setCodexActiveSessionId,
+} from "../../src/api";
+import { useSessionSheetContext } from "../../src/contexts/tabs-context";
 import { useConnectionStore } from "../../src/stores/useConnectionStore";
 import { Fonts, FontSizes, Radius, fontStyle, typography, useTheme } from "../../src/theme";
 
@@ -871,7 +877,8 @@ function EmptyState({ title, message }: { title: string; message: string }) {
 export default function DiffScreen() {
 	const insets = useSafeAreaInsets();
 	const { colors } = useTheme();
-	const { isConnected, directory } = useConnectionStore();
+	const { isConnected, directory, mode } = useConnectionStore();
+	const { currentSessionId } = useSessionSheetContext();
 	const { width: screenWidth } = useWindowDimensions();
 
 	const [status, setStatus] = useState<GitStatus | null>(null);
@@ -886,6 +893,9 @@ export default function DiffScreen() {
 	const isNarrow = screenWidth < SIDE_BY_SIDE_MIN_WIDTH;
 
 	const loadStatus = useCallback(async () => {
+		if (mode === "codex") {
+			setCodexActiveSessionId(currentSessionId ?? null);
+		}
 		if (!isConnected) {
 			setError("Not connected");
 			setIsLoading(false);
@@ -911,8 +921,11 @@ export default function DiffScreen() {
 			const gitStatus = await gitApi.getStatus();
 			setStatus(gitStatus);
 
-			if (!selectedFile && gitStatus.files.length > 0) {
-				setSelectedFile(gitStatus.files[0].path);
+			const selectedStillExists =
+				selectedFile &&
+				gitStatus.files.some((file) => file.path === selectedFile);
+			if (!selectedStillExists) {
+				setSelectedFile(gitStatus.files[0]?.path ?? null);
 			}
 		} catch (err) {
 			setError(err instanceof Error ? err.message : "Failed to load status");
@@ -920,7 +933,7 @@ export default function DiffScreen() {
 		} finally {
 			setIsLoading(false);
 		}
-	}, [isConnected, directory, selectedFile]);
+	}, [isConnected, directory, mode, currentSessionId, selectedFile]);
 
 	const loadDiff = useCallback(
 		async (path: string) => {

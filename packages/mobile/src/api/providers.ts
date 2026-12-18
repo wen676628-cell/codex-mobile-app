@@ -7,6 +7,8 @@ export interface Model {
 	name: string;
 	contextLength?: number;
 	outputLength?: number;
+	reasoningEfforts?: string[];
+	defaultReasoningEffort?: string;
 }
 
 export interface Provider {
@@ -81,7 +83,12 @@ async function getCodexProviders(): Promise<Provider[]> {
 				models: [],
 				enabled: true,
 			} satisfies Provider);
-		provider.models?.push({ id: model.id, name: model.displayName });
+		provider.models?.push({
+			id: model.id,
+			name: model.displayName,
+			reasoningEfforts: model.reasoningEfforts,
+			defaultReasoningEffort: model.defaultReasoningEffort,
+		});
 		groups.set(id, provider);
 	}
 	return Array.from(groups.values());

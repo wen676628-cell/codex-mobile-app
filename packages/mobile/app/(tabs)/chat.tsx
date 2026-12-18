@@ -37,6 +37,7 @@ import {
 	MessageList,
 	ModelPicker,
 	PermissionCard,
+	ReasoningPicker,
 } from "../../src/components/chat";
 import { WorkingPlaceholder } from "../../src/components/chat/WorkingPlaceholder";
 import {
@@ -122,6 +123,9 @@ export default function ChatScreen() {
 		string | undefined
 	>();
 	const [currentModelId, setCurrentModelId] = useState<string | undefined>();
+	const [currentReasoningEffort, setCurrentReasoningEffort] = useState<
+		string | undefined
+	>();
 
 	const [agents, setAgents] = useState<Agent[]>([]);
 	const [commands, setCommands] = useState<Command[]>([]);
@@ -130,6 +134,7 @@ export default function ChatScreen() {
 	>();
 	const [showAgentPicker, setShowAgentPicker] = useState(false);
 	const [showModelPicker, setShowModelPicker] = useState(false);
+	const [showReasoningPicker, setShowReasoningPicker] = useState(false);
 	const [openChamberSettings, setOpenChamberSettings] =
 		useState<SettingsPayload | null>(null);
 
@@ -207,6 +212,25 @@ export default function ChatScreen() {
 			providerName: provider.name,
 		};
 	}, [providers, currentProviderId, currentModelId]);
+
+	const reasoningModel = useMemo(() => {
+		if (!currentProviderId || !currentModelId) return undefined;
+		const provider = providers.find((item) => item.id === currentProviderId);
+		return provider?.models?.find((model) => model.id === currentModelId);
+	}, [providers, currentProviderId, currentModelId]);
+
+	const reasoningOptions = useMemo(
+		() => reasoningModel?.reasoningEfforts ?? [],
+		[reasoningModel],
+	);
+
+	useEffect(() => {
+		setCurrentReasoningEffort((previous) =>
+			previous && reasoningOptions.includes(previous)
+				? previous
+				: (reasoningModel?.defaultReasoningEffort ?? reasoningOptions[0]),
+		);
+	}, [reasoningOptions, reasoningModel?.defaultReasoningEffort]);
 
 	const partsMapRef = useRef<Map<string, MessagePart>>(new Map());
 	const currentAssistantMessageIdRef = useRef<string | null>(null);
@@ -1003,6 +1027,7 @@ export default function ChatScreen() {
 					currentModelId,
 					currentAgentName,
 					attachments,
+					mode === "codex" ? currentReasoningEffort : undefined,
 				);
 			} catch (error) {
 				console.error("Failed to send message:", error);
@@ -1028,6 +1053,8 @@ export default function ChatScreen() {
 			currentAgentName,
 			activeAgent,
 			modelInfo,
+			mode,
+			currentReasoningEffort,
 		],
 	);
 
@@ -1194,11 +1221,22 @@ export default function ChatScreen() {
 						}))}
 						onFileSearch={handleFileSearch}
 						modelInfo={modelInfo}
+						reasoningEffort={
+							mode === "codex" ? currentReasoningEffort : undefined
+						}
 						activeAgent={activeAgent}
 						onModelPress={() => {
 							Keyboard.dismiss();
 							setShowModelPicker(true);
 						}}
+						onReasoningPress={
+							mode === "codex" && reasoningOptions.length > 0
+								? () => {
+										Keyboard.dismiss();
+										setShowReasoningPicker(true);
+									}
+								: undefined
+						}
 						onAgentPress={() => {
 							Keyboard.dismiss();
 							setShowAgentPicker(true);
@@ -1232,6 +1270,17 @@ export default function ChatScreen() {
 					onToggleFavorite={handleToggleFavorite}
 				/>
 			)}
+
+			<ReasoningPicker
+				visible={showReasoningPicker}
+				options={reasoningOptions}
+				current={currentReasoningEffort}
+				onSelect={(effort) => {
+					setCurrentReasoningEffort(effort);
+					setShowReasoningPicker(false);
+				}}
+				onClose={() => setShowReasoningPicker(false)}
+			/>
 		</View>
 	);
 }

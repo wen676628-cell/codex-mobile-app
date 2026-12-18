@@ -29,10 +29,16 @@ This fork adapts the React Native / Expo mobile shell from
   the existing chat UI.
 - Added a working stop button for active Codex turns and hid the unsupported
   file attachment button in Codex mode.
-- Reduced the Codex-mode tab bar to Chat so unsupported OpenCode-only screens
-  do not appear as broken controls.
-- Reduced Codex-mode Settings to Bridge reconnect, Appearance and Disconnect;
-  the Bridge connection summary distinguishes local, tunnel and relay paths.
+- Added Codex Diff tab support: `/v1/sessions/:id/diff` is parsed into
+  per-file unified diffs, filtered per selected file and shown with the
+  existing diff viewer and file counts.
+- Added workspace selection from onboarding, Session Sheet creation and
+  Settings. New Codex sessions send the selected workspace as `cwd`.
+- Added Codex reasoning-effort selection: model metadata from `/v1/models`
+  drives a composer chip/picker, and `reasoningEffort` is sent with each turn.
+- Reduced the Codex-mode tab bar to Chat and Diff, hiding unsupported
+  OpenCode-only screens; Settings is reduced to Bridge, Workspace, Appearance
+  and Disconnect.
 
 ## Run
 
@@ -53,23 +59,22 @@ bun run --cwd packages/mobile type-check
 bunx expo export --platform ios --output-dir dist-export --clear
 ```
 
-The adapter suite has 3 tests / 20 assertions covering pairing-link decoding,
+The adapter suite has 4 tests / 27 assertions covering pairing-link decoding,
 relay URL construction, session and history mapping, streamed text
-accumulation, tool name/input/output retention, approvals, and interrupted-turn
-completion. `packages/mobile` type-check also passes against the installed Expo
-dependencies. The fork also removes FlashList v1-only props so the current
-`@shopify/flash-list` v2 typings remain clean, and Metro produced a Hermes iOS
-bundle from the adapted router tree (2,274 modules). Device signing and native
-store packaging are separate follow-up work.
+accumulation, tool name/input/output retention, approvals, interrupted-turn
+completion, and unified diff parsing. `packages/mobile` type-check also passes
+against the installed Expo dependencies. The fork also removes FlashList v1-only
+props so the current `@shopify/flash-list` v2 typings remain clean, and Metro
+produces a Hermes iOS bundle from the adapted router tree.
 
 ## Current scope
 
 Supported in the native shell: Codex session list, history hydration, new
 session, send message, streamed assistant/tool output, model picker, approval
-cards, stop/interrupt, and basic workspace selection through the first bridge
-workspace.
+cards, reasoning-effort picker, stop/interrupt, per-session diff viewer with
+file statistics, and workspace selection.
 
-OpenCode-only surfaces remain unported: terminal, files, Git actions, diff tab,
-attachments, session rename/delete/share/fork/revert, and multiple workspace
-switching in the UI. The companion PWA already provides a wider feature set
-while those native screens are being ported.
+OpenCode-only surfaces remain unported: terminal, files, Git write actions,
+attachments, session rename/delete/share/fork/revert, push notifications and
+voice input. The companion PWA already provides a wider feature set while
+those native screens are being ported.

@@ -3,9 +3,11 @@ import {
   createStreamMappingState,
   historyToShellMessages,
   mapCodexStreamMessage,
+  parseCodexDiff,
   resolveCodexConnection,
   toShellSession,
   type CodexHistory,
+  type CodexDiffFile,
   type CodexHostInfo,
   type CodexModel,
   type CodexSession,
@@ -89,10 +91,10 @@ export const codexRemoteApi = {
     return session?.id ? toShellSession(session, workspaces) : null;
   },
 
-  async createSession(): Promise<{ id: string }> {
+  async createSession(cwd?: string | null): Promise<{ id: string }> {
     const session = await codexRequest<CodexSession>("/v1/sessions", {
       method: "POST",
-      body: "{}",
+      body: JSON.stringify(cwd ? { cwd } : {}),
     });
     if (!session?.id) throw new Error("Codex Bridge did not return a session");
     return { id: session.id };
@@ -110,6 +112,7 @@ export const codexRemoteApi = {
     text: string,
     _providerID?: string,
     modelID?: string,
+    reasoningEffort?: string,
   ): Promise<void> {
     // Codex app-server expects the raw model id, not OpenCode's provider/model pair.
     const model = modelID?.trim() || undefined;
@@ -119,6 +122,7 @@ export const codexRemoteApi = {
         input: text,
         mode: "start",
         ...(model ? { model } : {}),
+        ...(reasoningEffort ? { reasoningEffort } : {}),
       }),
     });
   },
@@ -148,6 +152,16 @@ export const codexRemoteApi = {
 
   getDiff(sessionId: string): Promise<{ diff: string }> {
     return codexRequest(`/v1/sessions/${encodeURIComponent(sessionId)}/diff`);
+  },
+
+  async getDiffFiles(
+    sessionId: string,
+  ): Promise<{ diff: string; files: CodexDiffFile[] }> {
+    const result = await codexRequest<{ diff: string }>(
+      `/v1/sessions/${encodeURIComponent(sessionId)}/diff`,
+    );
+    const diff = typeof result?.diff === "string" ? result.diff : "";
+    return { diff, files: parseCodexDiff(diff) };
   },
 
   unsupported(name: string): never {

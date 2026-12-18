@@ -140,7 +140,7 @@ export const sessionsApi = {
 
 	async create(): Promise<{ id: string }> {
 		if (codexMode()) {
-			return codexRemoteApi.createSession();
+			return codexRemoteApi.createSession(getConnectionState().directory);
 		}
 		const response = await apiPost<CreateResponse>("/api/session", {}, true);
 		if (response && typeof response === "object") {
@@ -186,6 +186,7 @@ export const sessionsApi = {
 		modelID?: string,
 		agentName?: string,
 		attachments?: MessageAttachment[],
+		reasoningEffort?: string,
 	): Promise<void> {
 		if (codexMode()) {
 			if (attachments && attachments.length > 0) {
@@ -196,6 +197,7 @@ export const sessionsApi = {
 				text,
 				providerID,
 				modelID,
+				reasoningEffort,
 			);
 		}
 		// Build parts array - files first, then text
