@@ -54,6 +54,10 @@ This fork adapts the React Native / Expo mobile shell from
 - UI/interaction polish: active-tab pill + underline, green Codex agent badge,
   cleaner Files view (hidden/build folders filtered), and Settings shows the
   connected Bridge host footer.
+- Product Design audit fixes: Windows workspace paths now collapse to the
+  folder name instead of overflowing the session/Files header; the session
+  sheet shows a centered **Sessions** title; the legacy OpenChamber action is
+  demoted to a ghost button so Codex pairing remains the only primary action.
 
 ## Run
 

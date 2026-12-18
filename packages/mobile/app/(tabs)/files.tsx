@@ -232,7 +232,12 @@ export default function FilesScreen() {
 
 	const canGoUp = directory && currentPath !== directory;
 
-	const directoryName = directory?.split("/").pop() || "Select Directory";
+	const directoryName =
+		directory
+			?.replace(/\\/g, "/")
+			.replace(/\/+$/, "")
+			.split("/")
+			.pop() || "Select Directory";
 
 	if (!directory) {
 		return (

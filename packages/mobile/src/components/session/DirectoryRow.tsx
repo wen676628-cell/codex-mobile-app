@@ -21,7 +21,10 @@ interface DirectoryRowProps {
 
 function formatDirectoryName(directory: string | null): string {
 	if (!directory) return "/";
-	const parts = directory.replace(/\/$/, "").split("/");
+	const parts = directory
+		.replace(/\\/g, "/")
+		.replace(/\/+$/, "")
+		.split("/");
 	return parts[parts.length - 1] || "/";
 }
 
@@ -57,6 +60,7 @@ export function DirectoryRow({
 				onPress={handleChangeDirectory}
 				activeOpacity={0.7}
 				className="flex-1 flex-row items-center gap-2 py-1 rounded-md"
+				style={{ minWidth: 0, flexShrink: 1 }}
 			>
 				<View
 					className="w-8 h-8 rounded-md items-center justify-center"
@@ -76,6 +80,7 @@ export function DirectoryRow({
 						fontStyle("600"),
 						{
 							color: withOpacity(colors.foreground, OPACITY.secondary),
+							flexShrink: 1,
 						},
 					]}
 					numberOfLines={1}

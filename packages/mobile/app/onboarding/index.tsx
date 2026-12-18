@@ -94,8 +94,8 @@ export default function OnboardingIndex() {
 					</Button>
 
 					<Button
-						variant="outline"
-						size="lg"
+						variant="ghost"
+						size="md"
 						onPress={() => {
 							Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 							router.push("/onboarding/codex");
@@ -114,7 +114,7 @@ export default function OnboardingIndex() {
 						}}
 						style={{ width: "100%" }}
 					>
-						<Button.Label>OpenChamber URL</Button.Label>
+						<Button.Label>Use legacy OpenChamber server</Button.Label>
 					</Button>
 				</View>
 
