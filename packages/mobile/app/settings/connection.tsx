@@ -14,6 +14,7 @@ function getConnectionType(url: string | null): {
 } {
 	if (!url) return { type: "unknown", label: "Not connected" };
 
+	if (url.includes("/c/")) return { type: "relay", label: "via Relay" };
 	const isTailscale = url.includes(".ts.net") || /100\.\d+\.\d+\.\d+/.test(url);
 	const isCloudflare =
 		url.includes(".trycloudflare.com") || url.includes("cloudflare");
@@ -24,7 +25,8 @@ function getConnectionType(url: string | null): {
 }
 
 export default function ConnectionScreen() {
-	const { serverUrl, directory } = useConnectionStore();
+	const { serverUrl, directory, mode } = useConnectionStore();
+	const isCodex = mode === "codex";
 
 	const serverHost = serverUrl ? new URL(serverUrl).host : "Not connected";
 	const connectionInfo = getConnectionType(serverUrl);
@@ -57,28 +59,39 @@ export default function ConnectionScreen() {
 	};
 
 	return (
-		<SettingsScreen title="Connection">
-			<SettingsGroup footer={`Connected ${connectionInfo.label}`}>
+		<SettingsScreen title={isCodex ? "Codex Bridge" : "Connection"}>
+			<SettingsGroup
+				footer={isCodex ? "Codex Bridge" : `Connected ${connectionInfo.label}`}
+			>
 				<SettingsRow
-					title="Server"
+					title={isCodex ? "Bridge" : "Server"}
 					value={serverHost}
 				/>
+				{isCodex && (
+					<SettingsRow title="Connection" value={connectionInfo.label} />
+				)}
 			</SettingsGroup>
 
 			<SettingsGroup>
-				<SettingsRow
-					title="Directory"
-					value={directoryDisplay}
-					onPress={() => router.push("/onboarding/directory")}
-				/>
+				{isCodex ? (
+					<SettingsRow title="Workspace" value={directoryDisplay} />
+				) : (
+					<SettingsRow
+						title="Directory"
+						value={directoryDisplay}
+						onPress={() => router.push("/onboarding/directory")}
+					/>
+				)}
 			</SettingsGroup>
 
-			<SettingsGroup footer="Restart the backend server if you encounter issues.">
-				<SettingsRow
-					title="Restart OpenCode"
-					onPress={handleRestartOpenCode}
-				/>
-			</SettingsGroup>
+			{!isCodex && (
+				<SettingsGroup footer="Restart the backend server if you encounter issues.">
+					<SettingsRow
+						title="Restart OpenCode"
+						onPress={handleRestartOpenCode}
+					/>
+				</SettingsGroup>
+			)}
 		</SettingsScreen>
 	);
 }
