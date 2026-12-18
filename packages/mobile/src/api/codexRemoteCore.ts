@@ -148,6 +148,24 @@ function normalizeBase(url: string): string {
   return url.trim().replace(/\/+$/, "");
 }
 
+function normalizeHttpBase(raw: string): string {
+  let value = raw.trim();
+  if (!/^https?:\/\//i.test(value)) value = `http://${value}`;
+  let parsed: URL;
+  try {
+    parsed = new URL(value);
+  } catch {
+    throw new Error("Invalid Codex bridge URL");
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    throw new Error("Codex bridge URL must use http or https");
+  }
+  parsed.hash = "";
+  parsed.search = "";
+  const path = parsed.pathname.replace(/\/+$/, "");
+  return `${parsed.protocol}//${parsed.host}${path === "/" ? "" : path}`;
+}
+
 export function resolveCodexConnection(
   input: CodexConnectionInput,
 ): CodexConnectionTarget {
@@ -163,16 +181,28 @@ export function resolveCodexConnection(
       throw new Error("Invalid Codex pairing link host");
     }
     const relay = parsed.searchParams.get("relay");
-    const token = parsed.searchParams.get("token");
-    if (!relay || !token) {
-      throw new Error("Pairing link is missing relay or token");
+    const direct = parsed.searchParams.get("direct");
+    const token = parsed.searchParams.get("token")?.trim();
+    if (!token) {
+      throw new Error("Pairing link is missing its token");
     }
-    return {
-      baseUrl: `${normalizeBase(relay)}/c/${encodeURIComponent(token)}`,
-      token,
-      label: parsed.searchParams.get("name") ?? undefined,
-      host: parsed.searchParams.get("host") ?? undefined,
-    };
+    if (relay) {
+      return {
+        baseUrl: `${normalizeHttpBase(relay)}/c/${encodeURIComponent(token)}`,
+        token,
+        label: parsed.searchParams.get("name") ?? undefined,
+        host: parsed.searchParams.get("host") ?? undefined,
+      };
+    }
+    if (direct) {
+      return {
+        baseUrl: normalizeHttpBase(direct),
+        token,
+        label: parsed.searchParams.get("name") ?? undefined,
+        host: parsed.searchParams.get("host") ?? undefined,
+      };
+    }
+    throw new Error("Pairing link is missing a relay or direct bridge URL");
   }
 
   let direct = input.directUrl?.trim() ?? "";
@@ -195,11 +225,9 @@ export function resolveCodexConnection(
   if (!token && relayMatch?.[1]) token = decodeURIComponent(relayMatch[1]);
   if (!token) throw new Error("A Codex bridge token is required");
 
-  parsed.hash = "";
-  parsed.search = "";
-  const path = parsed.pathname.replace(/\/+$/, "");
+  const basePath = parsed.pathname.replace(/\/+$/, "");
   return {
-    baseUrl: `${parsed.protocol}//${parsed.host}${path === "/" ? "" : path}`,
+    baseUrl: `${parsed.protocol}//${parsed.host}${basePath === "/" ? "" : basePath}`,
     token,
   };
 }

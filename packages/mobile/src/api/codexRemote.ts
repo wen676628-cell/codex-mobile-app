@@ -50,16 +50,33 @@ export const codexRemoteApi = {
   resolveConnection: resolveCodexConnection,
 
   async probeConnection(target: CodexConnectionTarget): Promise<CodexHostInfo> {
-    const response = await fetch(
-      `${target.baseUrl.replace(/\/+$/, "")}/v1/info`,
-      {
-        headers: {
-          Authorization: `Bearer ${target.token}`,
-          Accept: "application/json",
+    let response: Response;
+    try {
+      response = await fetch(
+        `${target.baseUrl.replace(/\/+$/, "")}/v1/info`,
+        {
+          headers: {
+            Authorization: `Bearer ${target.token}`,
+            Accept: "application/json",
+          },
         },
-      },
-    );
+      );
+    } catch {
+      throw new Error(
+        "Could not reach Codex Bridge. Keep the phone and computer on the same Wi-Fi, start the bridge with npm run dev:bridge:lan, and accept the firewall prompt.",
+      );
+    }
     if (!response.ok) {
+      if (response.status === 401 || response.status === 403) {
+        throw new Error(
+          "Codex Bridge rejected this token. Generate a fresh link on the computer and pair again.",
+        );
+      }
+      if (response.status === 404) {
+        throw new Error(
+          "No Codex Bridge endpoint was found at this URL. Check the address and port.",
+        );
+      }
       throw new Error(`Codex Bridge rejected the connection (${response.status})`);
     }
     return (await response.json()) as CodexHostInfo;

@@ -2,7 +2,9 @@
 
 > **Codex Mobile Remote fork:** this fork adds a Codex connection mode that
 > reuses the native shell against `codex-mobile-remote`'s Codex Bridge. Scan or
-> paste a `codexremote://` pairing link on onboarding. See
+> paste a `codexremote://` pairing link on onboarding. The link may target the
+> same-Wi-Fi LAN bridge, an Alma Relay for a different network, or an HTTPS
+> tunnel. See
 > [docs/CODEX_REMOTE_FORK.md](docs/CODEX_REMOTE_FORK.md) for the exact
 > protocol mapping, supported features, and remaining native-shell gaps.
 >

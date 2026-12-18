@@ -105,9 +105,10 @@ export default function CodexConnectScreen() {
 						{ color: colors.mutedForeground, marginTop: 8, lineHeight: 20 },
 					]}
 				>
-					Paste the codexremote:// pairing link, or a direct bridge URL plus its
-					token. The link can point at a LAN bridge, Cloudflare Tunnel, or Alma
-					Relay.
+					On the computer, run npm run dev:bridge:lan and keep that terminal
+					open. Scan the QR code there, or paste its codexremote:// pairing link
+					or LAN URL plus token. Use a private tunnel or Alma Relay when away
+					from the same Wi-Fi.
 				</Text>
 
 				<View style={styles.field}>
@@ -115,7 +116,7 @@ export default function CodexConnectScreen() {
 						label="Pairing link or bridge URL"
 						value={link}
 						onChangeText={setLink}
-						placeholder="codexremote://pair?... or https://host/v1"
+						placeholder="codexremote://pair?... or http://192.168.1.20:8787"
 						autoCapitalize="none"
 						autoCorrect={false}
 						keyboardType="url"
@@ -135,6 +136,21 @@ export default function CodexConnectScreen() {
 						/>
 					</View>
 				)}
+
+				<Text
+					style={[
+						typography.micro,
+						{
+							color: colors.mutedForeground,
+							marginTop: 14,
+							lineHeight: 18,
+						},
+					]}
+				>
+					Same Wi-Fi: paste the LAN address printed by the bridge. Remote:
+					set BRIDGE_PUBLIC_URL to a private tunnel or configure ALMA_RELAY_URL
+					on the computer, then paste the new pairing link.
+				</Text>
 
 				<View style={styles.actionArea}>
 					<Button

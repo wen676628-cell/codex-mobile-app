@@ -126,7 +126,8 @@ export default function OnboardingIndex() {
 						{ color: colors.mutedForeground },
 					]}
 				>
-					Start Codex Bridge on your computer before pairing
+					On your computer, run npm run dev:bridge:lan, then scan the QR code
+					printed in that terminal
 				</Text>
 			</ScrollView>
 		</View>

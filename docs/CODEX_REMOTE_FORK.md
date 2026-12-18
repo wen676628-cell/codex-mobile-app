@@ -113,9 +113,36 @@ bun install
 bun run --cwd packages/mobile start
 ```
 
-Start Codex Bridge from the companion repository, then choose **Scan Codex QR
-Code** or **Enter Codex link or bridge URL** on the onboarding screen.
-Paste/scan the pairing link, or enter the bridge URL and token.
+Start Codex Bridge from the companion `codex-mobile-remote` repository first:
+
+### Same Wi-Fi
+
+```powershell
+npm run dev:bridge:lan
+```
+
+The terminal prints a LAN URL, a `codexremote://pair?v=1&direct=...` link and a
+QR code. Keep the phone and computer on the same Wi-Fi and allow Node.js
+through the firewall. In Codex Mobile choose **Scan Codex QR Code**, or
+**Enter Codex link or bridge URL** and paste the pairing link; a bare LAN URL
+plus the bridge token also works.
+
+### Different networks
+
+Use either:
+
+- **Alma Relay:** run the relay documented in the companion repository, then
+  start the bridge with `ALMA_RELAY_URL` and optionally
+  `RELAY_REGISTRATION_KEY`. The bridge connects its built-in outbound relay
+  agent and prints a `codexremote://pair?v=1&relay=...&token=...` link/QR.
+- **HTTPS tunnel:** expose `http://127.0.0.1:8787` with Cloudflare Tunnel,
+  Tailscale Funnel, frp, or another HTTPS tunnel and set `BRIDGE_PUBLIC_URL`
+  before running `npm run pair:bridge`.
+
+The phone only needs the printed pairing link/QR. It works on cellular data or
+an unrelated Wi-Fi; the computer does not need to share a network with it.
+The pairing link contains the bridge token, so treat the QR and link as
+secrets and generate a fresh one if it leaks.
 
 ## Verification
 
@@ -125,11 +152,12 @@ bun run --cwd packages/mobile type-check
 bunx expo export --platform ios --output-dir dist-export --clear
 ```
 
-The suite covers pairing-link decoding, relay URL construction, session and
-history mapping, streamed text accumulation, tool name/input/output retention,
-approvals, interrupted-turn completion, unified diff parsing, quick-start data,
-workspace labels, session search, recent-activity ordering, bridge health
-labels, latency formatting and check-time recovery copy.
+The suite covers relay and direct LAN pairing-link decoding, pairing URL
+construction, session and history mapping, streamed text accumulation, tool
+name/input/output retention, approvals, interrupted-turn completion, unified
+diff parsing, quick-start data, workspace labels, session search,
+recent-activity ordering, bridge health labels, latency formatting and
+check-time recovery copy.
 `packages/mobile` type-check also passes against the installed Expo
 dependencies. The fork also removes FlashList v1-only props so the current
 `@shopify/flash-list` v2 typings remain clean, and Metro produces a Hermes iOS

@@ -40,6 +40,17 @@ test("decodes pairing links and direct bridge URLs", () => {
   expect(buildCodexWsUrl(direct.baseUrl, direct.token, 7)).toBe(
     "wss://relay.example.com/c/abcdefghijklmnop/v1/ws?after=7&token=abcdefghijklmnop",
   );
+
+  const lan = resolveCodexConnection({
+    pairingLink:
+      "codexremote://pair?v=1&direct=http%3A%2F%2F192.168.1.24%3A8787&token=lan-pairing-token&name=DESKTOP-CODEX",
+  });
+  expect(lan.baseUrl).toBe("http://192.168.1.24:8787");
+  expect(lan.token).toBe("lan-pairing-token");
+  expect(lan.label).toBe("DESKTOP-CODEX");
+  expect(buildCodexWsUrl(lan.baseUrl, lan.token, 0)).toBe(
+    "ws://192.168.1.24:8787/v1/ws?after=0&token=lan-pairing-token",
+  );
 });
 
 test("maps Codex sessions and history into the shell message model", () => {
