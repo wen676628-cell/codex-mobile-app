@@ -50,6 +50,7 @@ Paste/scan the pairing link, or enter the bridge URL and token.
 ```bash
 bun run --cwd packages/mobile test:codex
 bun run --cwd packages/mobile type-check
+bunx expo export --platform ios --output-dir dist-export --clear
 ```
 
 The adapter suite has 3 tests / 20 assertions covering pairing-link decoding,
@@ -57,7 +58,9 @@ relay URL construction, session and history mapping, streamed text
 accumulation, tool name/input/output retention, approvals, and interrupted-turn
 completion. `packages/mobile` type-check also passes against the installed Expo
 dependencies. The fork also removes FlashList v1-only props so the current
-`@shopify/flash-list` v2 typings remain clean.
+`@shopify/flash-list` v2 typings remain clean, and Metro produced a Hermes iOS
+bundle from the adapted router tree (2,274 modules). Device signing and native
+store packaging are separate follow-up work.
 
 ## Current scope
 
