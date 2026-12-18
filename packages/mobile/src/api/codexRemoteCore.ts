@@ -1,0 +1,588 @@
+export type ConnectionMode = "opencode" | "codex";
+
+export interface CodexConnectionInput {
+  pairingLink?: string;
+  directUrl?: string;
+  token?: string;
+}
+
+export interface CodexConnectionTarget {
+  baseUrl: string;
+  token: string;
+  label?: string;
+  host?: string;
+}
+
+export interface CodexHostInfo {
+  id: string;
+  name: string;
+  platform: string;
+  version: string;
+  protocolVersion: number;
+  capabilities: Record<string, boolean>;
+}
+
+export interface CodexWorkspace {
+  id: string;
+  name: string;
+  path: string;
+  isGit: boolean;
+  branch?: string;
+  dirty?: boolean;
+  ahead?: number;
+  behind?: number;
+}
+
+export interface CodexModel {
+  id: string;
+  displayName: string;
+  provider?: string;
+  reasoningEfforts: string[];
+  defaultReasoningEffort?: string;
+}
+
+export interface CodexSession {
+  id: string;
+  title: string;
+  workspaceId: string;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+  model?: string;
+  preview?: string;
+  pendingApprovalId?: string;
+}
+
+export interface CodexTimelineItem {
+  kind: "user" | "assistant" | "reasoning" | "plan" | "tool";
+  id: string;
+  text?: string;
+  name?: string;
+  input?: unknown;
+  output?: string;
+  status?: "running" | "completed" | "failed" | "declined";
+  at: string;
+}
+
+export interface CodexHistory {
+  sessionId: string;
+  items: CodexTimelineItem[];
+  cursor: number;
+}
+
+export interface ShellSession {
+  id: string;
+  projectID?: string;
+  directory?: string;
+  parentID?: string;
+  title?: string;
+  time?: { created: number; updated: number };
+  path?: string;
+}
+
+export interface ShellMessage {
+  info: {
+    id: string;
+    role: "user" | "assistant";
+    createdAt?: number;
+    finish?: string;
+    time?: { created?: number; completed?: number };
+  };
+  parts: Array<Record<string, unknown>>;
+}
+
+export interface CodexWsMessage {
+  type: string;
+  seq?: number;
+  event?: Record<string, unknown>;
+}
+
+export interface StreamMappingState {
+  assistantText: Record<string, string>;
+  toolOutput: Record<string, string>;
+  toolName: Record<string, string>;
+  toolInput: Record<string, unknown>;
+  lastAssistantItem?: string;
+}
+
+export interface OpenCodeStreamEvent {
+  type: string;
+  properties: Record<string, unknown>;
+}
+
+function normalizeBase(url: string): string {
+  return url.trim().replace(/\/+$/, "");
+}
+
+export function resolveCodexConnection(
+  input: CodexConnectionInput,
+): CodexConnectionTarget {
+  const pairingLink = input.pairingLink?.trim();
+  if (pairingLink && /^codexremote:\/\//i.test(pairingLink)) {
+    let parsed: URL;
+    try {
+      parsed = new URL(pairingLink);
+    } catch {
+      throw new Error("Invalid Codex pairing link");
+    }
+    if (parsed.hostname !== "pair") {
+      throw new Error("Invalid Codex pairing link host");
+    }
+    const relay = parsed.searchParams.get("relay");
+    const token = parsed.searchParams.get("token");
+    if (!relay || !token) {
+      throw new Error("Pairing link is missing relay or token");
+    }
+    return {
+      baseUrl: `${normalizeBase(relay)}/c/${encodeURIComponent(token)}`,
+      token,
+      label: parsed.searchParams.get("name") ?? undefined,
+      host: parsed.searchParams.get("host") ?? undefined,
+    };
+  }
+
+  let direct = input.directUrl?.trim() ?? "";
+  if (!direct && pairingLink) direct = pairingLink;
+  if (!direct) throw new Error("Paste a Codex pairing link or bridge URL");
+  if (!/^https?:\/\//i.test(direct)) direct = `http://${direct}`;
+
+  let parsed: URL;
+  try {
+    parsed = new URL(direct);
+  } catch {
+    throw new Error("Invalid Codex bridge URL");
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    throw new Error("Codex bridge URL must use http or https");
+  }
+
+  let token = input.token?.trim() || parsed.searchParams.get("token") || "";
+  const relayMatch = parsed.pathname.match(/\/c\/([^/]+)\/?$/);
+  if (!token && relayMatch?.[1]) token = decodeURIComponent(relayMatch[1]);
+  if (!token) throw new Error("A Codex bridge token is required");
+
+  parsed.hash = "";
+  parsed.search = "";
+  const path = parsed.pathname.replace(/\/+$/, "");
+  return {
+    baseUrl: `${parsed.protocol}//${parsed.host}${path === "/" ? "" : path}`,
+    token,
+  };
+}
+
+export function buildCodexWsUrl(
+  baseUrl: string,
+  token: string,
+  after = 0,
+): string {
+  const url = new URL(baseUrl);
+  url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
+  url.hash = "";
+  url.search = "";
+  url.pathname = `${normalizeBase(url.pathname)}/v1/ws`.replace(/\/{2,}/g, "/");
+  url.searchParams.set("after", String(Math.max(0, Math.floor(after))));
+  url.searchParams.set("token", token);
+  return url.toString();
+}
+
+function atMs(value: string | undefined, fallback = Date.now()): number {
+  const parsed = value ? Date.parse(value) : NaN;
+  return Number.isFinite(parsed) ? parsed : fallback;
+}
+
+export function toShellSession(
+  session: CodexSession,
+  workspaces: CodexWorkspace[],
+): ShellSession {
+  const workspace = workspaces.find((item) => item.id === session.workspaceId);
+  return {
+    id: session.id,
+    title: session.title,
+    projectID: session.workspaceId,
+    directory: workspace?.path,
+    path: workspace?.path,
+    time: {
+      created: atMs(session.createdAt),
+      updated: atMs(session.updatedAt),
+    },
+  };
+}
+
+function toolState(
+  status: CodexTimelineItem["status"],
+): "running" | "completed" | "error" {
+  if (status === "running") return "running";
+  if (status === "failed" || status === "declined") return "error";
+  return "completed";
+}
+
+export function historyToShellMessages(history: CodexHistory): ShellMessage[] {
+  const messages: ShellMessage[] = [];
+  let assistant: ShellMessage | null = null;
+
+  for (const item of history.items) {
+    const createdAt = atMs(item.at);
+    if (item.kind === "user") {
+      assistant = null;
+      messages.push({
+        info: { id: `user:${item.id}`, role: "user", createdAt },
+        parts: [
+          {
+            id: item.id,
+            type: "text",
+            text: item.text ?? "",
+            content: item.text ?? "",
+          },
+        ],
+      });
+      continue;
+    }
+
+    if (!assistant) {
+      assistant = {
+        info: {
+          id: `assistant:${item.id}`,
+          role: "assistant",
+          createdAt,
+          finish: "stop",
+          time: { created: createdAt, completed: createdAt },
+        },
+        parts: [],
+      };
+      messages.push(assistant);
+    }
+
+    if (item.kind === "assistant") {
+      assistant.parts.push({
+        id: item.id,
+        type: "text",
+        text: item.text ?? "",
+        content: item.text ?? "",
+      });
+    } else if (item.kind === "reasoning") {
+      assistant.parts.push({
+        id: item.id,
+        type: "reasoning",
+        text: item.text ?? "",
+        content: item.text ?? "",
+      });
+    } else if (item.kind === "plan") {
+      assistant.parts.push({
+        id: `plan:${item.id}`,
+        type: "text",
+        text: `Plan\n${item.text ?? ""}`,
+        content: `Plan\n${item.text ?? ""}`,
+      });
+    } else if (item.kind === "tool") {
+      const status = toolState(item.status);
+      assistant.parts.push({
+        id: item.id,
+        type: "tool",
+        tool: item.name ?? "tool",
+        toolName: item.name ?? "tool",
+        callID: item.id,
+        state: {
+          status,
+          input: item.input,
+          output: item.output ?? "",
+          ...(status === "error" ? { error: item.output ?? "Failed" } : {}),
+        },
+      });
+    }
+  }
+
+  return messages;
+}
+
+export function createStreamMappingState(): StreamMappingState {
+  return { assistantText: {}, toolOutput: {}, toolName: {}, toolInput: {} };
+}
+
+function eventSession(
+  event: Record<string, unknown>,
+): string | undefined {
+  const approval = event.approval as Record<string, unknown> | undefined;
+  return typeof event.sessionId === "string"
+    ? event.sessionId
+    : typeof approval?.sessionId === "string"
+      ? approval.sessionId
+      : undefined;
+}
+
+export function mapCodexStreamMessage(
+  message: CodexWsMessage,
+  sessionId: string | null,
+  state: StreamMappingState = createStreamMappingState(),
+): OpenCodeStreamEvent | null {
+  if (message.type !== "event" || !message.event) return null;
+  const event = message.event;
+  const type = typeof event.type === "string" ? event.type : "";
+  const eventSessionId = eventSession(event);
+  if (sessionId && eventSessionId && eventSessionId !== sessionId) return null;
+  const sid = eventSessionId ?? sessionId ?? "";
+  const turnId = typeof event.turnId === "string" ? event.turnId : undefined;
+  const itemId = typeof event.itemId === "string" ? event.itemId : undefined;
+
+  if (type === "message.delta" && itemId) {
+    const delta = typeof event.delta === "string" ? event.delta : "";
+    const text = (state.assistantText[itemId] ?? "") + delta;
+    state.assistantText[itemId] = text;
+    state.lastAssistantItem = itemId;
+    return {
+      type: "message.part.updated",
+      properties: {
+        sessionID: sid,
+        messageID: itemId,
+        info: { id: itemId, sessionID: sid, role: "assistant" },
+        part: { id: itemId, type: "text", text, content: text },
+      },
+    };
+  }
+
+  if (type === "message.completed" && itemId) {
+    const text =
+      typeof event.text === "string"
+        ? event.text
+        : (state.assistantText[itemId] ?? "");
+    state.assistantText[itemId] = text;
+    state.lastAssistantItem = itemId;
+    const now = atMs(typeof event.at === "string" ? event.at : undefined);
+    return {
+      type: "message.updated",
+      properties: {
+        sessionID: sid,
+        messageID: itemId,
+        info: {
+          id: itemId,
+          sessionID: sid,
+          role: "assistant",
+          finish: "stop",
+          time: { created: now, completed: now },
+        },
+        parts: [{ id: itemId, type: "text", text, content: text }],
+      },
+    };
+  }
+
+  if (type === "tool.started" && itemId) {
+    const name = typeof event.name === "string" ? event.name : "tool";
+    state.toolOutput[itemId] = "";
+    state.toolName[itemId] = name;
+    state.toolInput[itemId] = event.input;
+    return {
+      type: "message.part.updated",
+      properties: {
+        sessionID: sid,
+        messageID: itemId,
+        info: { id: itemId, sessionID: sid, role: "assistant" },
+        part: {
+          id: itemId,
+          type: "tool",
+          tool: name,
+          toolName: name,
+          callID: itemId,
+          state: { status: "running", input: event.input },
+        },
+      },
+    };
+  }
+
+  if (type === "tool.output" && itemId) {
+    const output =
+      (state.toolOutput[itemId] ?? "") +
+      (typeof event.delta === "string" ? event.delta : "");
+    state.toolOutput[itemId] = output;
+    return {
+      type: "message.part.updated",
+      properties: {
+        sessionID: sid,
+        messageID: itemId,
+        info: { id: itemId, sessionID: sid, role: "assistant" },
+        part: {
+          id: itemId,
+          type: "tool",
+          tool: state.toolName[itemId] ?? "tool",
+          toolName: state.toolName[itemId] ?? "tool",
+          callID: itemId,
+          state: {
+            status: "running",
+            input: state.toolInput[itemId],
+            output,
+          },
+        },
+      },
+    };
+  }
+
+  if (type === "tool.completed" && itemId) {
+    const status =
+      event.status === "failed" || event.status === "declined"
+        ? "error"
+        : "completed";
+    const output =
+      typeof event.output === "string"
+        ? event.output
+        : (state.toolOutput[itemId] ?? "");
+    return {
+      type: "message.part.updated",
+      properties: {
+        sessionID: sid,
+        messageID: itemId,
+        info: { id: itemId, sessionID: sid, role: "assistant" },
+        part: {
+          id: itemId,
+          type: "tool",
+          tool: state.toolName[itemId] ?? "tool",
+          toolName: state.toolName[itemId] ?? "tool",
+          callID: itemId,
+          state: {
+            status,
+              input: state.toolInput[itemId],
+            output,
+            ...(status === "error" ? { error: output || "Tool failed" } : {}),
+          },
+        },
+      },
+    };
+  }
+
+  if (type === "approval.requested") {
+    const approval = (event.approval ?? {}) as Record<string, unknown>;
+    const approvalId =
+      typeof approval.id === "string" ? approval.id : `approval-${Date.now()}`;
+    const now = atMs(typeof approval.createdAt === "string" ? approval.createdAt : undefined);
+    const kind = approval.kind ?? "other";
+    const shellType =
+      kind === "command" ? "bash" : kind === "file-change" ? "edit" : kind;
+    return {
+      type: "permission.updated",
+      properties: {
+        sessionID: sid,
+        id: approvalId,
+        type: shellType,
+        title: approval.title ?? "Approval required",
+        pattern:
+          typeof approval.command === "string"
+            ? approval.command
+            : approval.detail,
+        callID: approval.itemId,
+        messageID: approval.itemId,
+        metadata: {
+          command: approval.command,
+          cwd: approval.cwd,
+          description: approval.detail,
+          path: approval.detail,
+          file_path: approval.detail,
+        },
+        time: { created: now },
+      },
+    };
+  }
+
+  if (type === "session.updated") {
+    const session = (event.session ?? {}) as Record<string, unknown>;
+    return {
+      type: "session.updated",
+      properties: {
+        sessionID: sid,
+        info: {
+          id: typeof session.id === "string" ? session.id : sid,
+          sessionID: sid,
+          title: session.title,
+        },
+      },
+    };
+  }
+
+  if (type === "turn.failed") {
+    return {
+      type: "message.updated",
+      properties: {
+        sessionID: sid,
+        messageID: state.lastAssistantItem ?? `turn:${turnId ?? "failed"}`,
+        info: {
+          id: state.lastAssistantItem ?? `turn:${turnId ?? "failed"}`,
+          sessionID: sid,
+          role: "assistant",
+          finish: "error",
+          time: { created: Date.now(), completed: Date.now() },
+        },
+        parts: [
+          {
+            id: state.lastAssistantItem ?? `turn:${turnId ?? "failed"}`,
+            type: "text",
+            text:
+              state.lastAssistantItem && state.assistantText[state.lastAssistantItem]
+                ? state.assistantText[state.lastAssistantItem]
+                : `Codex error: ${event.message ?? "turn failed"}`,
+          },
+        ],
+      },
+    };
+  }
+
+  if (type === "turn.completed") {
+    const status = typeof event.status === "string" ? event.status : "completed";
+    const id = state.lastAssistantItem ?? `turn:${turnId ?? "completed"}`;
+    const text = state.assistantText[id] ?? "";
+    const now = atMs(typeof event.at === "string" ? event.at : undefined);
+    return {
+      type: "message.updated",
+      properties: {
+        sessionID: sid,
+        messageID: id,
+        info: {
+          id,
+          sessionID: sid,
+          role: "assistant",
+          finish:
+            status === "failed"
+              ? "error"
+              : status === "interrupted"
+                ? "cancelled"
+                : "stop",
+          time: { created: now, completed: now },
+        },
+        parts: text
+          ? [{ id, type: "text", text, content: text }]
+          : [],
+      },
+    };
+  }
+
+  if (type === "error") {
+    const errorText =
+      typeof event.message === "string" ? event.message : "Codex error";
+    if (eventSessionId) {
+      const id = state.lastAssistantItem ?? `error:${Date.now()}`;
+      return {
+        type: "message.updated",
+        properties: {
+          sessionID: sid,
+          messageID: id,
+          info: {
+            id,
+            sessionID: sid,
+            role: "assistant",
+            finish: "error",
+            time: { created: Date.now(), completed: Date.now() },
+          },
+          parts: [
+            {
+              id,
+              type: "text",
+              text: `Codex error: ${errorText}`,
+            },
+          ],
+        },
+      };
+    }
+    return {
+      type: "message.error",
+      properties: { sessionID: sid, error: errorText },
+    };
+  }
+
+  return null;
+}
+

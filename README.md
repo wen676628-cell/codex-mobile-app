@@ -1,5 +1,11 @@
 # OpenCode Mobile
 
+> **Codex Mobile Remote fork:** this fork adds a Codex connection mode that
+> reuses the native shell against `codex-mobile-remote`'s Codex Bridge. Scan or
+> paste a `codexremote://` pairing link on onboarding. See
+> [docs/CODEX_REMOTE_FORK.md](docs/CODEX_REMOTE_FORK.md) for the exact
+> protocol mapping, supported features, and remaining native-shell gaps.
+
 A native iOS app for [OpenCode](https://opencode.ai) - the AI coding agent. Built with Expo and React Native.
 
 > **Based on [OpenChamber](https://github.com/btriapitsyn/openchamber)** - This project is a fork that adds a fully native iOS mobile app to the OpenChamber ecosystem.

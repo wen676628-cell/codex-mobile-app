@@ -761,13 +761,8 @@ function HistorySection({
 								</View>
 							)}
 							keyExtractor={(item) => item.hash}
-							estimatedItemSize={60}
 							scrollEnabled={false}
 							removeClippedSubviews={true}
-							initialNumToRender={10}
-							maxToRenderPerBatch={10}
-							updateCellsBatchingPeriod={50}
-							windowSize={5}
 						/>
 					) : (
 						<Text
@@ -1299,13 +1294,8 @@ export default function GitScreen() {
 							/>
 						)}
 						keyExtractor={(item) => item.path}
-						estimatedItemSize={56}
 						scrollEnabled={false}
 						removeClippedSubviews={true}
-						initialNumToRender={16}
-						maxToRenderPerBatch={16}
-						updateCellsBatchingPeriod={50}
-						windowSize={5}
 					/>
 
 					</View>
@@ -1364,13 +1354,8 @@ export default function GitScreen() {
 							/>
 						)}
 						keyExtractor={(item) => item.path}
-						estimatedItemSize={56}
 						scrollEnabled={false}
 						removeClippedSubviews={true}
-						initialNumToRender={16}
-						maxToRenderPerBatch={16}
-						updateCellsBatchingPeriod={50}
-						windowSize={5}
 					/>
 
 					</View>

@@ -1,4 +1,6 @@
 import { apiDelete, apiGet, apiPost, apiPut } from "../lib/httpClient";
+import { getConnectionState } from "../stores/useConnectionStore";
+import { codexRemoteApi } from "./codexRemote";
 
 export interface Model {
 	id: string;
@@ -60,11 +62,39 @@ interface ConfigProvidersResponse {
 	default?: Record<string, string>;
 }
 
+function providerDisplayName(id: string): string {
+	if (id === "openai") return "OpenAI";
+	if (id === "codex") return "Codex";
+	return id.charAt(0).toUpperCase() + id.slice(1);
+}
+
+async function getCodexProviders(): Promise<Provider[]> {
+	const models = await codexRemoteApi.getModels();
+	const groups = new Map<string, Provider>();
+	for (const model of models) {
+		const id = model.provider || "codex";
+		const provider =
+			groups.get(id) ??
+			({
+				id,
+				name: providerDisplayName(id),
+				models: [],
+				enabled: true,
+			} satisfies Provider);
+		provider.models?.push({ id: model.id, name: model.displayName });
+		groups.set(id, provider);
+	}
+	return Array.from(groups.values());
+}
+
 export const providersApi = {
 	/**
 	 * Get all available providers (for adding new providers)
 	 */
 	async list(): Promise<Provider[]> {
+		if (getConnectionState().mode === "codex") {
+			return getCodexProviders();
+		}
 		const response = await apiGet<ProvidersResponse>("/api/provider", {}, true);
 		return unwrapProviders(response);
 	},
@@ -74,6 +104,14 @@ export const providersApi = {
 	 * Uses /config/providers endpoint which returns only providers with valid auth
 	 */
 	async listConnected(): Promise<Provider[]> {
+		if (getConnectionState().mode === "codex") {
+			try {
+				return await getCodexProviders();
+			} catch (error) {
+				console.error("[Codex] Failed to get models:", error);
+				return [];
+			}
+		}
 		try {
 			const response = await apiGet<ConfigProvidersResponse>(
 				"/api/config/providers",

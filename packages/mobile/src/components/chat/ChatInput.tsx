@@ -67,7 +67,9 @@ interface AgentInfo {
 
 interface ChatInputProps {
 	onSend: (message: string, attachedFiles?: AttachedFile[]) => void;
+	onStop?: () => void;
 	isLoading?: boolean;
+	allowAttachments?: boolean;
 	placeholder?: string;
 	agents?: Array<{ name: string; description?: string }>;
 	commands?: Array<{ name: string; description?: string }>;
@@ -318,10 +320,6 @@ function AutocompleteOverlay({
 						item.type === "file" ? item.path : `${item.type}-${item.name}`
 					}
 					keyboardShouldPersistTaps="handled"
-					estimatedItemSize={AUTOCOMPLETE_ITEM_HEIGHT}
-					initialNumToRender={8}
-					maxToRenderPerBatch={8}
-					updateCellsBatchingPeriod={50}
 				/>
 			</View>
 			{/* Match PWA footer: px-3 pt-1 pb-1.5 border-t */}
@@ -400,7 +398,9 @@ const DEFAULT_PLACEHOLDER_INACTIVE =
 
 export function ChatInput({
 	onSend,
+	onStop,
 	isLoading = false,
+	allowAttachments = true,
 	placeholder,
 	agents = [],
 	commands = [],
@@ -605,7 +605,13 @@ export function ChatInput({
 	);
 
 	const handleSend = useCallback(async () => {
-		if ((!text.trim() && attachedFiles.length === 0) || isLoading) return;
+		if (isLoading) {
+			if (!onStop) return;
+			await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+			onStop();
+			return;
+		}
+		if (!text.trim() && attachedFiles.length === 0) return;
 
 		await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 		onSend(text.trim(), attachedFiles.length > 0 ? attachedFiles : undefined);
@@ -615,7 +621,7 @@ export function ChatInput({
 		setAutocompleteQuery("");
 		setAutocompleteItems([]);
 		Keyboard.dismiss();
-	}, [text, attachedFiles, isLoading, onSend]);
+	}, [text, attachedFiles, isLoading, onSend, onStop]);
 
 	const closeAutocomplete = useCallback(() => {
 		setAutocompleteType(null);
@@ -683,12 +689,14 @@ export function ChatInput({
 
 				<View className={chatInputStyles.toolbar({})}>
 					<View className={chatInputStyles.toolbarLeftSection({})}>
-						<View className={chatInputStyles.toolbarButton({})}>
-							<FileAttachmentButton
-								onFileAttached={handleFileAttached}
-								disabled={isLoading}
-							/>
-						</View>
+						{allowAttachments && (
+							<View className={chatInputStyles.toolbarButton({})}>
+								<FileAttachmentButton
+									onFileAttached={handleFileAttached}
+									disabled={isLoading}
+								/>
+							</View>
+						)}
 					</View>
 
 					{/* Right section: Model + Agent + Send (flex-1) */}

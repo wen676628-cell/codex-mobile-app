@@ -98,7 +98,7 @@ function extractTokensFromMessage(message: Message): number {
 export default function ChatScreen() {
 	const insets = useSafeAreaInsets();
 	const { colors } = useTheme();
-	const { directory, isConnected } = useConnectionStore();
+	const { directory, isConnected, mode } = useConnectionStore();
 	const { setContextUsage } = useContextUsageContext();
 	const {
 		sessions,
@@ -1048,6 +1048,23 @@ export default function ChatScreen() {
 		[sessionId],
 	);
 
+	const handleStop = useCallback(async () => {
+		if (mode !== "codex") return;
+		if (!sessionId) return;
+		try {
+			await sessionsApi.interrupt(sessionId);
+			setIsLoading(false);
+			currentAssistantMessageIdRef.current = null;
+			setMessages((prev) =>
+				prev.map((message) =>
+					message.isStreaming ? { ...message, isStreaming: false } : message,
+				),
+			);
+		} catch (error) {
+			console.error("Failed to stop turn:", error);
+		}
+	}, [mode, sessionId]);
+
 	const activePermissions = permissions.filter(
 		(p) => p.sessionID === sessionId,
 	);
@@ -1157,10 +1174,14 @@ export default function ChatScreen() {
 				>
 					<ChatInput
 						onSend={handleSend}
+						onStop={mode === "codex" ? handleStop : undefined}
 						isLoading={isLoading}
+						allowAttachments={mode !== "codex"}
 						placeholder={
 							isConnected
-								? "# for agents; @ for files; / for commands"
+								? mode === "codex"
+									? "Message Codex..."
+									: "# for agents; @ for files; / for commands"
 								: "Connect to server first"
 						}
 						agents={agents.map((a) => ({

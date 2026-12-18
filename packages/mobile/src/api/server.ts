@@ -1,4 +1,6 @@
 import { apiGet } from "../lib/httpClient";
+import { getConnectionState } from "../stores/useConnectionStore";
+import { codexRemoteApi } from "./codexRemote";
 
 export interface ServerPathInfo {
 	directory?: string;
@@ -18,6 +20,12 @@ export const serverApi = {
 	 * This returns the directory where OpenCode is running.
 	 */
 	async getPath(): Promise<ServerPathInfo> {
+		if (getConnectionState().mode === "codex") {
+			const workspace = (await codexRemoteApi.getWorkspaces())[0];
+			return workspace
+				? { directory: workspace.path, worktree: workspace.path }
+				: {};
+		}
 		return apiGet<ServerPathInfo>("/api/path");
 	},
 
@@ -25,6 +33,12 @@ export const serverApi = {
 	 * Get the current project info from the server.
 	 */
 	async getProject(): Promise<ProjectInfo> {
+		if (getConnectionState().mode === "codex") {
+			const workspace = (await codexRemoteApi.getWorkspaces())[0];
+			return workspace
+				? { id: workspace.id, worktree: workspace.path, path: workspace.path }
+				: {};
+		}
 		return apiGet<ProjectInfo>("/api/project/current");
 	},
 

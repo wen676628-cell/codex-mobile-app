@@ -100,11 +100,6 @@ export function ProvidersList({
       }
       refreshing={isRefreshing}
       onRefresh={handleRefresh}
-      estimatedItemSize={64}
-      initialNumToRender={12}
-      maxToRenderPerBatch={12}
-      updateCellsBatchingPeriod={50}
-      windowSize={5}
     />
   );
 }

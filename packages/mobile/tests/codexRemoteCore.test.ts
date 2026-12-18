@@ -1,0 +1,204 @@
+import { expect, test } from "bun:test";
+import {
+  buildCodexWsUrl,
+  createStreamMappingState,
+  historyToShellMessages,
+  mapCodexStreamMessage,
+  resolveCodexConnection,
+  toShellSession,
+} from "../src/api/codexRemoteCore";
+
+test("decodes pairing links and direct bridge URLs", () => {
+  const target = resolveCodexConnection({
+    pairingLink:
+      "codexremote://pair?v=1&relay=https%3A%2F%2Frelay.example.com&token=abcdefghijklmnop",
+  });
+  expect(target.baseUrl).toBe("https://relay.example.com/c/abcdefghijklmnop");
+  expect(target.token).toBe("abcdefghijklmnop");
+
+  const direct = resolveCodexConnection({
+    directUrl: "https://relay.example.com/c/abcdefghijklmnop/",
+  });
+  expect(direct.token).toBe("abcdefghijklmnop");
+  expect(direct.baseUrl).toBe("https://relay.example.com/c/abcdefghijklmnop");
+  expect(buildCodexWsUrl(direct.baseUrl, direct.token, 7)).toBe(
+    "wss://relay.example.com/c/abcdefghijklmnop/v1/ws?after=7&token=abcdefghijklmnop",
+  );
+});
+
+test("maps Codex sessions and history into the shell message model", () => {
+  const session = toShellSession(
+    {
+      id: "s1",
+      title: "Fix tests",
+      workspaceId: "w1",
+      status: "idle",
+      createdAt: "2026-01-01T00:00:00.000Z",
+      updatedAt: "2026-01-01T00:01:00.000Z",
+    },
+    [
+      {
+        id: "w1",
+        name: "repo",
+        path: "/repo",
+        isGit: true,
+        branch: "main",
+      },
+    ],
+  );
+  expect(session.directory).toBe("/repo");
+  expect(session.time?.created).toBe(Date.parse("2026-01-01T00:00:00.000Z"));
+
+  const messages = historyToShellMessages({
+    sessionId: "s1",
+    cursor: 10,
+    items: [
+      {
+        kind: "user",
+        id: "u1",
+        text: "fix it",
+        at: "2026-01-01T00:00:00.000Z",
+      },
+      {
+        kind: "reasoning",
+        id: "r1",
+        text: "Inspect",
+        at: "2026-01-01T00:00:01.000Z",
+      },
+      {
+        kind: "tool",
+        id: "t1",
+        name: "commandExecution",
+        input: { command: "npm test" },
+        output: "failed",
+        status: "failed",
+        at: "2026-01-01T00:00:02.000Z",
+      },
+      {
+        kind: "assistant",
+        id: "a1",
+        text: "Fixed",
+        at: "2026-01-01T00:00:03.000Z",
+      },
+    ],
+  });
+  expect(messages.length).toBe(2);
+  expect(messages[0]?.info.role).toBe("user");
+  expect(messages[1]?.parts.length).toBe(3);
+  expect(messages[1]?.parts[0]?.type).toBe("reasoning");
+  expect(
+    (messages[1]?.parts[1]?.state as { status: string }).status,
+  ).toBe("error");
+});
+
+test("maps streamed text, tools, approvals, and turn completion", () => {
+  const state = createStreamMappingState();
+  const delta1 = mapCodexStreamMessage(
+    {
+      type: "event",
+      event: {
+        type: "message.delta",
+        sessionId: "s1",
+        itemId: "i1",
+        delta: "Hel",
+      },
+    },
+    "s1",
+    state,
+  );
+  expect((delta1?.properties.part as { text: string }).text).toBe("Hel");
+  const delta2 = mapCodexStreamMessage(
+    {
+      type: "event",
+      event: {
+        type: "message.delta",
+        sessionId: "s1",
+        itemId: "i1",
+        delta: "lo",
+      },
+    },
+    "s1",
+    state,
+  );
+  expect((delta2?.properties.part as { text: string }).text).toBe("Hello");
+
+  const approval = mapCodexStreamMessage(
+    {
+      type: "event",
+      event: {
+        type: "approval.requested",
+        sessionId: "s1",
+        approval: {
+          id: "a1",
+          sessionId: "s1",
+          kind: "command",
+          title: "Run command",
+          command: "npm test",
+          createdAt: "2026-01-01T00:00:00.000Z",
+        },
+      },
+    },
+    "s1",
+    state,
+  );
+  expect(approval?.type).toBe("permission.updated");
+  expect(approval?.properties.id).toBe("a1");
+
+  const started = mapCodexStreamMessage(
+    {
+      type: "event",
+      event: {
+        type: "tool.started",
+        sessionId: "s1",
+        itemId: "t1",
+        name: "commandExecution",
+        input: { command: "npm test" },
+      },
+    },
+    "s1",
+    state,
+  );
+  expect(
+    (started?.properties.part as { toolName: string }).toolName,
+  ).toBe("commandExecution");
+  const toolOutput = mapCodexStreamMessage(
+    {
+      type: "event",
+      event: {
+        type: "tool.output",
+        sessionId: "s1",
+        itemId: "t1",
+        delta: "ok",
+      },
+    },
+    "s1",
+    state,
+  );
+  expect(
+    (toolOutput?.properties.part as { toolName: string }).toolName,
+  ).toBe("commandExecution");
+  expect(
+    (
+      toolOutput?.properties.part as {
+        state: { input?: { command?: string } };
+      }
+    ).state.input?.command,
+  ).toBe("npm test");
+
+  const completed = mapCodexStreamMessage(
+    {
+      type: "event",
+      event: {
+        type: "turn.completed",
+        sessionId: "s1",
+        turnId: "turn-1",
+        status: "interrupted",
+      },
+    },
+    "s1",
+    state,
+  );
+  expect(
+    (completed?.properties.info as { finish?: string } | undefined)?.finish,
+  ).toBe("cancelled");
+});

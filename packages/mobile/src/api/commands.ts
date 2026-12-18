@@ -1,4 +1,5 @@
 import { apiDelete, apiGet, apiPost } from "../lib/httpClient";
+import { getConnectionState } from "../stores/useConnectionStore";
 
 export interface Command {
 	name: string;
@@ -43,6 +44,7 @@ export const isCommandBuiltIn = (command: Command): boolean =>
 
 export const commandsApi = {
 	async list(): Promise<Command[]> {
+		if (getConnectionState().mode === "codex") return [];
 		const response = await apiGet<CommandsResponse>("/api/command", {}, true);
 		return unwrapCommands(response);
 	},

@@ -172,7 +172,6 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
 					/>
 				</Svg>
 
-				{/* @ts-expect-error - react-native-reanimated types incompatible with React 19 */}
 				<Animated.View
 					className={splashScreenStyles.logoOverlay({})}
 					style={logoAnimatedStyle}

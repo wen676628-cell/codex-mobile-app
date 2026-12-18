@@ -1,4 +1,6 @@
 import { apiGet, apiPost, apiPut } from "../lib/httpClient";
+import { getConnectionState } from "../stores/useConnectionStore";
+import { codexRemoteApi } from "./codexRemote";
 
 export interface SettingsPayload {
 	themeId?: string;
@@ -34,6 +36,22 @@ const sanitizePayload = (data: unknown): SettingsPayload => {
 
 export const settingsApi = {
 	async load(): Promise<SettingsLoadResult> {
+		if (getConnectionState().mode === "codex") {
+			try {
+				const models = await codexRemoteApi.getModels();
+				const first = models[0];
+				return {
+					settings: first
+						? {
+								defaultModel: `${first.provider || "codex"}/${first.id}`,
+							}
+						: {},
+					source: "web",
+				};
+			} catch {
+				return { settings: {}, source: "web" };
+			}
+		}
 		const data = await apiGet<SettingsPayload>("/api/config/settings");
 		return {
 			settings: sanitizePayload(data),

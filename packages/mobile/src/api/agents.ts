@@ -1,4 +1,5 @@
 import { apiDelete, apiGet, apiPost } from "../lib/httpClient";
+import { getConnectionState } from "../stores/useConnectionStore";
 
 export interface Agent {
 	name: string;
@@ -53,6 +54,16 @@ export const isAgentHidden = (agent: Agent): boolean => agent.hidden === true;
 
 export const agentsApi = {
 	async list(): Promise<Agent[]> {
+		if (getConnectionState().mode === "codex") {
+			return [
+				{
+					name: "codex",
+					description: "Codex agent managed by the desktop app-server",
+					mode: "primary",
+					builtIn: true,
+				},
+			];
+		}
 		const response = await apiGet<AgentsResponse>("/api/agent", {}, true);
 		return unwrapAgents(response);
 	},

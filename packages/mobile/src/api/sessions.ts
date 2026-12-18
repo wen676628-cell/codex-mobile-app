@@ -1,4 +1,6 @@
 import { apiDelete, apiGet, apiPatch, apiPost } from "../lib/httpClient";
+import { getConnectionState } from "../stores/useConnectionStore";
+import { codexRemoteApi } from "./codexRemote";
 
 export interface MessageAttachment {
 	name: string;
@@ -86,8 +88,19 @@ function unwrapArray<T>(response: unknown): T[] {
 	return [];
 }
 
+function codexMode(): boolean {
+	return getConnectionState().mode === "codex";
+}
+
+function unsupportedCodexFeature(name: string): never {
+	throw new Error(`${name} is not available through the Codex Bridge yet`);
+}
+
 export const sessionsApi = {
 	async list(): Promise<Session[]> {
+		if (codexMode()) {
+			return (await codexRemoteApi.listSessions()) as Session[];
+		}
 		const response = await apiGet<SessionListResponse>(
 			"/api/session",
 			{},
@@ -97,6 +110,13 @@ export const sessionsApi = {
 	},
 
 	async get(sessionId: string): Promise<Session | null> {
+		if (codexMode()) {
+			try {
+				return (await codexRemoteApi.getSession(sessionId)) as Session | null;
+			} catch {
+				return null;
+			}
+		}
 		try {
 			const response = await apiGet<Session | { data?: Session }>(
 				`/api/session/${sessionId}`,
@@ -119,6 +139,9 @@ export const sessionsApi = {
 	},
 
 	async create(): Promise<{ id: string }> {
+		if (codexMode()) {
+			return codexRemoteApi.createSession();
+		}
 		const response = await apiPost<CreateResponse>("/api/session", {}, true);
 		if (response && typeof response === "object") {
 			const obj = response as Record<string, unknown>;
@@ -136,6 +159,9 @@ export const sessionsApi = {
 	},
 
 	async getMessages(sessionId: string): Promise<SessionMessage[]> {
+		if (codexMode()) {
+			return (await codexRemoteApi.getMessages(sessionId)) as SessionMessage[];
+		}
 		const response = await apiGet<MessagesResponse>(
 			`/api/session/${sessionId}/message`,
 			{},
@@ -145,6 +171,7 @@ export const sessionsApi = {
 	},
 
 	async delete(sessionId: string): Promise<{ success: boolean }> {
+		if (codexMode()) unsupportedCodexFeature("Deleting sessions");
 		return apiDelete<{ success: boolean }>(
 			`/api/session/${sessionId}`,
 			{},
@@ -160,6 +187,17 @@ export const sessionsApi = {
 		agentName?: string,
 		attachments?: MessageAttachment[],
 	): Promise<void> {
+		if (codexMode()) {
+			if (attachments && attachments.length > 0) {
+				throw new Error("File attachments are not available through the Codex Bridge yet");
+			}
+			return codexRemoteApi.sendMessage(
+				sessionId,
+				text,
+				providerID,
+				modelID,
+			);
+		}
 		// Build parts array - files first, then text
 		const parts: Array<Record<string, unknown>> = [];
 
@@ -202,6 +240,13 @@ export const sessionsApi = {
 		permissionId: string,
 		response: "once" | "always" | "reject",
 	): Promise<void> {
+		if (codexMode()) {
+			return codexRemoteApi.respondToPermission(
+				sessionId,
+				permissionId,
+				response,
+			);
+		}
 		await apiPost(
 			`/api/session/${sessionId}/permission/${permissionId}/respond`,
 			{ response },
@@ -209,7 +254,15 @@ export const sessionsApi = {
 		);
 	},
 
+	async interrupt(sessionId: string): Promise<void> {
+		if (!codexMode()) {
+			unsupportedCodexFeature("Interrupting turns");
+		}
+		await codexRemoteApi.interrupt(sessionId);
+	},
+
 	async updateTitle(sessionId: string, title: string): Promise<Session> {
+		if (codexMode()) unsupportedCodexFeature("Renaming sessions");
 		return apiPatch<Session>(
 			`/api/session/${sessionId}`,
 			{ title },
@@ -218,6 +271,7 @@ export const sessionsApi = {
 	},
 
 	async share(sessionId: string): Promise<Session> {
+		if (codexMode()) unsupportedCodexFeature("Sharing sessions");
 		return apiPost<Session>(
 			`/api/session/${sessionId}/share`,
 			{},
@@ -226,6 +280,7 @@ export const sessionsApi = {
 	},
 
 	async unshare(sessionId: string): Promise<Session> {
+		if (codexMode()) unsupportedCodexFeature("Session sharing");
 		return apiDelete<Session>(
 			`/api/session/${sessionId}/share`,
 			{},
@@ -234,6 +289,7 @@ export const sessionsApi = {
 	},
 
 	async fork(sessionId: string, messageId: string): Promise<Session> {
+		if (codexMode()) unsupportedCodexFeature("Forking sessions");
 		return apiPost<Session>(
 			`/api/session/${sessionId}/fork`,
 			{ messageId },
@@ -242,6 +298,7 @@ export const sessionsApi = {
 	},
 
 	async revert(sessionId: string, messageId?: string): Promise<void> {
+		if (codexMode()) unsupportedCodexFeature("Reverting messages");
 		await apiPost(
 			`/api/session/${sessionId}/revert`,
 			messageId ? { messageId } : {},
@@ -250,6 +307,7 @@ export const sessionsApi = {
 	},
 
 	async unrevert(sessionId: string): Promise<void> {
+		if (codexMode()) unsupportedCodexFeature("Unreverting messages");
 		await apiPost(
 			`/api/session/${sessionId}/unrevert`,
 			{},

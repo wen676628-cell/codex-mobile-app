@@ -1,7 +1,7 @@
 {
   "name": "@opencode/mobile",
   "version": "1.2.0",
-  "description": "OpenCode React Native mobile app",
+  "description": "Codex mobile remote-control shell adapted from OpenChamber / OpenCode Mobile",
   "private": true,
   "author": {
     "name": "Shahin Farzane",
@@ -26,6 +26,7 @@
     "build:preview": "eas build --profile preview --platform ios",
     "build:production": "eas build --profile production --platform ios",
     "type-check": "tsc --noEmit",
+    "test:codex": "bun test tests/codexRemoteCore.test.ts",
     "lint": "eslint \"./src/**/*.{ts,tsx}\" --config ../../eslint.config.js",
     "maestro": "source .maestro/.env && maestro test .maestro/flows",
     "maestro:studio": "source .maestro/.env && maestro studio",

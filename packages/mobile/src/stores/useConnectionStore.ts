@@ -6,11 +6,15 @@ const STORAGE_KEYS = {
 	AUTH_TOKEN: "openchamber_auth_token",
 	DIRECTORY: "openchamber_directory",
 	PINNED_DIRECTORIES: "openchamber_pinned_directories",
+	MODE: "codex_remote_mode",
 } as const;
+
+export type ConnectionMode = "opencode" | "codex";
 
 interface ConnectionState {
 	serverUrl: string | null;
 	authToken: string | null;
+	mode: ConnectionMode;
 	directory: string | null;
 	homeDirectory: string | null;
 	pinnedDirectories: string[];
@@ -20,7 +24,11 @@ interface ConnectionState {
 
 interface ConnectionActions {
 	initialize: () => Promise<void>;
-	setConnection: (serverUrl: string, authToken: string) => Promise<void>;
+	setConnection: (
+		serverUrl: string,
+		authToken: string,
+		mode?: ConnectionMode,
+	) => Promise<void>;
 	setDirectory: (directory: string) => Promise<void>;
 	syncServerDirectory: () => Promise<void>;
 	loadPinnedDirectories: () => Promise<void>;
@@ -33,6 +41,7 @@ type ConnectionStore = ConnectionState & ConnectionActions;
 export const useConnectionStore = create<ConnectionStore>((set, get) => ({
 	serverUrl: null,
 	authToken: null,
+	mode: "opencode",
 	directory: null,
 	homeDirectory: null,
 	pinnedDirectories: [],
@@ -41,11 +50,12 @@ export const useConnectionStore = create<ConnectionStore>((set, get) => ({
 
 	initialize: async () => {
 		try {
-			const [serverUrl, authToken, directory, pinnedDirectoriesRaw] = await Promise.all([
+			const [serverUrl, authToken, directory, pinnedDirectoriesRaw, storedMode] = await Promise.all([
 				SecureStore.getItemAsync(STORAGE_KEYS.SERVER_URL),
 				SecureStore.getItemAsync(STORAGE_KEYS.AUTH_TOKEN),
 				SecureStore.getItemAsync(STORAGE_KEYS.DIRECTORY),
 				SecureStore.getItemAsync(STORAGE_KEYS.PINNED_DIRECTORIES),
+				SecureStore.getItemAsync(STORAGE_KEYS.MODE),
 			]);
 
 			let pinnedDirectories: string[] = [];
@@ -57,34 +67,48 @@ export const useConnectionStore = create<ConnectionStore>((set, get) => ({
 				}
 			}
 
+			const mode: ConnectionMode = storedMode === "codex" ? "codex" : "opencode";
+
 			set({
 				serverUrl,
 				authToken,
+				mode,
 				directory,
 				pinnedDirectories,
 				isConnected: Boolean(serverUrl && authToken),
 				isInitialized: true,
 			});
+			if (mode === "codex" && serverUrl && authToken) {
+				await get().syncServerDirectory();
+			}
 		} catch {
 			set({ isInitialized: true, isConnected: false });
 		}
 	},
 
-	setConnection: async (serverUrl: string, authToken: string) => {
+	setConnection: async (
+		serverUrl: string,
+		authToken: string,
+		mode: ConnectionMode = "opencode",
+	) => {
+		const previous = get();
 		await Promise.all([
 			SecureStore.setItemAsync(STORAGE_KEYS.SERVER_URL, serverUrl),
 			SecureStore.setItemAsync(STORAGE_KEYS.AUTH_TOKEN, authToken),
+			SecureStore.setItemAsync(STORAGE_KEYS.MODE, mode),
 		]);
 
 		set({
 			serverUrl,
 			authToken,
+			mode,
 			isConnected: true,
+			...(previous.mode !== mode ? { directory: null } : {}),
 		});
 
 		// After connecting, sync the server's working directory
 		const state = get();
-		if (!state.directory) {
+		if (mode === "codex" || !state.directory) {
 			await state.syncServerDirectory();
 		}
 	},
@@ -100,8 +124,35 @@ export const useConnectionStore = create<ConnectionStore>((set, get) => ({
 	 * the directory where the server is running.
 	 */
 	syncServerDirectory: async () => {
-		const { serverUrl, authToken } = get();
+		const { serverUrl, authToken, mode, directory } = get();
 		if (!serverUrl || !authToken) return;
+
+		if (mode === "codex") {
+			try {
+				const response = await fetch(`${serverUrl.replace(/\/+$/, "")}/v1/workspaces`, {
+					headers: {
+						Authorization: `Bearer ${authToken}`,
+						Accept: "application/json",
+					},
+				});
+				if (response.ok) {
+					const workspaces = await response.json();
+					const list = Array.isArray(workspaces) ? workspaces : [];
+					const selected =
+						list.find((workspace) => workspace?.path === directory) ?? list[0];
+					if (selected?.path) {
+						await SecureStore.setItemAsync(STORAGE_KEYS.DIRECTORY, selected.path);
+						set({
+							directory: selected.path,
+							homeDirectory: selected.path,
+						});
+					}
+				}
+			} catch (error) {
+				console.warn("Failed to sync Codex workspace:", error);
+			}
+			return;
+		}
 
 		try {
 			const response = await fetch(`${serverUrl}/api/fs/cwd`, {
@@ -126,8 +177,8 @@ export const useConnectionStore = create<ConnectionStore>((set, get) => ({
 	},
 
 	loadPinnedDirectories: async () => {
-		const { serverUrl, authToken } = get();
-		if (!serverUrl || !authToken) return;
+		const { serverUrl, authToken, mode } = get();
+		if (!serverUrl || !authToken || mode === "codex") return;
 
 		try {
 			// Try to fetch from server
@@ -159,8 +210,8 @@ export const useConnectionStore = create<ConnectionStore>((set, get) => ({
 	},
 
 	togglePinnedDirectory: async (path: string) => {
-		const { serverUrl, authToken, pinnedDirectories } = get();
-		if (!serverUrl || !authToken) return;
+		const { serverUrl, authToken, pinnedDirectories, mode } = get();
+		if (!serverUrl || !authToken || mode === "codex") return;
 
 		// Toggle the path in the array
 		const isPinned = pinnedDirectories.includes(path);
@@ -201,11 +252,13 @@ export const useConnectionStore = create<ConnectionStore>((set, get) => ({
 			SecureStore.deleteItemAsync(STORAGE_KEYS.AUTH_TOKEN),
 			SecureStore.deleteItemAsync(STORAGE_KEYS.DIRECTORY),
 			SecureStore.deleteItemAsync(STORAGE_KEYS.PINNED_DIRECTORIES),
+			SecureStore.deleteItemAsync(STORAGE_KEYS.MODE),
 		]);
 
 		set({
 			serverUrl: null,
 			authToken: null,
+			mode: "opencode",
 			directory: null,
 			homeDirectory: null,
 			pinnedDirectories: [],

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import { AppState, type AppStateStatus } from "react-native";
 import { useConnectionStore } from "../stores/useConnectionStore";
+import { useCodexEventStream } from "./useCodexEventStream";
 
 const INITIAL_RECONNECT_DELAY_MS = 1000;
 const MAX_RECONNECT_DELAY_MS = 30000;
@@ -54,7 +55,8 @@ export function useEventStream(
 	sessionId: string | null,
 	onEvent: EventHandler,
 ) {
-	const { serverUrl, authToken, directory, isConnected } = useConnectionStore();
+	const { serverUrl, authToken, directory, isConnected, mode } = useConnectionStore();
+	useCodexEventStream(sessionId, onEvent, mode === "codex");
 	const xhrRef = useRef<XMLHttpRequest | null>(null);
 	const reconnectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
 		null,
@@ -145,6 +147,7 @@ export function useEventStream(
 	}, [isConnected, clearTimers]);
 
 	const connect = useCallback(() => {
+		if (mode === "codex") return;
 		if (!serverUrl || !authToken || !isConnected) {
 			console.log("[EventStream] Not connected, skipping");
 			return;
@@ -309,6 +312,7 @@ export function useEventStream(
 
 		xhr.send();
 	}, [
+		mode,
 		serverUrl,
 		authToken,
 		directory,

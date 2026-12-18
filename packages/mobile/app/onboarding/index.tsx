@@ -67,7 +67,7 @@ export default function OnboardingIndex() {
 					<Text
 						style={[typography.h1, { color: colors.foreground, marginTop: 24 }]}
 					>
-						OpenChamber
+						Codex Mobile
 					</Text>
 					<Text
 						style={[
@@ -76,7 +76,7 @@ export default function OnboardingIndex() {
 							{ color: colors.mutedForeground },
 						]}
 					>
-						Connect to your OpenCode server to start coding with AI assistance
+						Remote-control Codex on your computer through Codex Bridge
 					</Text>
 				</View>
 
@@ -92,13 +92,13 @@ export default function OnboardingIndex() {
 					</Text>
 					<View style={styles.infoList}>
 						<Text style={[typography.meta, { color: colors.mutedForeground }]}>
-							• Local network (same WiFi)
+							• Codex Bridge on LAN or a private tunnel
 						</Text>
 						<Text style={[typography.meta, { color: colors.mutedForeground }]}>
-							• Tailscale mesh VPN
+							• Alma Relay pairing links
 						</Text>
 						<Text style={[typography.meta, { color: colors.mutedForeground }]}>
-							• Cloudflare Tunnel
+							• Legacy OpenChamber/OpenCode servers
 						</Text>
 					</View>
 				</View>
@@ -115,7 +115,19 @@ export default function OnboardingIndex() {
 						style={{ width: "100%", flexDirection: "row", gap: 8 }}
 					>
 						<QrCodeIcon size={18} color={colors.primaryForeground} />
-						<Button.Label>Scan QR Code</Button.Label>
+						<Button.Label>Scan Codex QR Code</Button.Label>
+					</Button>
+
+					<Button
+						variant="outline"
+						size="lg"
+						onPress={() => {
+							Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+							router.push("/onboarding/codex");
+						}}
+						style={{ width: "100%" }}
+					>
+						<Button.Label>Enter Codex link or bridge URL</Button.Label>
 					</Button>
 
 					<Button
@@ -127,7 +139,7 @@ export default function OnboardingIndex() {
 						}}
 						style={{ width: "100%" }}
 					>
-						<Button.Label>Enter URL manually</Button.Label>
+						<Button.Label>OpenChamber URL</Button.Label>
 					</Button>
 				</View>
 
@@ -139,7 +151,7 @@ export default function OnboardingIndex() {
 						{ color: colors.mutedForeground },
 					]}
 				>
-					Make sure OpenCode is running on your computer
+					Start Codex Bridge on your computer before pairing
 				</Text>
 			</ScrollView>
 		</View>

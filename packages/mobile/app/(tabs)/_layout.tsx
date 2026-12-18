@@ -29,7 +29,7 @@ type MainTab = "chat" | "diff" | "terminal" | "git";
 
 export default function TabsLayout() {
 	const { colors } = useTheme();
-	const { isConnected, directory } = useConnectionStore();
+	const { isConnected, directory, mode } = useConnectionStore();
 	const [activeTab, setActiveTab] = useState<MainTab>("chat");
 	const [contextUsage, setContextUsage] = useState<ContextUsage | null>(null);
 	const [diffFileCount, setDiffFileCount] = useState(0);
@@ -55,9 +55,9 @@ export default function TabsLayout() {
 	// Redirect to directory selection if connected but no directory set
 	useEffect(() => {
 		if (isConnected && !directory) {
-			router.replace("/onboarding/directory");
+			router.replace(mode === "codex" ? "/onboarding/codex" : "/onboarding/directory");
 		}
-	}, [isConnected, directory]);
+	}, [isConnected, directory, mode]);
 
 	// Callbacks for chat screen to sync streaming state
 	// Use refs that get updated each render to avoid stale closures
@@ -71,6 +71,11 @@ export default function TabsLayout() {
 
 	// Fetch git status to show file count indicator on git tab
 	useEffect(() => {
+		if (mode === "codex") {
+			setDiffFileCount(0);
+			setIsGitRepo(false);
+			return;
+		}
 		if (!isConnected || !directory) {
 			setDiffFileCount(0);
 			setIsGitRepo(false);
@@ -92,7 +97,7 @@ export default function TabsLayout() {
 		// Poll for changes every 10 seconds
 		const interval = setInterval(fetchGitStatus, 10000);
 		return () => clearInterval(interval);
-	}, [isConnected, directory]);
+	}, [isConnected, directory, mode]);
 
 	const fetchSessions = useCallback(async () => {
 		setIsLoadingSessions(true);
@@ -304,6 +309,7 @@ export default function TabsLayout() {
 					<Header
 						activeTab={activeTab}
 						onTabChange={handleTabChange}
+						visibleTabs={mode === "codex" ? ["chat"] : undefined}
 						onMenuPress={handleMenuPress}
 						onSettingsPress={handleSettingsPress}
 						onSessionsPress={openSessionSheet}

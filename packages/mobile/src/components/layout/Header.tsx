@@ -32,6 +32,7 @@ const tabs: TabConfig[] = [
 interface HeaderProps {
 	activeTab: MainTab;
 	onTabChange: (tab: MainTab) => void;
+	visibleTabs?: MainTab[];
 	onMenuPress: () => void;
 	onSettingsPress: () => void;
 	onSessionsPress?: () => void;
@@ -56,6 +57,7 @@ function getTabIcon(tabId: MainTab, color: string, size: number) {
 export function Header({
 	activeTab,
 	onTabChange,
+	visibleTabs,
 	onMenuPress,
 	onSettingsPress,
 	onSessionsPress,
@@ -106,7 +108,9 @@ export function Header({
 				<View className={headerStyles.rightSection({})}>
 					{/* Tabs group */}
 					<View className="flex-row items-center">
-						{tabs.map((tab) => {
+						{tabs
+							.filter((tab) => !visibleTabs || visibleTabs.includes(tab.id))
+							.map((tab) => {
 							const isActive = activeTab === tab.id;
 							const showDiffDot = tab.id === "diff" && diffFileCount > 0;
 
@@ -136,7 +140,7 @@ export function Header({
 									</View>
 								</Pressable>
 							);
-						})}
+							})}
 					</View>
 
 					{/* Settings button */}

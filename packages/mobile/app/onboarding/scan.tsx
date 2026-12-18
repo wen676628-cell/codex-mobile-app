@@ -14,6 +14,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CameraIcon, ChevronLeftIcon } from "@/components/icons";
 import { Button } from "@/components/ui";
 import { useServerConnection } from "@/hooks/useServerConnection";
+import { codexRemoteApi } from "../../src/api/codexRemote";
+import { useConnectionStore } from "../../src/stores/useConnectionStore";
 import { Spacing, typography, useTheme } from "../../src/theme";
 
 function BackButton({ light }: { light?: boolean }) {
@@ -54,6 +56,7 @@ export default function ScanScreen() {
 	const [permission, requestPermission] = useCameraPermissions();
 	const [scanned, setScanned] = useState(false);
 	const { pairWithQRCode, isConnecting } = useServerConnection();
+	const setConnection = useConnectionStore((state) => state.setConnection);
 
 	useEffect(() => {
 		if (!permission?.granted) {
@@ -69,9 +72,19 @@ export default function ScanScreen() {
 
 		try {
 			if (!data.startsWith("openchamber://pair")) {
+				if (data.startsWith("codexremote://")) {
+					const target = codexRemoteApi.resolveConnection({
+						pairingLink: data,
+					});
+					await codexRemoteApi.probeConnection(target);
+					await setConnection(target.baseUrl, target.token, "codex");
+					Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+					router.replace("/(tabs)/chat");
+					return;
+				}
 				Alert.alert(
 					"Invalid QR Code",
-					"Please scan a valid OpenChamber pairing QR code",
+					"Please scan a Codex Bridge or OpenChamber pairing QR code",
 				);
 				setScanned(false);
 				return;
@@ -129,7 +142,7 @@ export default function ScanScreen() {
 							{ color: colors.mutedForeground },
 						]}
 					>
-						OpenChamber needs camera access to scan QR codes for pairing
+						Codex Mobile needs camera access to scan pairing QR codes
 					</Text>
 
 					<Button
@@ -198,7 +211,7 @@ export default function ScanScreen() {
 						},
 					]}
 				>
-					Open Settings → Device Pairing in the web interface
+					Scan a codexremote:// pairing QR or an OpenChamber pairing QR
 				</Text>
 
 				{scanned && (
