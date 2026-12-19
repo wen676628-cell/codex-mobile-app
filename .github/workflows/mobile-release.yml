@@ -81,7 +81,7 @@ jobs:
     name: iOS unsigned IPA + simulator
     if: ${{ inputs.platform != 'android' }}
     runs-on: macos-15
-    timeout-minutes: 90
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
