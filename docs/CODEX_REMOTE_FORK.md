@@ -129,8 +129,13 @@ plus the bridge token also works.
 
 ### Different networks
 
-Use either:
+Use any of:
 
+- **Temporary Cloudflare tunnel:** in the companion repository run
+  `npm run dev:bridge:tunnel` with `cloudflared` installed. It prints a public
+  `trycloudflare.com` pairing link/QR and starts the bridge bound to loopback.
+  Cloudflare may rate-limit quick tunnels (HTTP 429); use a named tunnel or
+  Alma Relay for a stable address.
 - **Alma Relay:** run the relay documented in the companion repository, then
   start the bridge with `ALMA_RELAY_URL` and optionally
   `RELAY_REGISTRATION_KEY`. The bridge connects its built-in outbound relay
