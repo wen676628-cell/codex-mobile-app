@@ -9,6 +9,7 @@ export default function OnboardingLayout() {
 			}}
 		>
 			<Stack.Screen name="index" />
+			<Stack.Screen name="computer" />
 			<Stack.Screen name="codex" />
 			<Stack.Screen name="workspace" />
 			<Stack.Screen name="scan" />

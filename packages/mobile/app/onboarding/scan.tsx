@@ -89,7 +89,7 @@ export default function ScanScreen() {
 				}
 				Alert.alert(
 					"Invalid QR Code",
-					"Please scan a Codex Bridge or OpenChamber pairing QR code",
+					"Please scan the Codex Mobile pairing QR shown by the desktop plugin or terminal launcher.",
 				);
 				setScanned(false);
 				return;
@@ -216,7 +216,8 @@ export default function ScanScreen() {
 						},
 					]}
 				>
-					Scan a codexremote:// pairing QR or an OpenChamber pairing QR
+					Scan the QR shown by the Codex Mobile plugin or terminal launcher.
+					Legacy OpenChamber pairing codes also work.
 				</Text>
 
 				{scanned && (

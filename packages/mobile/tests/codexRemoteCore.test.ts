@@ -23,6 +23,18 @@ import {
   getBridgeHealthLabel,
   getBridgeHealthTone,
 } from "../src/components/settings/bridgeHealth";
+import {
+  buildComputerSetupScript,
+  buildRemoteSetupScript,
+  CODEX_MOBILE_REMOTE_REPO,
+  DESKTOP_PLATFORM_ORDER,
+  getComputerSetupGuide,
+} from "../src/components/onboarding/computerSetup";
+import {
+  buildPairingSetupScript,
+  CODEX_NETWORK_ROUTES,
+  getPairingSetupGuide,
+} from "../src/components/onboarding/codexPairingGuide";
 
 test("decodes pairing links and direct bridge URLs", () => {
   const target = resolveCodexConnection({
@@ -352,4 +364,68 @@ test("formats bridge health status, latency, and recovery copy", () => {
   expect(describeBridgeHealthError("Codex Bridge HTTP 404")).toContain(
     "No Codex Bridge endpoint",
   );
+});
+
+test("provides copyable computer setup commands for every desktop platform", () => {
+  expect(DESKTOP_PLATFORM_ORDER).toEqual(["windows", "macos", "linux"]);
+  expect(CODEX_MOBILE_REMOTE_REPO).toContain("/codex-mobile-remote.git");
+
+  const windows = getComputerSetupGuide("windows");
+  expect(windows.terminalLabel).toBe("PowerShell");
+  expect(windows.steps).toHaveLength(4);
+  expect(windows.steps[0]?.command).toContain("OpenJS.NodeJS.LTS");
+  expect(windows.steps[1]?.command).toContain("codex login");
+  expect(windows.steps[2]?.command).toContain("npm install");
+  expect(windows.steps[3]?.command).toContain("$env:BRIDGE_WORKSPACES");
+  expect(windows.steps[3]?.command).toContain("npm run dev:bridge:lan");
+  expect(windows.remoteCommand).toBe("npm run dev:bridge:tunnel");
+  expect(windows.remoteInstall).toContain("Cloudflare.cloudflared");
+
+  const macos = getComputerSetupGuide("macos");
+  expect(macos.steps[0]?.command).toContain("brew install node git");
+  expect(macos.steps[3]?.command).toContain("export BRIDGE_WORKSPACES");
+  expect(macos.remoteInstall).toBe("brew install cloudflared");
+
+  const linux = getComputerSetupGuide("linux");
+  expect(linux.steps[0]?.command).toContain("node --version");
+  expect(linux.steps[3]?.command).toContain("npm run dev:bridge:lan");
+  expect(linux.remoteInstall).toBeUndefined();
+
+  const windowsScript = buildComputerSetupScript("windows");
+  expect(windowsScript).toContain("# Install Node.js and Git");
+  expect(windowsScript).toContain("codex login");
+  expect(windowsScript).not.toContain("dev:bridge:tunnel");
+  expect(buildRemoteSetupScript("windows")).toContain("dev:bridge:tunnel");
+  expect(buildRemoteSetupScript("linux")).toBe("npm run dev:bridge:tunnel");
+});
+
+test("provides desktop plugin and terminal pairing setup with all network routes", () => {
+  const desktop = getPairingSetupGuide("desktop");
+  expect(desktop.steps).toHaveLength(3);
+  expect(desktop.steps[0]?.command).toContain(
+    "codex plugin marketplace add wen676628-cell/codex-mobile-plugin",
+  );
+  expect(desktop.steps[0]?.command).toContain(
+    "codex plugin add codex-mobile@codex-mobile",
+  );
+  expect(desktop.steps[1]?.command).toBe("$codex-mobile-pair");
+  expect(desktop.steps[2]?.title).toContain("Scan the QR");
+
+  const terminal = getPairingSetupGuide("terminal");
+  expect(terminal.steps).toHaveLength(3);
+  expect(terminal.steps[1]?.command).toContain(
+    "github:wen676628-cell/codex-mobile-plugin pair --remote --tunnel",
+  );
+  expect(terminal.steps[2]?.title).toContain("Scan the QR");
+
+  expect(CODEX_NETWORK_ROUTES.map((route) => route.label)).toEqual([
+    "Same Wi-Fi",
+    "OpenTunnel",
+    "Cloudflare",
+    "Serveo",
+    "Tailscale",
+    "Relay / HTTPS",
+  ]);
+  expect(buildPairingSetupScript("desktop")).toContain("$codex-mobile-pair");
+  expect(buildPairingSetupScript("terminal")).not.toContain("$codex-mobile-pair");
 });

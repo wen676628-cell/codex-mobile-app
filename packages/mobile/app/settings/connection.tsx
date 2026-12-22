@@ -72,6 +72,16 @@ export default function ConnectionScreen() {
 				)}
 			</SettingsGroup>
 
+			{isCodex && (
+				<SettingsGroup footer="Copyable computer commands for starting Codex Bridge and printing a pairing QR.">
+					<SettingsRow
+						title="Computer setup"
+						value="Commands & QR"
+						onPress={() => router.push("../onboarding/computer")}
+					/>
+				</SettingsGroup>
+			)}
+
 			<SettingsGroup>
 				{isCodex ? (
 					<SettingsRow

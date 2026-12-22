@@ -105,6 +105,17 @@ This fork adapts the React Native / Expo mobile shell from
   check marks. Provider logos show an immediate circular monogram while remote
   SVGs load, so model rows never collapse to an unexplained blank. Composer
   focus uses the Border/primary token instead of a browser outline.
+- **Two-path pairing onboarding:** the first screen now presents the two
+  supported ways to start on the computer: a **Codex desktop plugin** card and
+  a **Terminal CLI** card. Each opens a dedicated, copyable three-step flow.
+  The desktop card shows the exact plugin marketplace/install commands and
+  `$codex-mobile-pair`; the terminal card shows the single
+  `npx ... pair --remote --tunnel` launcher. Both explain that scanning once
+  uses a combined link for same Wi-Fi, OpenTunnel, Cloudflare, Serveo,
+  Tailscale, Relay, or configured HTTPS routes.
+- **Pairing page cleanup:** scan and paste-link screens now describe the QR
+  produced by the desktop plugin or terminal launcher, keep legacy OpenChamber
+  pairing as a secondary path, and route back to the two-path setup screen.
 
 ## Run
 
@@ -113,7 +124,36 @@ bun install
 bun run --cwd packages/mobile start
 ```
 
-Start Codex Bridge from the companion `codex-mobile-remote` repository first:
+Start pairing from either supported computer entry point:
+
+### Desktop plugin
+
+```powershell
+codex plugin marketplace add wen676628-cell/codex-mobile-plugin
+codex plugin add codex-mobile@codex-mobile
+```
+
+Then open Codex desktop and send:
+
+```text
+$codex-mobile-pair
+```
+
+The plugin starts Codex Bridge, opens the local pairing dashboard, and prints a
+QR code plus a combined pairing link. The dashboard lists all currently usable
+same-Wi-Fi and remote routes.
+
+### Terminal launcher
+
+```powershell
+npx -y github:wen676628-cell/codex-mobile-plugin pair --remote --tunnel
+```
+
+This uses the same Bridge and pairing dashboard without installing the desktop
+plugin. It first tries OpenTunnel, then Cloudflare Quick Tunnel, then Serveo
+when a remote route is needed.
+
+The older explicit Bridge commands remain available for development:
 
 ### Same Wi-Fi
 

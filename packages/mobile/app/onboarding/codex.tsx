@@ -12,7 +12,11 @@ import {
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ChevronLeftIcon } from "@/components/icons";
+import {
+	ChevronLeftIcon,
+	ChevronRightIcon,
+	TerminalIcon,
+} from "@/components/icons";
 import { Button, Input } from "@/components/ui";
 import { codexRemoteApi } from "../../src/api/codexRemote";
 import { useConnectionStore } from "../../src/stores/useConnectionStore";
@@ -97,7 +101,7 @@ export default function CodexConnectScreen() {
 						{ color: colors.foreground, marginTop: Spacing.md },
 					]}
 				>
-					Connect Codex Bridge
+					Connect Codex Mobile
 				</Text>
 				<Text
 					style={[
@@ -105,18 +109,52 @@ export default function CodexConnectScreen() {
 						{ color: colors.mutedForeground, marginTop: 8, lineHeight: 20 },
 					]}
 				>
-					On the computer, run npm run dev:bridge:lan and keep that terminal
-					open. Scan the QR code there, or paste its codexremote:// pairing link
-					or LAN URL plus token. Use a private tunnel or Alma Relay when away
-					from the same Wi-Fi.
+					Start pairing from the Codex desktop plugin or the terminal launcher.
+					Then paste the copied pairing link. The link already contains the
+					best reachable route, so no extra network selection is needed.
 				</Text>
+
+				<Pressable
+					onPress={() => router.push("./computer")}
+					style={({ pressed }) => [
+						styles.helpRow,
+						{
+							backgroundColor: colors.card,
+							borderColor: `${colors.border}88`,
+						},
+						pressed && { opacity: 0.7 },
+					]}
+					accessibilityRole="button"
+					accessibilityLabel="Open computer setup commands"
+				>
+					<TerminalIcon size={18} color={colors.primary} />
+					<View style={styles.helpCopy}>
+						<Text
+							style={[
+								typography.uiLabel,
+								{ color: colors.foreground, fontWeight: "600" },
+							]}
+						>
+						How to start pairing on the computer
+						</Text>
+						<Text
+							style={[
+								typography.micro,
+								{ color: colors.mutedForeground, marginTop: 3 },
+							]}
+						>
+							Desktop plugin and one-command terminal setup
+						</Text>
+					</View>
+					<ChevronRightIcon size={16} color={colors.mutedForeground} />
+				</Pressable>
 
 				<View style={styles.field}>
 					<Input
-						label="Pairing link or bridge URL"
+						label="Pairing link or Bridge URL"
 						value={link}
 						onChangeText={setLink}
-						placeholder="codexremote://pair?... or http://192.168.1.20:8787"
+						placeholder="codexremote://pair?... or https://..."
 						autoCapitalize="none"
 						autoCorrect={false}
 						keyboardType="url"
@@ -129,7 +167,7 @@ export default function CodexConnectScreen() {
 							label="Bridge token"
 							value={token}
 							onChangeText={setToken}
-							placeholder="Token from the bridge or pairing link"
+							placeholder="Token shown by the Bridge or pairing link"
 							autoCapitalize="none"
 							autoCorrect={false}
 							secureTextEntry
@@ -147,9 +185,9 @@ export default function CodexConnectScreen() {
 						},
 					]}
 				>
-					Same Wi-Fi: paste the LAN address printed by the bridge. Remote:
-					set BRIDGE_PUBLIC_URL to a private tunnel or configure ALMA_RELAY_URL
-					on the computer, then paste the new pairing link.
+					A pairing link from the plugin or CLI is enough for every network
+					route. For a direct server URL without a link, enter the Bridge token
+					shown on the computer.
 				</Text>
 
 				<View style={styles.actionArea}>
@@ -185,6 +223,19 @@ const styles = StyleSheet.create({
 	},
 	field: {
 		marginTop: 24,
+	},
+	helpRow: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 10,
+		borderWidth: 1,
+		borderRadius: 12,
+		padding: 12,
+		marginTop: 16,
+	},
+	helpCopy: {
+		flex: 1,
+		minWidth: 0,
 	},
 	actionArea: {
 		marginTop: 32,

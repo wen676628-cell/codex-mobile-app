@@ -8,6 +8,12 @@
 > [docs/CODEX_REMOTE_FORK.md](docs/CODEX_REMOTE_FORK.md) for the exact
 > protocol mapping, supported features, and remaining native-shell gaps.
 >
+> Onboarding now has two primary setup paths: install the **Codex desktop
+> plugin** (`wen676628-cell/codex-mobile-plugin`) or run the one-command
+> **Terminal CLI** launcher. Both start Codex Bridge, open the pairing
+> dashboard, and place every available Wi-Fi / remote route into one QR code
+> or `codexremote://pair` link.
+>
 > Version 1.4 adds context-aware new-chat quick starts, session search with
 > recent-activity ordering, file quick-find with folder reveal and copy-path,
 > a recoverable Bridge health card in Settings, Reduce Motion support, plus the
