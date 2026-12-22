@@ -115,7 +115,7 @@ export default function CodexConnectScreen() {
 				</Text>
 
 				<Pressable
-					onPress={() => router.push("./computer")}
+					onPress={() => router.push("/onboarding/computer" as never)}
 					style={({ pressed }) => [
 						styles.helpRow,
 						{

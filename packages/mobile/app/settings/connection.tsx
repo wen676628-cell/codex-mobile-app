@@ -77,7 +77,7 @@ export default function ConnectionScreen() {
 					<SettingsRow
 						title="Computer setup"
 						value="Commands & QR"
-						onPress={() => router.push("../onboarding/computer")}
+						onPress={() => router.push("/onboarding/computer" as never)}
 					/>
 				</SettingsGroup>
 			)}

@@ -188,9 +188,9 @@ export default function OnboardingIndex() {
 	function openSetup(mode: "desktop" | "terminal") {
 		Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 		router.push({
-			pathname: "./computer",
+			pathname: "/onboarding/computer",
 			params: { mode },
-		});
+		} as never);
 	}
 
 	return (
