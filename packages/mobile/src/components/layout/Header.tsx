@@ -1,6 +1,6 @@
 import { selectionAsync } from "expo-haptics";
 import { useCallback } from "react";
-import { Pressable, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { type ContextUsage, ContextUsageDisplay } from "@/components/chat";
 import {
@@ -13,7 +13,7 @@ import {
 	TerminalIcon,
 } from "@/components/icons";
 import { IconButton } from "@/components/ui";
-import { useTheme } from "@/theme";
+import { typography, useTheme } from "@/theme";
 import { headerStyles } from "./Header.styles";
 
 type MainTab = "chat" | "diff" | "files" | "terminal" | "git";
@@ -71,6 +71,10 @@ export function Header({
 }: HeaderProps) {
 	const insets = useSafeAreaInsets();
 	const { colors, glass } = useTheme();
+	const tabsToShow = tabs.filter(
+		(tab) => !visibleTabs || visibleTabs.includes(tab.id),
+	);
+	const showActiveTabLabel = tabsToShow.length <= 3;
 
 	const showContextUsage =
 		activeTab === "chat" && contextUsage && contextUsage.totalTokens > 0;
@@ -115,12 +119,11 @@ export function Header({
 				{/* Right section: Tabs + settings */}
 				<View className={headerStyles.rightSection({})}>
 					{/* Tabs group */}
-					<View className="flex-row items-center">
-						{tabs
-							.filter((tab) => !visibleTabs || visibleTabs.includes(tab.id))
-							.map((tab) => {
+					<View className="flex-row items-center" style={{ gap: 2 }}>
+						{tabsToShow.map((tab) => {
 							const isActive = activeTab === tab.id;
 							const showDiffDot = tab.id === "diff" && diffFileCount > 0;
+							const showLabel = isActive && showActiveTabLabel;
 
 							return (
 								<Pressable
@@ -129,7 +132,10 @@ export function Header({
 									className={headerStyles.tabButton({ isActive })}
 									style={({ pressed }) => [
 										{
-											borderRadius: 10,
+											width: showLabel
+												? 34 + tab.label.length * 7
+												: 40,
+											borderRadius: 12,
 											backgroundColor: isActive
 												? glass.pillActive
 												: pressed
@@ -144,12 +150,33 @@ export function Header({
 									accessibilityRole="tab"
 									accessibilityState={{ selected: isActive }}
 								>
-									<View className={headerStyles.tabContent({})}>
+									<View
+										className={headerStyles.tabContent({})}
+										style={{
+											flexDirection: "row",
+											alignItems: "center",
+											gap: 5,
+										}}
+									>
 										{getTabIcon(
 											tab.id,
 											isActive ? colors.foreground : colors.mutedForeground,
 											20,
 										)}
+										{showLabel ? (
+											<Text
+												style={[
+													typography.micro,
+													{
+														color: colors.foreground,
+														fontWeight: "600",
+													},
+												]}
+												numberOfLines={1}
+											>
+												{tab.label}
+											</Text>
+										) : null}
 										{/* Dot indicator for diff tab when there are changes */}
 										{showDiffDot && (
 											<View
@@ -172,7 +199,7 @@ export function Header({
 									)}
 								</Pressable>
 							);
-							})}
+						})}
 					</View>
 
 					{/* Settings button */}

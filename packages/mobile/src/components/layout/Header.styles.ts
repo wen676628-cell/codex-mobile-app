@@ -31,7 +31,7 @@ const iconButton = tv({
 });
 
 const tabButton = tv({
-  base: "w-10 h-10 items-center justify-center relative",
+  base: "h-10 items-center justify-center relative",
   variants: {
     isActive: {
       true: "",

@@ -121,6 +121,10 @@ This fork adapts the React Native / Expo mobile shell from
   The mobile app probes the candidates in parallel, chooses the first healthy
   Bridge endpoint, and stores that endpoint for REST and WebSocket traffic.
   OS deep links keep repeated `direct` parameters as well.
+- **Post-pair navigation clarity:** in the three-tab Codex layout, the active
+  Chat / Diff / Files tab now expands into an icon-plus-label pill while the
+  other tabs stay compact. This keeps the top bar narrow on small phones and
+  makes the destination of the current tab explicit immediately after pairing.
 
 ## Run
 
