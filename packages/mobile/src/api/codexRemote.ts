@@ -118,6 +118,9 @@ export const codexRemoteApi = {
       target.candidates && target.candidates.length > 0
         ? target.candidates
         : [target];
+    if (candidates.length === 0) {
+      throw new BridgeProbeError("The pairing link has no reachable bridge route");
+    }
     return new Promise<CodexProbeResult>((resolve, reject) => {
       let remaining = candidates.length;
       let settled = false;
