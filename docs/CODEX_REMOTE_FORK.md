@@ -125,6 +125,12 @@ This fork adapts the React Native / Expo mobile shell from
   Chat / Diff / Files tab now expands into an icon-plus-label pill while the
   other tabs stay compact. This keeps the top bar narrow on small phones and
   makes the destination of the current tab explicit immediately after pairing.
+- **Codex mobile session bar:** inspired by the Lezi Codex WebUI project line
+  and the mobile chat hierarchy from `codex-mobile-bridge`, the chat view now
+  has a compact pinned context row above the thread. It shows the workspace,
+  current session title, a Working / Connected / Offline status pill, and opens
+  the session sheet when tapped. Long titles truncate cleanly, and the row
+  stays above the scroll area instead of consuming composer space.
 
 ## Run
 

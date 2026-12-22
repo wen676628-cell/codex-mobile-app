@@ -3,6 +3,7 @@ export { AgentPicker } from "./AgentPicker";
 export type { AgentInfo, ModelInfo } from "./ChatInput";
 export { ChatInput } from "./ChatInput";
 export { ChatMessage } from "./ChatMessage";
+export { ChatSessionBar } from "./ChatSessionBar";
 export type { ContextUsage } from "./ContextUsageDisplay";
 export { ContextUsageDisplay } from "./ContextUsageDisplay";
 export type { AttachedFile } from "./FileAttachment";

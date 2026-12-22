@@ -40,6 +40,7 @@ import {
 	ReasoningPicker,
 } from "../../src/components/chat";
 import { getWorkspaceLabel } from "../../src/components/chat/quickStarts";
+import { ChatSessionBar } from "../../src/components/chat/ChatSessionBar";
 import { WorkingPlaceholder } from "../../src/components/chat/WorkingPlaceholder";
 import {
 	useContextUsageContext,
@@ -109,6 +110,7 @@ export default function ChatScreen() {
 		_updateStreamingSessions,
 		_setCurrentSessionId,
 		_refreshSessions,
+		openSessionSheet,
 	} = useSessionSheetContext();
 
 	const [messages, setMessages] = useState<Message[]>([]);
@@ -245,6 +247,16 @@ export default function ChatScreen() {
 		currentReasoningEffort,
 		modelInfo?.modelName,
 	]);
+
+	const activeSession = useMemo(() => {
+		const activeId = sessionId ?? currentSessionId;
+		if (!activeId) return undefined;
+		return sessions.find((item) => item.id === activeId);
+	}, [sessions, sessionId, currentSessionId]);
+
+	const sessionBarTitle =
+		activeSession?.title?.trim() ||
+		(sessionId || currentSessionId ? "Untitled session" : "New chat");
 
 	useEffect(() => {
 		setDraftRequest(null);
@@ -1191,6 +1203,13 @@ export default function ChatScreen() {
 				keyboardVerticalOffset={keyboardOffset}
 			>
 				<View style={styles.messageContainer}>
+					<ChatSessionBar
+						workspaceName={getWorkspaceLabel(directory)}
+						sessionTitle={sessionBarTitle}
+						isConnected={isConnected}
+						isWorking={assistantStatus.isActive || isLoading}
+						onPress={openSessionSheet}
+					/>
 					<MessageList
 						messages={visibleMessages}
 						isLoading={isLoading}
