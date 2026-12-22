@@ -17,7 +17,7 @@ export default {
   expo: {
     name: getAppName(),
     slug: 'codex-mobile-remote',
-    version: '1.5.0',
+    version: '1.6.0',
     orientation: 'portrait',
     icon: './assets/icon.png',
     scheme: ['codexmobile', 'codexremote', 'opencode'],
@@ -32,7 +32,7 @@ export default {
     ios: {
       supportsTablet: true,
       bundleIdentifier: getBundleId(),
-      buildNumber: '1',
+      buildNumber: '3',
       infoPlist: {
         NSCameraUsageDescription:
           'Codex Mobile needs camera access to scan Codex Bridge pairing QR codes',
@@ -54,7 +54,7 @@ export default {
     },
     android: {
       package: getBundleId(),
-      versionCode: 1,
+      versionCode: 3,
       adaptiveIcon: {
         foregroundImage: './assets/adaptive-icon.png',
         backgroundColor: '#FFFFFF',

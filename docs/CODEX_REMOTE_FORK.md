@@ -228,6 +228,14 @@ bundle from the adapted router tree.
 `.github/workflows/mobile-release.yml` builds the first mobile release line on
 GitHub Actions:
 
+The `codex-mobile-v1.6.0` release line uses Android `versionCode` 3 and iOS
+build number 3 under the same `dev.ayan.codexmobile` application ID and the
+same Android release signing identity as 1.5.x. On Android, installing the
+1.6.0 APK over an already-installed 1.5.x build keeps app data and replaces the
+old binary in place; users do not need to uninstall first. On iOS, the unsigned
+IPA still needs organization-specific signing and a higher build number is
+already set for that flow.
+
 - **Android** (Ubuntu runner): Expo prebuild, signed release APK, and signed
   AAB. Signing credentials come from the `ANDROID_KEYSTORE_BASE64`,
   `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and
