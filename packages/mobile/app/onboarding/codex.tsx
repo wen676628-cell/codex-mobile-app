@@ -44,8 +44,13 @@ export default function CodexConnectScreen() {
 				directUrl: isPairingLink ? undefined : link,
 				token,
 			});
-			const host = await codexRemoteApi.probeConnection(target);
-			await setConnection(target.baseUrl, target.token, "codex");
+			const { host, target: selectedTarget } =
+				await codexRemoteApi.probeConnection(target);
+			await setConnection(
+				selectedTarget.baseUrl,
+				selectedTarget.token,
+				"codex",
+			);
 			const workspaces = await codexRemoteApi
 				.getWorkspaces()
 				.catch(() => []);

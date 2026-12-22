@@ -76,8 +76,13 @@ export default function ScanScreen() {
 					const target = codexRemoteApi.resolveConnection({
 						pairingLink: data,
 					});
-					await codexRemoteApi.probeConnection(target);
-					await setConnection(target.baseUrl, target.token, "codex");
+					const { target: selectedTarget } =
+						await codexRemoteApi.probeConnection(target);
+					await setConnection(
+						selectedTarget.baseUrl,
+						selectedTarget.token,
+						"codex",
+					);
 					const workspaces = await codexRemoteApi
 						.getWorkspaces()
 						.catch(() => []);

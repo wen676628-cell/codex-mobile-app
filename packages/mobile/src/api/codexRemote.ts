@@ -15,11 +15,77 @@ import {
   type CodexSession,
   type CodexTimelineItem,
   type CodexWorkspace,
+  type CodexConnectionCandidate,
   type CodexConnectionTarget,
   type ShellMessage,
   type ShellSession,
 } from "./codexRemoteCore";
 import { getConnectionState } from "../stores/useConnectionStore";
+
+export interface CodexProbeResult {
+  host: CodexHostInfo;
+  target: CodexConnectionCandidate;
+}
+
+class BridgeProbeError extends Error {
+  constructor(
+    message: string,
+    readonly status?: number,
+  ) {
+    super(message);
+    this.name = "BridgeProbeError";
+  }
+}
+
+async function probeCandidate(
+  candidate: CodexConnectionCandidate,
+  timeoutMs: number,
+): Promise<CodexHostInfo> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    let response: Response;
+    try {
+      response = await fetch(
+        `${candidate.baseUrl.replace(/\/+$/, "")}/v1/info`,
+        {
+          signal: controller.signal,
+          headers: {
+            Authorization: `Bearer ${candidate.token}`,
+            Accept: "application/json",
+          },
+        },
+      );
+    } catch {
+      throw new BridgeProbeError(
+        controller.signal.aborted
+          ? "The Codex Bridge route timed out"
+          : "Could not reach this Codex Bridge route",
+      );
+    }
+    if (!response.ok) {
+      if (response.status === 401 || response.status === 403) {
+        throw new BridgeProbeError(
+          "Codex Bridge rejected this token. Generate a fresh link on the computer and pair again.",
+          response.status,
+        );
+      }
+      if (response.status === 404) {
+        throw new BridgeProbeError(
+          "No Codex Bridge endpoint was found at this URL. Check the address and port.",
+          response.status,
+        );
+      }
+      throw new BridgeProbeError(
+        `Codex Bridge rejected the connection (${response.status})`,
+        response.status,
+      );
+    }
+    return (await response.json()) as CodexHostInfo;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 async function codexRequest<T>(
   path: string,
@@ -42,44 +108,64 @@ async function codexRequest<T>(
   return (text ? JSON.parse(text) : undefined) as T;
 }
 
-function workspaceMap(workspaces: CodexWorkspace[]): Map<string, CodexWorkspace> {
-  return new Map(workspaces.map((workspace) => [workspace.id, workspace]));
-}
-
 export const codexRemoteApi = {
   resolveConnection: resolveCodexConnection,
 
-  async probeConnection(target: CodexConnectionTarget): Promise<CodexHostInfo> {
-    let response: Response;
-    try {
-      response = await fetch(
-        `${target.baseUrl.replace(/\/+$/, "")}/v1/info`,
-        {
-          headers: {
-            Authorization: `Bearer ${target.token}`,
-            Accept: "application/json",
-          },
-        },
-      );
-    } catch {
-      throw new Error(
-        "Could not reach Codex Bridge. Keep the phone and computer on the same Wi-Fi, start the bridge with npm run dev:bridge:lan, and accept the firewall prompt.",
-      );
-    }
-    if (!response.ok) {
-      if (response.status === 401 || response.status === 403) {
-        throw new Error(
-          "Codex Bridge rejected this token. Generate a fresh link on the computer and pair again.",
-        );
+  async probeConnection(
+    target: CodexConnectionTarget,
+  ): Promise<CodexProbeResult> {
+    const candidates =
+      target.candidates && target.candidates.length > 0
+        ? target.candidates
+        : [target];
+    return new Promise<CodexProbeResult>((resolve, reject) => {
+      let remaining = candidates.length;
+      let settled = false;
+      const failures: BridgeProbeError[] = [];
+
+      for (const candidate of candidates) {
+        probeCandidate(candidate, 4500)
+          .then((host) => {
+            if (settled) return;
+            settled = true;
+            resolve({ host, target: candidate });
+          })
+          .catch((error: unknown) => {
+            failures.push(
+              error instanceof BridgeProbeError
+                ? error
+                : new BridgeProbeError(
+                    error instanceof Error
+                      ? error.message
+                      : "Could not reach Codex Bridge",
+                  ),
+            );
+            remaining -= 1;
+            if (settled || remaining > 0) return;
+
+            const authFailure = failures.find(
+              (failure) =>
+                failure.status === 401 || failure.status === 403,
+            );
+            if (authFailure) {
+              reject(authFailure);
+              return;
+            }
+            if (candidates.length > 1) {
+              reject(
+                new BridgeProbeError(
+                  "Could not reach any Codex Bridge route. Keep pairing open on the computer, then generate a fresh QR code if it has expired.",
+                ),
+              );
+              return;
+            }
+            reject(
+              failures[0] ??
+                new BridgeProbeError("Could not reach Codex Bridge"),
+            );
+          });
       }
-      if (response.status === 404) {
-        throw new Error(
-          "No Codex Bridge endpoint was found at this URL. Check the address and port.",
-        );
-      }
-      throw new Error(`Codex Bridge rejected the connection (${response.status})`);
-    }
-    return (await response.json()) as CodexHostInfo;
+    });
   },
 
   getHost(): Promise<CodexHostInfo> {

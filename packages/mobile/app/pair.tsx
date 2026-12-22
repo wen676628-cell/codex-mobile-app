@@ -11,6 +11,7 @@ import {
 import { codexRemoteApi } from "../src/api/codexRemote";
 import { useConnectionStore } from "../src/stores/useConnectionStore";
 import { Spacing, typography, useTheme } from "../src/theme";
+import appIcon from "../assets/icon.png";
 
 function firstParam(value: string | string[] | undefined): string | undefined {
 	return Array.isArray(value) ? value[0] : value;
@@ -29,18 +30,31 @@ export default function PairScreen() {
 		async function connect() {
 			try {
 				const search = new URLSearchParams();
-				for (const key of ["v", "relay", "token", "host", "key", "name", "direct"]) {
+				for (const key of ["v", "relay", "token", "host", "key", "name"]) {
 					const value = firstParam(params[key]);
 					if (value) search.set(key, value);
 				}
-				if (!search.get("relay") && !search.get("direct")) {
+				const directValues = Array.isArray(params.direct)
+					? params.direct
+					: params.direct
+						? [params.direct]
+						: [];
+				for (const direct of directValues) {
+					if (direct) search.append("direct", direct);
+				}
+				if (!search.get("relay") && directValues.length === 0) {
 					throw new Error("Pairing link is missing a relay or direct URL");
 				}
 				const target = codexRemoteApi.resolveConnection({
 					pairingLink: `codexremote://pair?${search.toString()}`,
 				});
-				await codexRemoteApi.probeConnection(target);
-				await setConnection(target.baseUrl, target.token, "codex");
+				const { target: selectedTarget } =
+					await codexRemoteApi.probeConnection(target);
+				await setConnection(
+					selectedTarget.baseUrl,
+					selectedTarget.token,
+					"codex",
+				);
 				const workspaces = await codexRemoteApi
 					.getWorkspaces()
 					.catch(() => []);
@@ -65,7 +79,7 @@ export default function PairScreen() {
 				]}
 			>
 				<Image
-					source={require("../assets/icon.png")}
+					source={appIcon}
 					style={styles.logo}
 					resizeMode="cover"
 				/>

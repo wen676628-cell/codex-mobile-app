@@ -6,11 +6,23 @@ export interface CodexConnectionInput {
   token?: string;
 }
 
-export interface CodexConnectionTarget {
+export type CodexConnectionRoute =
+  | "relay"
+  | "public"
+  | "tailscale"
+  | "lan"
+  | "configured";
+
+export interface CodexConnectionCandidate {
   baseUrl: string;
   token: string;
   label?: string;
   host?: string;
+  route?: CodexConnectionRoute;
+}
+
+export interface CodexConnectionTarget extends CodexConnectionCandidate {
+  candidates?: CodexConnectionCandidate[];
 }
 
 export interface CodexHostInfo {
@@ -166,6 +178,42 @@ function normalizeHttpBase(raw: string): string {
   return `${parsed.protocol}//${parsed.host}${path === "/" ? "" : path}`;
 }
 
+function classifyDirectRoute(baseUrl: string): CodexConnectionRoute {
+  const host = new URL(baseUrl).hostname.toLowerCase();
+  if (
+    host.endsWith(".trycloudflare.com") ||
+    host.endsWith(".opentunnel.xyz") ||
+    host.endsWith(".serveousercontent.com")
+  ) {
+    return "public";
+  }
+  if (
+    host === "localhost" ||
+    host === "127.0.0.1" ||
+    host === "::1" ||
+    /^10\./.test(host) ||
+    /^192\.168\./.test(host) ||
+    /^172\.(1[6-9]|2\d|3[01])\./.test(host)
+  ) {
+    return "lan";
+  }
+  if (/^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(host)) {
+    return "tailscale";
+  }
+  return "configured";
+}
+
+function uniqueCandidates(
+  candidates: CodexConnectionCandidate[],
+): CodexConnectionCandidate[] {
+  const seen = new Set<string>();
+  return candidates.filter((candidate) => {
+    if (seen.has(candidate.baseUrl)) return false;
+    seen.add(candidate.baseUrl);
+    return true;
+  });
+}
+
 export function resolveCodexConnection(
   input: CodexConnectionInput,
 ): CodexConnectionTarget {
@@ -181,26 +229,39 @@ export function resolveCodexConnection(
       throw new Error("Invalid Codex pairing link host");
     }
     const relay = parsed.searchParams.get("relay");
-    const direct = parsed.searchParams.get("direct");
+    const directValues = [
+      ...parsed.searchParams.getAll("direct"),
+      ...parsed.searchParams.getAll("url"),
+    ];
     const token = parsed.searchParams.get("token")?.trim();
     if (!token) {
       throw new Error("Pairing link is missing its token");
     }
+    const name = parsed.searchParams.get("name") ?? undefined;
+    const host = parsed.searchParams.get("host") ?? undefined;
+    const candidates: CodexConnectionCandidate[] = [];
     if (relay) {
-      return {
+      candidates.push({
         baseUrl: `${normalizeHttpBase(relay)}/c/${encodeURIComponent(token)}`,
         token,
-        label: parsed.searchParams.get("name") ?? undefined,
-        host: parsed.searchParams.get("host") ?? undefined,
-      };
+        label: name,
+        host,
+        route: "relay",
+      });
     }
-    if (direct) {
-      return {
-        baseUrl: normalizeHttpBase(direct),
+    for (const direct of directValues) {
+      const baseUrl = normalizeHttpBase(direct);
+      candidates.push({
+        baseUrl,
         token,
-        label: parsed.searchParams.get("name") ?? undefined,
-        host: parsed.searchParams.get("host") ?? undefined,
-      };
+        label: name,
+        host,
+        route: classifyDirectRoute(baseUrl),
+      });
+    }
+    const deduped = uniqueCandidates(candidates);
+    if (deduped.length > 0) {
+      return { ...deduped[0], candidates: deduped };
     }
     throw new Error("Pairing link is missing a relay or direct bridge URL");
   }
@@ -226,10 +287,13 @@ export function resolveCodexConnection(
   if (!token) throw new Error("A Codex bridge token is required");
 
   const basePath = parsed.pathname.replace(/\/+$/, "");
-  return {
-    baseUrl: `${parsed.protocol}//${parsed.host}${basePath === "/" ? "" : basePath}`,
+  const baseUrl = `${parsed.protocol}//${parsed.host}${basePath === "/" ? "" : basePath}`;
+  const candidate: CodexConnectionCandidate = {
+    baseUrl,
     token,
+    route: classifyDirectRoute(baseUrl),
   };
+  return { ...candidate, candidates: [candidate] };
 }
 
 export function buildCodexWsUrl(

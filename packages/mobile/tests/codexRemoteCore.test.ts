@@ -65,6 +65,32 @@ test("decodes pairing links and direct bridge URLs", () => {
   );
 });
 
+test("keeps every direct route from a combined pairing QR link", () => {
+  const combined = resolveCodexConnection({
+    pairingLink:
+      "codexremote://pair?v=1&relay=https%3A%2F%2Frelay.example.com&direct=http%3A%2F%2F192.168.1.24%3A8787&direct=https%3A%2F%2Froute.opentunnel.xyz&token=combined-token",
+  });
+  expect(combined.candidates?.map((candidate) => candidate.baseUrl)).toEqual([
+    "https://relay.example.com/c/combined-token",
+    "http://192.168.1.24:8787",
+    "https://route.opentunnel.xyz",
+  ]);
+  expect(combined.candidates?.map((candidate) => candidate.route)).toEqual([
+    "relay",
+    "lan",
+    "public",
+  ]);
+
+  const directOnly = resolveCodexConnection({
+    pairingLink:
+      "codexremote://pair?v=1&direct=http%3A%2F%2F100.64.0.9%3A8787&direct=https%3A%2F%2Ffixed.example.com&token=direct-token",
+  });
+  expect(directOnly.baseUrl).toBe("http://100.64.0.9:8787");
+  expect(directOnly.candidates).toHaveLength(2);
+  expect(directOnly.candidates?.[0]?.route).toBe("tailscale");
+  expect(directOnly.candidates?.[1]?.route).toBe("configured");
+});
+
 test("maps Codex sessions and history into the shell message model", () => {
   const session = toShellSession(
     {

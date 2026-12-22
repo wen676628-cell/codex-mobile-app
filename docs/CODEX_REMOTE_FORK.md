@@ -116,6 +116,11 @@ This fork adapts the React Native / Expo mobile shell from
 - **Pairing page cleanup:** scan and paste-link screens now describe the QR
   produced by the desktop plugin or terminal launcher, keep legacy OpenChamber
   pairing as a secondary path, and route back to the two-path setup screen.
+- **Combined-route pairing:** `codexremote://pair` links with multiple `direct`
+  values now preserve every candidate instead of dropping all but the first.
+  The mobile app probes the candidates in parallel, chooses the first healthy
+  Bridge endpoint, and stores that endpoint for REST and WebSocket traffic.
+  OS deep links keep repeated `direct` parameters as well.
 
 ## Run
 
