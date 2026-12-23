@@ -56,8 +56,11 @@ jobs:
 
       - name: Generate SHA256SUMS
         run: |
+          shopt -s nullglob
           cd release-assets
-          sha256sum *.apk *.aab *.ipa *.zip > SHA256SUMS.txt
+          files=(*.apk *.aab *.ipa *.zip)
+          test "${#files[@]}" -gt 0
+          sha256sum "${files[@]}" > SHA256SUMS.txt
 
       - name: Upload release assets
         env:
