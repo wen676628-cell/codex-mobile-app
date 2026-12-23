@@ -229,12 +229,21 @@ bundle from the adapted router tree.
 GitHub Actions:
 
 The `codex-mobile-v1.6.1` release line uses Android `versionCode` 4 and iOS
-build number 4 under the same `dev.ayan.codexmobile` application ID and the
-same Android release signing identity as 1.5.x. On Android, installing the
-1.6.1 APK over an already-installed 1.5.x or 1.6.0 build keeps app data and
-replaces the old binary in place; users do not need to uninstall first. On iOS,
-the unsigned IPA still needs organization-specific signing and a higher build
-number is already set for that flow.
+build number 4 under the same `dev.ayan.codexmobile` application ID. The
+2026-12-23 Android rebuild is signed with the shared release keystore also used
+by the old OpenCode-native `codex-mobile-official` release (V2 certificate
+SHA-256 `cad08ac2459369cb961853f174e6ccd57cdca75a30edd3be5e7d822dd849b80d`),
+so its APK installs in place over that old `dev.ayan.codexmobile` package
+(versionCode 2) and keeps app data. Earlier OpenChamber shell builds (1.5.x /
+1.6.0 and the pre-rebuild 1.6.1) used a different shell-only keystore and need
+a one-time uninstall. From 1.6.1 onward, future releases reuse this signing key
+so the in-app updater's APK download installs in place.
+
+The old 1.5.x/1.6.0 binaries and the old OpenCode-native shell shipped without
+an updater and could never show an update prompt; the prompt is implemented in
+`packages/mobile/src/lib/appUpdates.ts` and enforced on launch in
+`app/_layout.tsx`. On iOS, the unsigned IPA still needs organization-specific
+signing and a higher build number is already set for that flow.
 
 Version 1.6.1 also adds the in-app update checker. It reads the repository's
 stable GitHub releases, compares semver with `packageJson.version`, shows an
