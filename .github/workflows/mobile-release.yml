@@ -17,10 +17,6 @@ on:
           - both
           - android
           - ios
-  push:
-    tags:
-      - "codex-mobile-v*"
-
 permissions:
   contents: read
 
