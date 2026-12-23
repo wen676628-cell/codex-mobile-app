@@ -35,11 +35,11 @@ export default {
       buildNumber: '5',
       infoPlist: {
         NSCameraUsageDescription:
-          'Codex Mobile needs camera access to scan Codex Bridge pairing QR codes',
+          'Codex Mobile 需要相机权限来扫描 Codex Bridge 配对二维码',
         NSFaceIDUsageDescription:
-          'Codex Mobile uses Face ID to secure your bridge authentication tokens',
+          'Codex Mobile 使用面容 ID 保护你的 Bridge 登录令牌',
         NSLocalNetworkUsageDescription:
-          'Codex Mobile connects to Codex Bridge on your local network',
+          'Codex Mobile 需要访问本地网络来连接同一网络中的 Codex Bridge',
         NSBonjourServices: ['_http._tcp'],
         LSSupportsOpeningDocumentsInPlace: true,
         UIFileSharingEnabled: true,
@@ -95,14 +95,14 @@ export default {
         'expo-camera',
         {
           cameraPermission:
-            'Allow Codex Mobile to access your camera to scan pairing QR codes',
+            '允许 Codex Mobile 使用相机扫描配对二维码',
         },
       ],
       [
         'expo-local-authentication',
         {
           faceIDPermission:
-            'Allow Codex Mobile to use Face ID for secure authentication',
+            '允许 Codex Mobile 使用面容 ID 进行安全验证',
         },
       ],
       [
