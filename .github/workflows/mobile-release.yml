@@ -17,6 +17,15 @@ on:
           - both
           - android
           - ios
+      ios_runner:
+        description: "macOS runner label for the iOS build"
+        required: false
+        default: "macos-15-intel"
+        type: choice
+        options:
+          - macos-15-intel
+          - macos-14
+          - macos-15
 permissions:
   contents: read
 
@@ -76,7 +85,7 @@ jobs:
   ios:
     name: iOS unsigned IPA + simulator
     if: ${{ inputs.platform != 'android' }}
-    runs-on: macos-15-intel
+    runs-on: ${{ inputs.ios_runner || 'macos-15-intel' }}
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
