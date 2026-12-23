@@ -14,11 +14,12 @@
 > dashboard, and place every available Wi-Fi / remote route into one QR code
 > or `codexremote://pair` link.
 >
-> **Version 1.6.0** adds the two-path desktop-plugin / terminal onboarding,
-> combined multi-route pairing QR support, post-pair session context bar, and
-> clearer Codex-mode tab labels. It keeps the same Android application ID and
-> signing identity, with Android version code 3 and iOS build number 3 so a
-> newer Android artifact installs in place over the 1.5.x build.
+> **Version 1.6.1** adds the two-path desktop-plugin / terminal onboarding,
+> combined multi-route pairing QR support, post-pair session context bar,
+> clearer Codex-mode tab labels, and an in-app update check that prompts when a
+> newer GitHub release is available. It keeps the same Android application ID
+> and signing identity, with Android version code 4 and iOS build number 4 so a
+> newer Android artifact installs in place over earlier builds.
 
 A native iOS app for [OpenCode](https://opencode.ai) - the AI coding agent. Built with Expo and React Native.
 

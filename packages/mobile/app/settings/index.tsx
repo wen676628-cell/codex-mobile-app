@@ -1,18 +1,40 @@
 import * as Linking from "expo-linking";
 import { router } from "expo-router";
-import { Alert } from "react-native";
+import { useEffect, useState } from "react";
+import { Alert, Platform } from "react-native";
 import {
 	SettingsGroup,
 	SettingsRow,
 	SettingsScreen,
 } from "@/components/settings";
 import { BridgeHealthCard } from "@/components/settings/BridgeHealthCard";
+import {
+	fetchAvailableUpdate,
+	type AppUpdateInfo,
+} from "@/lib/appUpdates";
 import { useConnectionStore } from "@/stores/useConnectionStore";
 import packageJson from "../../package.json";
 
 export default function SettingsIndexScreen() {
 	const { disconnect, mode, isConnected } = useConnectionStore();
 	const isCodex = mode === "codex";
+	const [updateInfo, setUpdateInfo] = useState<AppUpdateInfo | null>(null);
+	const [checkingUpdate, setCheckingUpdate] = useState(true);
+	const platform = Platform.OS === "ios" ? "ios" : "android";
+
+	useEffect(() => {
+		let active = true;
+		fetchAvailableUpdate(packageJson.version, platform)
+			.then((info) => {
+				if (active) setUpdateInfo(info);
+			})
+			.finally(() => {
+				if (active) setCheckingUpdate(false);
+			});
+		return () => {
+			active = false;
+		};
+	}, [platform]);
 
 	const handleDisconnect = () => {
 		Alert.alert(
@@ -37,6 +59,40 @@ export default function SettingsIndexScreen() {
 			typeof packageJson.repository === "object" && packageJson.repository?.url
 				? packageJson.repository.url.replace(/^git\+/, "").replace(/\.git$/, "")
 				: "https://github.com/Shahfarzane/opencode-mobile",
+		);
+	};
+
+	const openUpdateTarget = (info: AppUpdateInfo) => {
+		const targetUrl =
+			platform === "android" ? info.downloadUrl : info.releaseUrl;
+		void Linking.openURL(targetUrl).catch(() => {});
+	};
+
+	const handleCheckForUpdates = async () => {
+		if (updateInfo) {
+			openUpdateTarget(updateInfo);
+			return;
+		}
+		setCheckingUpdate(true);
+		const info = await fetchAvailableUpdate(packageJson.version, platform);
+		setCheckingUpdate(false);
+		if (!info) {
+			Alert.alert("Codex Mobile", "You're running the latest version.");
+			return;
+		}
+		setUpdateInfo(info);
+		Alert.alert(
+			`Update available: v${info.version}`,
+			platform === "android"
+				? "Download the signed APK and install it over this app to keep your data."
+				: "Open the release page to download the updated iOS build.",
+			[
+				{ text: "Later", style: "cancel" },
+				{
+					text: "Update",
+					onPress: () => openUpdateTarget(info),
+				},
+			],
 		);
 	};
 
@@ -96,6 +152,19 @@ export default function SettingsIndexScreen() {
 			</SettingsGroup>
 
 			<SettingsGroup>
+				<SettingsRow
+					title={updateInfo ? "Update available" : "Check for updates"}
+					value={
+						updateInfo
+							? `v${updateInfo.version}`
+							: checkingUpdate
+								? "Checking..."
+								: "Up to date"
+					}
+					onPress={() => {
+						void handleCheckForUpdates();
+					}}
+				/>
 				<SettingsRow title="Version" value={packageJson.version} />
 				<SettingsRow title="GitHub" onPress={handleOpenGitHub} />
 			</SettingsGroup>

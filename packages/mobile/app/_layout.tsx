@@ -1,13 +1,18 @@
 import "../src/styles/index.css";
 
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useFonts } from "expo-font";
+import * as Linking from "expo-linking";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
+import { Alert, Platform } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import packageJson from "../package.json";
+import { fetchAvailableUpdate } from "../src/lib/appUpdates";
 import { ThemeProvider, useTheme } from "../src/theme";
 
 // Keep the splash screen visible until we explicitly hide it
@@ -16,6 +21,52 @@ SplashScreen.preventAutoHideAsync();
 
 function RootLayoutContent() {
 	const { colors, isDark } = useTheme();
+
+	useEffect(() => {
+		let active = true;
+		const timer = setTimeout(() => {
+			void (async () => {
+				const platform = Platform.OS === "ios" ? "ios" : "android";
+				const update = await fetchAvailableUpdate(packageJson.version, platform);
+				if (!active || !update) return;
+
+				const dismissedKey = `@codex-mobile/dismissed-update:${update.version}`;
+				const dismissed = await AsyncStorage.getItem(dismissedKey).catch(
+					() => null,
+				);
+				if (!active || dismissed) return;
+
+				const targetUrl =
+					platform === "android" ? update.downloadUrl : update.releaseUrl;
+				Alert.alert(
+					`Update available: v${update.version}`,
+					platform === "android"
+						? "A newer signed Android build is available. Install it over this app to keep your data."
+						: "A newer iOS release is available on GitHub. Open the release page to download and re-sign the updated IPA.",
+					[
+						{
+							text: "Later",
+							style: "cancel",
+							onPress: () => {
+								void AsyncStorage.setItem(dismissedKey, "1").catch(() => {});
+							},
+						},
+						{
+							text: "Update",
+							onPress: () => {
+								void Linking.openURL(targetUrl).catch(() => {});
+							},
+						},
+					],
+				);
+			})();
+		}, 1500);
+
+		return () => {
+			active = false;
+			clearTimeout(timer);
+		};
+	}, []);
 
 	return (
 		<>

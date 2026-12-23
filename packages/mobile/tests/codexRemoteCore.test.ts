@@ -35,6 +35,12 @@ import {
   CODEX_NETWORK_ROUTES,
   getPairingSetupGuide,
 } from "../src/components/onboarding/codexPairingGuide";
+import {
+  compareVersions,
+  isNewerVersion,
+  normalizeReleaseVersion,
+  selectAvailableUpdate,
+} from "../src/lib/appUpdates";
 
 test("decodes pairing links and direct bridge URLs", () => {
   const target = resolveCodexConnection({
@@ -454,4 +460,55 @@ test("provides desktop plugin and terminal pairing setup with all network routes
   ]);
   expect(buildPairingSetupScript("desktop")).toContain("$codex-mobile-pair");
   expect(buildPairingSetupScript("terminal")).not.toContain("$codex-mobile-pair");
+});
+
+test("selects newer stable mobile releases and the platform download asset", () => {
+  expect(normalizeReleaseVersion("codex-mobile-v1.6.1")).toBe("1.6.1");
+  expect(compareVersions("1.10.0", "1.9.9")).toBeGreaterThan(0);
+  expect(isNewerVersion("1.6.1", "1.6.0")).toBe(true);
+  expect(isNewerVersion("1.6.0", "1.6.0")).toBe(false);
+
+  const releases = [
+    {
+      tag_name: "codex-mobile-v1.6.0",
+      html_url: "https://github.com/example/releases/v1.6.0",
+      prerelease: false,
+      draft: false,
+      assets: [],
+    },
+    {
+      tag_name: "codex-mobile-v1.7.0",
+      html_url: "https://github.com/example/releases/v1.7.0",
+      prerelease: true,
+      draft: false,
+      assets: [],
+    },
+    {
+      tag_name: "codex-mobile-v1.6.1",
+      html_url: "https://github.com/example/releases/v1.6.1",
+      prerelease: false,
+      draft: false,
+      assets: [
+        {
+          name: "CodexMobile-1.6.1-android.apk",
+          browser_download_url: "https://example.test/app.apk",
+        },
+        {
+          name: "CodexMobile-1.6.1-ios-unsigned.ipa",
+          browser_download_url: "https://example.test/app.ipa",
+        },
+      ],
+    },
+  ];
+
+  const android = selectAvailableUpdate(releases, "1.6.0", "android");
+  expect(android?.version).toBe("1.6.1");
+  expect(android?.downloadUrl).toBe("https://example.test/app.apk");
+  expect(android?.releaseUrl).toBe(
+    "https://github.com/example/releases/v1.6.1",
+  );
+
+  const ios = selectAvailableUpdate(releases, "1.6.0", "ios");
+  expect(ios?.downloadUrl).toBe("https://example.test/app.ipa");
+  expect(selectAvailableUpdate(releases, "1.6.1", "android")).toBeNull();
 });
