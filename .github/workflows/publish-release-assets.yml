@@ -1,0 +1,68 @@
+name: Publish Release Assets
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, for example codex-mobile-v1.6.0"
+        required: true
+        default: "codex-mobile-v1.6.0"
+        type: string
+      version:
+        description: "Version used in artifact names, for example 1.6.0"
+        required: true
+        default: "1.6.0"
+        type: string
+      android_run_id:
+        description: "Workflow run containing the signed Android artifact"
+        required: true
+        type: string
+      ios_run_id:
+        description: "Optional workflow run containing iOS artifacts"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish:
+    name: Upload release artifacts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Android artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p release-assets
+          gh run download "${{ inputs.android_run_id }}" \
+            --repo "${{ github.repository }}" \
+            --name "CodexMobile-${{ inputs.version }}-android" \
+            --dir release-assets
+
+      - name: Download iOS artifacts
+        if: ${{ inputs.ios_run_id != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p release-assets-ios
+          gh run download "${{ inputs.ios_run_id }}" \
+            --repo "${{ github.repository }}" \
+            --name "CodexMobile-${{ inputs.version }}-ios" \
+            --dir release-assets-ios
+          cp release-assets-ios/* release-assets/
+
+      - name: Generate SHA256SUMS
+        run: |
+          cd release-assets
+          sha256sum *.apk *.aab *.ipa *.zip > SHA256SUMS.txt
+
+      - name: Upload release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "${{ inputs.tag }}" release-assets/* \
+            --repo "${{ github.repository }}" \
+            --clobber
