@@ -40,6 +40,10 @@ export default {
           'Codex Mobile 使用面容 ID 保护你的 Bridge 登录令牌',
         NSLocalNetworkUsageDescription:
           'Codex Mobile 需要访问本地网络来连接同一网络中的 Codex Bridge',
+        NSMicrophoneUsageDescription:
+          'Codex Mobile 需要使用麦克风进行语音输入',
+        NSPhotoLibraryUsageDescription:
+          'Codex Mobile 需要访问照片以便选择要发送的图片附件',
         NSBonjourServices: ['_http._tcp'],
         LSSupportsOpeningDocumentsInPlace: true,
         UIFileSharingEnabled: true,
