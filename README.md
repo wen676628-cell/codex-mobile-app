@@ -17,9 +17,14 @@
 > **Version 1.6.1** adds the two-path desktop-plugin / terminal onboarding,
 > combined multi-route pairing QR support, post-pair session context bar,
 > clearer Codex-mode tab labels, and an in-app update check that prompts when a
-> newer GitHub release is available. It keeps the same Android application ID
-> and signing identity, with Android version code 4 and iOS build number 4 so a
-> newer Android artifact installs in place over earlier builds.
+> newer GitHub release is available. It keeps the same Android application ID,
+> with Android version code 4 and iOS build number 4. The 2026-12-23 Android
+> rebuild is signed with the same release keystore as the old OpenCode-native
+> `codex-mobile-official` Android release (V2 certificate SHA-256
+> `cad08ac2...`), so `CodexMobile-1.6.1-android.apk` installs in place over that
+> old `dev.ayan.codexmobile` package. Earlier shell test builds (1.5.x / 1.6.0)
+> used a different keystore and need a one-time uninstall; from 1.6.1 onward,
+> future releases reuse this signing key.
 
 A native iOS app for [OpenCode](https://opencode.ai) - the AI coding agent. Built with Expo and React Native.
 
