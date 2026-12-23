@@ -69,7 +69,7 @@ export function WorkingPlaceholder({
 			// Streaming stopped
 			if (displayState === "showing") {
 				setDisplayState("done");
-				setDisplayedStatus("Done");
+				setDisplayedStatus("完成");
 				clearPendingTimeout();
 				timeoutRef.current = setTimeout(() => {
 					setDisplayState("idle");

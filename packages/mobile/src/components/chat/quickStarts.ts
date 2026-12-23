@@ -11,32 +11,32 @@ export interface QuickStart {
 export const CODEX_QUICK_STARTS: readonly QuickStart[] = [
 	{
 		id: "review",
-		title: "Review current changes",
-		description: "Find bugs, regressions, and missing tests",
-		compactDescription: "Bugs, regressions, tests",
+		title: "审查当前改动",
+		description: "查找缺陷、回归和缺失的测试",
+		compactDescription: "缺陷 / 回归 / 测试",
 		prompt:
-			"Review the current diff for bugs, regressions, and missing tests. List concrete findings with file and line references.",
+			"审查当前 diff，找出缺陷、回归和缺失的测试，列出带文件和行号的具体问题。",
 	},
 	{
 		id: "plan",
-		title: "Plan before editing",
-		description: "Map the work and wait for approval",
-		compactDescription: "Outline, then approve",
+		title: "先规划再改代码",
+		description: "梳理方案，等确认后再改",
+		compactDescription: "先列大纲再确认",
 		prompt:
-			"Create a concise implementation plan for the next change. Identify the relevant files and risks, then wait for my approval before editing files.",
+			"为下一步改动写一份简洁的实现计划，指出相关文件和风险，等我确认后再改文件。",
 	},
 	{
 		id: "tests",
-		title: "Fix failing tests",
-		description: "Diagnose the root cause and verify the fix",
-		compactDescription: "Find root cause, verify fix",
+		title: "修复失败的测试",
+		description: "定位根因并验证修复",
+		compactDescription: "找根因，验证修复",
 		prompt:
-			"Run the relevant tests, diagnose any failures, fix the root cause, and rerun the tests until they pass.",
+			"运行相关测试，诊断失败原因，修复根因，并重跑测试直到全部通过。",
 	},
 ] as const;
 
 export function getWorkspaceLabel(path?: string | null): string {
-	if (!path) return "No workspace";
+	if (!path) return "未选择工作区";
 	const normalized = path.replace(/\\/g, "/").replace(/\/+$/, "");
 	const parts = normalized.split("/").filter(Boolean);
 	return parts[parts.length - 1] || "/";

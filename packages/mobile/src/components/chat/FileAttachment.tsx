@@ -97,8 +97,8 @@ export function FileAttachmentButton({
 		const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
 		if (!permission.granted) {
 			Alert.alert(
-				"Permission Required",
-				"Please allow access to your photo library.",
+				"需要权限",
+				"请允许访问相册。",
 			);
 			return;
 		}
@@ -117,8 +117,8 @@ export function FileAttachmentButton({
 
 		if (asset.fileSize && asset.fileSize > MAX_FILE_SIZE) {
 			Alert.alert(
-				"File Too Large",
-				`Maximum file size is ${formatFileSize(MAX_FILE_SIZE)}`,
+				"文件太大",
+				`最大文件大小为 ${formatFileSize(MAX_FILE_SIZE)}`,
 			);
 			return;
 		}
@@ -152,8 +152,8 @@ export function FileAttachmentButton({
 
 		if (asset.size && asset.size > MAX_FILE_SIZE) {
 			Alert.alert(
-				"File Too Large",
-				`Maximum file size is ${formatFileSize(MAX_FILE_SIZE)}`,
+				"文件太大",
+				`最大文件大小为 ${formatFileSize(MAX_FILE_SIZE)}`,
 			);
 			return;
 		}
@@ -218,7 +218,7 @@ export function FileAttachmentButton({
 				size="icon-md"
 				onPress={showOptions}
 				isDisabled={disabled}
-				accessibilityLabel="Attach file"
+				accessibilityLabel="添加附件"
 			/>
 
 			<Modal
@@ -272,7 +272,7 @@ export function FileAttachmentButton({
 										<Text
 											style={[typography.uiHeader, { color: colors.foreground }]}
 										>
-											Attach file
+											添加附件
 										</Text>
 									</View>
 
@@ -295,7 +295,7 @@ export function FileAttachmentButton({
 										<Text
 											style={[typography.uiLabel, { color: colors.foreground }]}
 										>
-											Photo Library
+											相册
 										</Text>
 									</TouchableOpacity>
 
@@ -318,7 +318,7 @@ export function FileAttachmentButton({
 										<Text
 											style={[typography.uiLabel, { color: colors.foreground }]}
 										>
-											Files
+											文件
 										</Text>
 									</TouchableOpacity>
 
@@ -345,7 +345,7 @@ export function FileAttachmentButton({
 														{ color: colors.foreground },
 													]}
 												>
-													Project Files
+													项目文件
 												</Text>
 											</TouchableOpacity>
 										</>

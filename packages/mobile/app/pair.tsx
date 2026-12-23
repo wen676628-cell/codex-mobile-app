@@ -43,7 +43,7 @@ export default function PairScreen() {
 					if (direct) search.append("direct", direct);
 				}
 				if (!search.get("relay") && directValues.length === 0) {
-					throw new Error("Pairing link is missing a relay or direct URL");
+					throw new Error("配对链接缺少 relay 或 direct 地址");
 				}
 				const target = codexRemoteApi.resolveConnection({
 					pairingLink: `codexremote://pair?${search.toString()}`,
@@ -63,7 +63,7 @@ export default function PairScreen() {
 				);
 			} catch (err) {
 				setError(
-					err instanceof Error ? err.message : "Could not pair with Codex Bridge",
+					err instanceof Error ? err.message : "无法配对到 Codex Bridge",
 				);
 			}
 		}
@@ -120,7 +120,7 @@ export default function PairScreen() {
 									{ color: colors.primaryForeground, fontWeight: "600" },
 								]}
 							>
-								Enter pairing details manually
+								手动输入配对信息
 							</Text>
 						</Pressable>
 					</>
@@ -136,7 +136,7 @@ export default function PairScreen() {
 								},
 							]}
 						>
-							Pairing with Codex Bridge…
+							正在配对 Codex Bridge…
 						</Text>
 						<ActivityIndicator
 							size="small"

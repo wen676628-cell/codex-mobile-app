@@ -25,9 +25,9 @@ import type { ThemeMode } from "@/theme/ThemeProvider";
 import { getInkPreview } from "@/theme/inkTheme";
 
 const THEME_OPTIONS: { value: ThemeMode; label: string }[] = [
-	{ value: "system", label: "System" },
-	{ value: "light", label: "Light" },
-	{ value: "dark", label: "Dark" },
+	{ value: "system", label: "跟随系统" },
+	{ value: "light", label: "浅色" },
+	{ value: "dark", label: "深色" },
 ];
 
 function ThemeModeSelector() {
@@ -54,7 +54,7 @@ function ThemeModeSelector() {
 							setThemeMode(option.value);
 						}}
 						accessibilityRole="button"
-						accessibilityLabel={`Use ${option.label} appearance`}
+						accessibilityLabel={`使用${option.label}外观`}
 						accessibilityState={{ selected: isSelected }}
 						style={[
 							styles.segment,
@@ -94,15 +94,15 @@ const STYLE_OPTIONS: {
 		value: "ink",
 		label: "Codex Ink",
 		description:
-			"Neutral ink surfaces, crisp monochrome controls, and layered glass.",
-		badge: "Ekko Studio inspired",
+			"中性墨色表面、纯净单色控件与层次玻璃质感。",
+		badge: "灵感来自 Ekko Studio",
 	},
 	{
 		value: "sand",
-		label: "Warm Sand",
+		label: "暖沙",
 		description:
-			"The original OpenChamber golden-sand palette with warm cards.",
-		badge: "Classic",
+			"经典 OpenChamber 暖金沙配色与暖色卡片。",
+		badge: "经典",
 	},
 ];
 
@@ -138,7 +138,7 @@ function ThemeStyleSelector({ compact }: { compact: boolean }) {
 							setThemeStyle(option.value);
 						}}
 						accessibilityRole="button"
-						accessibilityLabel={`${option.label} visual theme. ${option.description}`}
+						accessibilityLabel={`${option.label}视觉主题。${option.description}`}
 						accessibilityState={{ selected: isSelected }}
 						style={({ pressed }) => [
 							styles.styleCard,
@@ -280,21 +280,20 @@ export default function AppearanceScreen() {
 	const compact = width < 360;
 
 	return (
-		<SettingsScreen title="Appearance">
+		<SettingsScreen title="外观">
 			<View style={styles.section}>
 				<Text style={[styles.sectionHeader, { color: colors.mutedForeground }]}>
-					Theme Mode
+					主题模式
 				</Text>
 				<ThemeModeSelector />
 			</View>
 
 			<View style={styles.section}>
 				<Text style={[styles.sectionHeader, { color: colors.mutedForeground }]}>
-					Visual Theme
+					视觉主题
 				</Text>
 				<Text style={[styles.sectionHint, { color: colors.mutedForeground }]}>
-					Surface language for cards, navigation, and the composer. Theme Mode
-					still controls light and dark.
+					卡片、导航和输入框的表面风格；浅色 / 深色仍由主题模式控制。
 				</Text>
 				<ThemeStyleSelector compact={compact} />
 			</View>

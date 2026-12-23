@@ -87,7 +87,7 @@ export const filesApi = {
 		);
 
 		if (response && "error" in response) {
-			throw new Error(response.error || "Failed to list directory");
+			throw new Error(response.error || "读取目录失败");
 		}
 
 		if (!response || !("entries" in response)) {

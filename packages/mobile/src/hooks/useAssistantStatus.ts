@@ -2,18 +2,18 @@ import { useMemo } from "react";
 
 // Tool name to human-readable status phrase mapping
 const TOOL_STATUS_PHRASES: Record<string, string> = {
-	read: "reading file",
-	write: "writing file",
-	edit: "editing file",
-	bash: "running command",
-	grep: "searching content",
-	glob: "finding files",
-	webfetch: "fetching URL",
-	websearch: "searching web",
-	task: "delegating task",
-	todoread: "reading tasks",
-	todowrite: "updating tasks",
-	mcp: "using tool",
+	read: "正在读取文件",
+	write: "正在写入文件",
+	edit: "正在编辑文件",
+	bash: "正在运行命令",
+	grep: "正在搜索内容",
+	glob: "正在查找文件",
+	webfetch: "正在获取 URL",
+	websearch: "正在搜索网页",
+	task: "正在委派任务",
+	todoread: "正在读取任务",
+	todowrite: "正在更新任务",
+	mcp: "正在调用工具",
 };
 
 export type ActivityType = "text" | "tool" | "reasoning" | "editing" | null;
@@ -50,10 +50,10 @@ function getToolStatusPhrase(toolName: string): string {
 
 	// MCP tools often have prefixes like "mcp__server__tool"
 	if (normalized.startsWith("mcp")) {
-		return "using tool";
+		return "正在调用工具";
 	}
 
-	return "working";
+	return "正在处理";
 }
 
 export function useAssistantStatus(
@@ -113,7 +113,7 @@ export function useAssistantStatus(
 				activityType: toolName.toLowerCase().includes("edit")
 					? "editing"
 					: "tool",
-				statusText: `${capitalizedStatus}...`,
+				statusText: `${capitalizedStatus}…`,
 				toolName,
 			};
 		}
@@ -122,7 +122,7 @@ export function useAssistantStatus(
 			return {
 				isActive: true,
 				activityType: "reasoning",
-				statusText: "Thinking...",
+				statusText: "思考中…",
 				toolName: null,
 			};
 		}
@@ -131,7 +131,7 @@ export function useAssistantStatus(
 			return {
 				isActive: true,
 				activityType: "text",
-				statusText: "Writing...",
+				statusText: "输出中…",
 				toolName: null,
 			};
 		}
@@ -140,7 +140,7 @@ export function useAssistantStatus(
 		return {
 			isActive: true,
 			activityType: "text",
-			statusText: "Working...",
+			statusText: "处理中…",
 			toolName: null,
 		};
 	}, [parts, isStreaming]);

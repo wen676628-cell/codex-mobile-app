@@ -24,10 +24,10 @@ interface TabConfig {
 }
 
 const tabs: TabConfig[] = [
-	{ id: "chat", label: "Chat" },
-	{ id: "diff", label: "Diff" },
-	{ id: "files", label: "Files" },
-	{ id: "terminal", label: "Terminal" },
+	{ id: "chat", label: "聊天" },
+	{ id: "diff", label: "差异" },
+	{ id: "files", label: "文件" },
+	{ id: "terminal", label: "终端" },
 	{ id: "git", label: "Git" },
 ];
 
@@ -105,7 +105,7 @@ export function Header({
 						variant="ghost"
 						size="icon-sm"
 						onPress={onSessionsPress || onMenuPress}
-						accessibilityLabel="Sessions"
+						accessibilityLabel="会话"
 						style={{
 							backgroundColor: glass.thin,
 							borderRadius: 14,
@@ -209,7 +209,7 @@ export function Header({
 							variant="ghost"
 							size="icon-sm"
 							onPress={onSettingsPress}
-							accessibilityLabel="Settings"
+							accessibilityLabel="设置"
 						/>
 						{hasUpdate && (
 							<View

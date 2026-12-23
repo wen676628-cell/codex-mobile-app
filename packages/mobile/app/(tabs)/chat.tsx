@@ -256,7 +256,7 @@ export default function ChatScreen() {
 
 	const sessionBarTitle =
 		activeSession?.title?.trim() ||
-		(sessionId || currentSessionId ? "Untitled session" : "New chat");
+		(sessionId || currentSessionId ? "未命名会话" : "新会话");
 
 	useEffect(() => {
 		setDraftRequest(null);
@@ -834,7 +834,7 @@ export default function ChatScreen() {
 									...msg,
 									isStreaming: false,
 									content:
-										msg.content || "[Response incomplete - connection lost]",
+										msg.content || "[响应不完整 - 连接已断开]",
 								}
 							: msg,
 					),
@@ -1086,7 +1086,7 @@ export default function ChatScreen() {
 				const errorMessage: Message = {
 					id: `error-${Date.now()}`,
 					role: "assistant",
-					content: `Error: ${error instanceof Error ? error.message : "Failed to send message"}`,
+					content: `错误：${error instanceof Error ? error.message : "发送失败"}`,
 					createdAt: Date.now(),
 				};
 				setMessages((prev) => [...prev, errorMessage]);
@@ -1227,7 +1227,7 @@ export default function ChatScreen() {
 				{(assistantStatus.isActive || isLoading) && (
 					<WorkingPlaceholder
 						isStreaming={isLoading}
-						statusText={assistantStatus.statusText || "Working..."}
+						statusText={assistantStatus.statusText || "处理中…"}
 						activityType={assistantStatus.activityType}
 					/>
 				)}
@@ -1268,9 +1268,9 @@ export default function ChatScreen() {
 						placeholder={
 							isConnected
 								? mode === "codex"
-									? "Message Codex..."
-									: "# for agents; @ for files; / for commands"
-								: "Connect to server first"
+									? "给 Codex 发消息…"
+									: "# 智能体；@ 文件；/ 命令"
+								: "请先连接服务器"
 						}
 						agents={agents.map((a) => ({
 							name: a.name,

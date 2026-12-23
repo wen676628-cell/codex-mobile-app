@@ -59,25 +59,25 @@ async function probeCandidate(
     } catch {
       throw new BridgeProbeError(
         controller.signal.aborted
-          ? "The Codex Bridge route timed out"
-          : "Could not reach this Codex Bridge route",
+          ? "Codex Bridge 路线超时"
+          : "无法连接这条 Codex Bridge 路线",
       );
     }
     if (!response.ok) {
       if (response.status === 401 || response.status === 403) {
         throw new BridgeProbeError(
-          "Codex Bridge rejected this token. Generate a fresh link on the computer and pair again.",
+          "Codex Bridge 拒绝了这个 token。请在电脑上重新生成配对链接后再配对。",
           response.status,
         );
       }
       if (response.status === 404) {
         throw new BridgeProbeError(
-          "No Codex Bridge endpoint was found at this URL. Check the address and port.",
+          "这个地址上没有找到 Codex Bridge 端点，请检查地址和端口。",
           response.status,
         );
       }
       throw new BridgeProbeError(
-        `Codex Bridge rejected the connection (${response.status})`,
+        `Codex Bridge 拒绝了连接（${response.status}）`,
         response.status,
       );
     }
@@ -92,7 +92,7 @@ async function codexRequest<T>(
   init: RequestInit = {},
 ): Promise<T> {
   const { serverUrl, authToken } = getConnectionState();
-  if (!serverUrl || !authToken) throw new Error("Not connected to Codex Bridge");
+  if (!serverUrl || !authToken) throw new Error("尚未连接 Codex Bridge");
   const headers = new Headers(init.headers);
   headers.set("Authorization", `Bearer ${authToken}`);
   headers.set("Accept", "application/json");
@@ -102,7 +102,7 @@ async function codexRequest<T>(
     headers,
   });
   if (!response.ok) {
-    throw new Error(`Codex Bridge HTTP ${response.status}`);
+    throw new Error(`Codex Bridge 返回 HTTP ${response.status}`);
   }
   const text = await response.text();
   return (text ? JSON.parse(text) : undefined) as T;
@@ -119,7 +119,7 @@ export const codexRemoteApi = {
         ? target.candidates
         : [target];
     if (candidates.length === 0) {
-      throw new BridgeProbeError("The pairing link has no reachable bridge route");
+      throw new BridgeProbeError("配对链接里没有可用的 Bridge 路线");
     }
     return new Promise<CodexProbeResult>((resolve, reject) => {
       let remaining = candidates.length;
@@ -140,7 +140,7 @@ export const codexRemoteApi = {
                 : new BridgeProbeError(
                     error instanceof Error
                       ? error.message
-                      : "Could not reach Codex Bridge",
+                      : "无法连接 Codex Bridge",
                   ),
             );
             remaining -= 1;
@@ -157,7 +157,7 @@ export const codexRemoteApi = {
             if (candidates.length > 1) {
               reject(
                 new BridgeProbeError(
-                  "Could not reach any Codex Bridge route. Keep pairing open on the computer, then generate a fresh QR code if it has expired.",
+                  "无法连接任何 Codex Bridge 路线。请保持电脑端配对运行；如果二维码过期，请重新生成。",
                 ),
               );
               return;
@@ -299,7 +299,7 @@ export const codexRemoteApi = {
   },
 
   unsupported(name: string): never {
-    throw new Error(`${name} is not available through the Codex Bridge yet`);
+    throw new Error(`${name} 暂不支持通过 Codex Bridge 使用`);
   },
 };
 

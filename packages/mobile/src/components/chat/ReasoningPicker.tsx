@@ -20,16 +20,25 @@ interface ReasoningPickerProps {
 }
 
 const EFFORT_COPY: Record<string, string> = {
-	low: "Fast answers, minimal planning.",
-	medium: "Balanced speed and reasoning.",
-	high: "More planning and careful edits.",
-	max: "Deep reasoning for hard tasks.",
-	xhigh: "Maximum depth for hard tasks.",
-	ultra: "Extended exploration and checks.",
+	low: "快速回答，最少的规划。",
+	medium: "速度与推理平衡。",
+	high: "更多规划，谨慎修改。",
+	max: "面向困难任务的深度推理。",
+	xhigh: "面向困难任务的最大推理深度。",
+	ultra: "更长时间的探索与检查。",
+};
+
+const EFFORT_LABELS: Record<string, string> = {
+	low: "低",
+	medium: "中",
+	high: "高",
+	max: "最高",
+	xhigh: "极高",
+	ultra: "极致",
 };
 
 function effortLabel(effort: string): string {
-	return effort.charAt(0).toUpperCase() + effort.slice(1);
+	return EFFORT_LABELS[effort] ?? effort;
 }
 
 export function ReasoningPicker({
@@ -94,7 +103,7 @@ export function ReasoningPicker({
 									{ color: colors.foreground },
 								]}
 							>
-								Reasoning effort
+								推理强度
 							</Text>
 							<Text
 								style={[
@@ -102,7 +111,7 @@ export function ReasoningPicker({
 									{ color: colors.mutedForeground, marginTop: 2 },
 								]}
 							>
-								Choose how much thinking Codex should spend before answering.
+								选择 Codex 回答前投入多少思考。
 							</Text>
 						</View>
 					</View>
@@ -120,8 +129,8 @@ export function ReasoningPicker({
 									key={option}
 									onPress={() => onSelect(option)}
 									accessibilityRole="button"
-									accessibilityLabel={`${effortLabel(option)} reasoning effort. ${
-										EFFORT_COPY[option] ?? "Custom reasoning level."
+									accessibilityLabel={`${effortLabel(option)}推理强度。${
+										EFFORT_COPY[option] ?? "自定义推理强度。"
 									}`}
 									accessibilityState={{ selected }}
 									style={({ pressed }) => [
@@ -170,7 +179,7 @@ export function ReasoningPicker({
 											]}
 										>
 											{EFFORT_COPY[option] ??
-												"Custom reasoning level for this model."}
+												"该模型的自定义推理强度。"}
 										</Text>
 									</View>
 									{selected && (

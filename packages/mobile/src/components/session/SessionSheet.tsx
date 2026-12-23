@@ -289,7 +289,7 @@ export const SessionSheet = forwardRef<BottomSheet, SessionSheetProps>(
 				if (!groups.has(key)) {
 					groups.set(key, {
 						id: key,
-						label: isMain ? "Main workspace" : formatDirectoryName(sessionDir),
+						label: isMain ? "当前工作区" : formatDirectoryName(sessionDir),
 						description: sessionDir,
 						isMain,
 						directory: sessionDir || normalizedRoot,
@@ -306,7 +306,7 @@ export const SessionSheet = forwardRef<BottomSheet, SessionSheetProps>(
 			if (!groups.has("main") && !hasSearchQuery) {
 				groups.set("main", {
 					id: "main",
-					label: "Main workspace",
+					label: "当前工作区",
 					description: currentDirectory,
 					isMain: true,
 					directory: normalizedRoot,
@@ -558,10 +558,8 @@ export const SessionSheet = forwardRef<BottomSheet, SessionSheetProps>(
 								]}
 							>
 								{item.isExpanded
-									? "Show fewer sessions"
-									: `Show ${item.remainingCount} more ${
-										item.remainingCount === 1 ? "session" : "sessions"
-									}`}
+									? "收起部分会话"
+									: `再显示 ${item.remainingCount} 个会话`}
 							</Text>
 						</TouchableOpacity>
 					);
@@ -581,7 +579,7 @@ export const SessionSheet = forwardRef<BottomSheet, SessionSheetProps>(
 								},
 							]}
 						>
-							No sessions in this workspace yet.
+							此工作区还没有会话。
 						</Text>
 					);
 				}
@@ -668,7 +666,7 @@ export const SessionSheet = forwardRef<BottomSheet, SessionSheetProps>(
 				handleIndicatorStyle={sheetHandleStyle}
 				containerStyle={{ pointerEvents: "box-none" }}
 			>
-				<SheetHeader title="Sessions" onClose={handleDismiss} />
+				<SheetHeader title="会话" onClose={handleDismiss} />
 
 				{isOffline && (
 					<View
@@ -683,7 +681,7 @@ export const SessionSheet = forwardRef<BottomSheet, SessionSheetProps>(
 								{ color: colors.warningForeground },
 							]}
 						>
-							Offline Mode
+							离线模式
 						</Text>
 					</View>
 				)}
@@ -716,12 +714,12 @@ export const SessionSheet = forwardRef<BottomSheet, SessionSheetProps>(
 					<TextInput
 						value={searchQuery}
 						onChangeText={setSearchQuery}
-						placeholder="Search sessions or folders"
+						placeholder="搜索会话或文件夹"
 						placeholderTextColor={colors.mutedForeground}
 						autoCapitalize="none"
 						autoCorrect={false}
 						returnKeyType="search"
-						accessibilityLabel="Search sessions"
+						accessibilityLabel="搜索会话"
 						style={[
 							typography.uiLabel,
 							{
@@ -738,7 +736,7 @@ export const SessionSheet = forwardRef<BottomSheet, SessionSheetProps>(
 							variant="ghost"
 							size="icon-sm"
 							onPress={() => setSearchQuery("")}
-							accessibilityLabel="Clear session search"
+							accessibilityLabel="清除会话搜索"
 						/>
 					)}
 				</View>
@@ -755,7 +753,7 @@ export const SessionSheet = forwardRef<BottomSheet, SessionSheetProps>(
 						]}
 					>
 						{filteredSessions.length}{" "}
-						{filteredSessions.length === 1 ? "result" : "results"}
+						条结果
 					</Text>
 				)}
 
@@ -767,7 +765,7 @@ export const SessionSheet = forwardRef<BottomSheet, SessionSheetProps>(
 								{ color: withOpacity(colors.foreground, OPACITY.secondary) },
 							]}
 						>
-							Loading sessions...
+							正在加载会话…
 						</Text>
 					</View>
 				) : sessions.length === 0 ? (
@@ -778,7 +776,7 @@ export const SessionSheet = forwardRef<BottomSheet, SessionSheetProps>(
 								{ color: withOpacity(colors.foreground, OPACITY.secondary) },
 							]}
 						>
-							No sessions yet
+							还没有会话
 						</Text>
 						<Text
 							style={[
@@ -786,7 +784,7 @@ export const SessionSheet = forwardRef<BottomSheet, SessionSheetProps>(
 								{ color: withOpacity(colors.foreground, OPACITY.secondary) },
 							]}
 						>
-							Create your first session to start coding.
+							创建第一个会话，开始使用 Codex。
 						</Text>
 					</View>
 				) : filteredSessions.length === 0 && hasSearchQuery ? (
@@ -797,7 +795,7 @@ export const SessionSheet = forwardRef<BottomSheet, SessionSheetProps>(
 								{ color: colors.foreground, fontWeight: "600" },
 							]}
 						>
-							No matching sessions
+							没有匹配的会话
 						</Text>
 						<Text
 							className="text-center"
@@ -806,7 +804,7 @@ export const SessionSheet = forwardRef<BottomSheet, SessionSheetProps>(
 								{ color: colors.mutedForeground },
 							]}
 						>
-							Try a session title, folder name, model, or session ID.
+							试试会话标题、文件夹名、模型或会话 ID。
 						</Text>
 					</View>
 				) : (

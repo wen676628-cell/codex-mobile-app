@@ -102,7 +102,7 @@ export function DirectoryRow({
 							variant="ghost"
 							size="icon-sm"
 							onPress={handleOpenWorktreeManager}
-							accessibilityLabel="Worktree manager"
+							accessibilityLabel="Worktree 管理"
 						/>
 					)}
 
@@ -117,7 +117,7 @@ export function DirectoryRow({
 							variant="ghost"
 							size="icon-sm"
 							onPress={handleOpenMultiRunLauncher}
-							accessibilityLabel="Multi-run launcher"
+							accessibilityLabel="多任务启动器"
 						/>
 					)}
 				</View>

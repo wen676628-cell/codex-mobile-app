@@ -125,7 +125,7 @@ function formatInputForDisplay(input: Record<string, unknown>): string {
 
 export function ToolOutputDialog({ visible, onClose, part }: ToolOutputDialogProps) {
 	const { colors } = useTheme();
-	const toolName = part.toolName || "Tool";
+	const toolName = part.toolName || "工具";
 	const sheetRef = useRef<BottomSheet>(null);
 	const snapPoints = useMemo(() => ["85%"], []);
 
@@ -168,7 +168,7 @@ export function ToolOutputDialog({ visible, onClose, part }: ToolOutputDialogPro
 					variant="ghost"
 					size="icon-sm"
 					onPress={() => sheetRef.current?.close()}
-					accessibilityLabel="Close"
+					accessibilityLabel="关闭"
 				/>
 			</View>
 			<View className="border-t" style={{ borderTopColor: colors.border }} />
@@ -178,13 +178,13 @@ export function ToolOutputDialog({ visible, onClose, part }: ToolOutputDialogPro
 					{part.input && Object.keys(part.input).length > 0 && (
 						<View className="mb-4">
 							<View className="flex-row items-center justify-between mb-2">
-								<Text style={[typography.meta, fontStyle("500"), { color: colors.mutedForeground }]}>Input</Text>
+								<Text style={[typography.meta, fontStyle("500"), { color: colors.mutedForeground }]}>输入</Text>
 								<IconButton
 									icon={<CopyIcon size={18} color={colors.mutedForeground} />}
 									variant="ghost"
 									size="icon-sm"
 									onPress={handleCopyInput}
-									accessibilityLabel="Copy input"
+									accessibilityLabel="复制输入"
 								/>
 							</View>
 							<View className="rounded-xl border p-3" style={{ backgroundColor: "transparent", borderColor: withOpacity(colors.border, OPACITY.emphasized) }}>
@@ -196,13 +196,13 @@ export function ToolOutputDialog({ visible, onClose, part }: ToolOutputDialogPro
 					{part.output && part.output.trim().length > 0 && (
 						<View className="mb-4">
 							<View className="flex-row items-center justify-between mb-2">
-								<Text style={[typography.meta, fontStyle("500"), { color: colors.mutedForeground }]}>Output</Text>
+								<Text style={[typography.meta, fontStyle("500"), { color: colors.mutedForeground }]}>输出</Text>
 								<IconButton
 									icon={<CopyIcon size={18} color={colors.mutedForeground} />}
 									variant="ghost"
 									size="icon-sm"
 									onPress={handleCopyOutput}
-									accessibilityLabel="Copy output"
+									accessibilityLabel="复制输出"
 								/>
 							</View>
 							<View className="rounded-xl border p-3" style={{ backgroundColor: "transparent", borderColor: withOpacity(colors.border, OPACITY.emphasized) }}>
@@ -213,7 +213,7 @@ export function ToolOutputDialog({ visible, onClose, part }: ToolOutputDialogPro
 
 					{part.error && part.error.trim().length > 0 && (
 						<View>
-							<Text style={[typography.meta, fontStyle("500"), { color: colors.destructive, marginBottom: 8 }]}>Error</Text>
+							<Text style={[typography.meta, fontStyle("500"), { color: colors.destructive, marginBottom: 8 }]}>错误</Text>
 							<View className="rounded-xl border p-3" style={{ backgroundColor: withOpacity(colors.destructive, 0.08), borderColor: withOpacity(colors.destructive, 0.2) }}>
 								<Text style={[typography.code, { color: colors.destructive }]}>{part.error}</Text>
 							</View>

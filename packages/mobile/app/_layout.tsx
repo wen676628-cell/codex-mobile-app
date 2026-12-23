@@ -39,20 +39,20 @@ function RootLayoutContent() {
 				const targetUrl =
 					platform === "android" ? update.downloadUrl : update.releaseUrl;
 				Alert.alert(
-					`Update available: v${update.version}`,
+					`发现新版本：v${update.version}`,
 					platform === "android"
-						? "A newer signed Android build is available. Install it over this app to keep your data."
-						: "A newer iOS release is available on GitHub. Open the release page to download and re-sign the updated IPA.",
+						? "有新的已签名 Android 版本可用，直接安装即可更新并保留数据。"
+						: "GitHub 上有新的 iOS 版本，打开发布页下载并重新签名 IPA。",
 					[
 						{
-							text: "Later",
+							text: "稍后",
 							style: "cancel",
 							onPress: () => {
 								void AsyncStorage.setItem(dismissedKey, "1").catch(() => {});
 							},
 						},
 						{
-							text: "Update",
+							text: "更新",
 							onPress: () => {
 								void Linking.openURL(targetUrl).catch(() => {});
 							},

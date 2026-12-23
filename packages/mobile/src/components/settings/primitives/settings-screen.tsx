@@ -82,7 +82,7 @@ export function SettingsScreen({
           className={headerButtonClassName}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           accessibilityRole="button"
-          accessibilityLabel={showClose ? "Close settings" : "Back"}
+          accessibilityLabel={showClose ? "关闭设置" : "返回"}
         >
           {showClose ? (
             <XIcon size={20} color={colors.mutedForeground} />

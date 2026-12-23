@@ -61,7 +61,7 @@ function BashDetails({ permission }: { permission: Permission }) {
 							{ color: colors.mutedForeground, fontFamily: Fonts.medium },
 						]}
 					>
-						Directory:
+						目录：
 					</Text>
 					<View
 						className="flex-1 px-2 py-1 rounded"
@@ -90,7 +90,7 @@ function BashDetails({ permission }: { permission: Permission }) {
 			)}
 			{timeout && (
 				<Text style={[typography.micro, { color: colors.mutedForeground }]}>
-					Timeout: {Math.floor(timeout / 1000)}s
+					超时：{Math.floor(timeout / 1000)} 秒
 				</Text>
 			)}
 		</View>
@@ -125,7 +125,7 @@ function EditDetails({ permission }: { permission: Permission }) {
 							{ color: colors.mutedForeground, fontFamily: Fonts.medium },
 						]}
 					>
-						File:
+						文件：
 					</Text>
 					<View
 						className="flex-1 px-2 py-1 rounded"
@@ -171,7 +171,7 @@ function WriteDetails({ permission }: { permission: Permission }) {
 							{ color: colors.mutedForeground, fontFamily: Fonts.medium },
 						]}
 					>
-						File:
+						文件：
 					</Text>
 					<View
 						className="flex-1 px-2 py-1 rounded"
@@ -302,7 +302,7 @@ function PatternDisplay({ pattern }: { pattern: string | string[] }) {
 					{ color: colors.mutedForeground, fontFamily: Fonts.medium, marginBottom: 2 },
 				]}
 			>
-				Pattern:
+				匹配模式：
 			</Text>
 			{patterns.map((p) => (
 				<Text

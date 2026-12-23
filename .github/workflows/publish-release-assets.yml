@@ -4,14 +4,14 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag, for example codex-mobile-v1.6.1"
+        description: "Release tag, for example codex-mobile-v1.6.2"
         required: true
-        default: "codex-mobile-v1.6.1"
+        default: "codex-mobile-v1.6.2"
         type: string
       version:
-        description: "Version used in artifact names, for example 1.6.1"
+        description: "Version used in artifact names, for example 1.6.2"
         required: true
-        default: "1.6.1"
+        default: "1.6.2"
         type: string
       android_run_id:
         description: "Workflow run containing the signed Android artifact"

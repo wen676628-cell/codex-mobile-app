@@ -61,7 +61,7 @@ export function BridgeHealthCard({ visible }: BridgeHealthCardProps) {
 		} catch (err) {
 			if (requestId !== requestIdRef.current) return;
 			setError(
-				err instanceof Error ? err.message : "Could not reach Codex Bridge",
+				err instanceof Error ? err.message : "无法连接 Codex Bridge",
 			);
 			setPhase("error");
 			if (manual) {
@@ -100,30 +100,30 @@ export function BridgeHealthCard({ visible }: BridgeHealthCardProps) {
 	const hostDetail = host
 		? host.name
 		: phase === "error"
-			? "Connection details unavailable"
-			: "Contacting the host…";
+			? "无法获取连接信息"
+			: "正在连接主机…";
 	const chips =
 		phase === "error"
 			? [
-					host ? `Last protocol ${host.protocolVersion}` : null,
+					host ? `上次协议 ${host.protocolVersion}` : null,
 					host?.platform ?? null,
 					latencyMs !== null
-						? `Last good ${formatBridgeLatency(latencyMs)}`
+						? `上次正常 ${formatBridgeLatency(latencyMs)}`
 						: null,
 					checkedAt !== null
-						? `Last success ${formatBridgeCheckedAt(checkedAt).replace(
-								/^Checked /,
+						? `上次成功 ${formatBridgeCheckedAt(checkedAt).replace(
+								/^检查于 /,
 								"",
 							)}`
-						: "No successful check",
+						: "尚未成功检查",
 				].filter((item): item is string => Boolean(item))
 			: [
-					host ? `Protocol ${host.protocolVersion}` : null,
+					host ? `协议 ${host.protocolVersion}` : null,
 					host?.platform ?? null,
 					latencyMs !== null ? formatBridgeLatency(latencyMs) : null,
 					checkedAt !== null
 						? formatBridgeCheckedAt(checkedAt)
-						: "Waiting for check",
+						: "等待检查",
 				].filter((item): item is string => Boolean(item));
 	const statusTextColor =
 		tone === "danger" ? colors.destructive : colors.foreground;
@@ -193,8 +193,8 @@ export function BridgeHealthCard({ visible }: BridgeHealthCardProps) {
 					accessibilityRole="button"
 					accessibilityLabel={
 						phase === "checking"
-							? "Checking Codex Bridge health"
-							: "Check Codex Bridge health again"
+							? "正在检查 Codex Bridge 状态"
+							: "重新检查 Codex Bridge 状态"
 					}
 					accessibilityState={{ disabled: phase === "checking", busy: phase === "checking" }}
 					hitSlop={8}

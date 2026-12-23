@@ -176,7 +176,7 @@ function formatGlobOutput(input: Record<string, unknown>, output?: string): stri
 		const lines = output.trim().split("\n").filter(line => line.trim().length > 0);
 		const fileCount = lines.length;
 		if (fileCount > 0) {
-			return `${displayPath || "."} - ${fileCount} file${fileCount !== 1 ? "s" : ""}`;
+			return `${displayPath || "."} - ${fileCount} 个文件`;
 		}
 	}
 	
@@ -188,7 +188,7 @@ function formatGlobExpandedOutput(output: string, maxFiles: number = 5): string 
 	const fileCount = lines.length;
 	
 	if (fileCount === 0) {
-		return "No files found";
+		return "未找到文件";
 	}
 	
 	if (fileCount <= maxFiles) {
@@ -200,7 +200,7 @@ function formatGlobExpandedOutput(output: string, maxFiles: number = 5): string 
 		.map(line => line.split("/").pop() || line)
 		.join("\n");
 	const remaining = fileCount - maxFiles;
-	return `${preview}\n...and ${remaining} more file${remaining !== 1 ? "s" : ""}`;
+	return `${preview}\n…以及另外 ${remaining} 个文件`;
 }
 
 function formatToolDescription(part: ToolPartData): string {
@@ -241,7 +241,7 @@ export function ToolPart({ part, onSelectSession }: ToolPartProps) {
 	const [isOutputExpanded, setIsOutputExpanded] = useState(false);
 	const { colors } = useTheme();
 
-	const toolName = part.toolName || "Tool";
+	const toolName = part.toolName || "工具";
 	const description = formatToolDescription(part);
 	const hasOutput = part.output && part.output.trim().length > 0;
 	const hasError = part.error && part.error.trim().length > 0;
@@ -348,7 +348,7 @@ export function ToolPart({ part, onSelectSession }: ToolPartProps) {
 									{ color: colors.mutedForeground, fontFamily: Fonts.medium },
 								]}
 							>
-								Input:
+								输入：
 							</Text>
 							<Text style={[typography.code, { color: colors.foreground }]}>
 								{JSON.stringify(part.input, null, 2).slice(0, 500)}
@@ -375,7 +375,7 @@ export function ToolPart({ part, onSelectSession }: ToolPartProps) {
 										{ color: colors.foreground },
 									]}
 								>
-									Output
+									输出
 								</Text>
 							</Pressable>
 							{isOutputExpanded && (
@@ -397,7 +397,7 @@ export function ToolPart({ part, onSelectSession }: ToolPartProps) {
 									{ color: colors.destructive, fontFamily: Fonts.medium },
 								]}
 							>
-								Error:
+								错误：
 							</Text>
 							<Text style={[typography.code, { color: colors.destructive }]}>
 								{part.error}
@@ -412,7 +412,7 @@ export function ToolPart({ part, onSelectSession }: ToolPartProps) {
 						>
 							{getToolIcon("external_link", colors.primary)}
 							<Text style={[typography.meta, fontStyle("500"), { color: colors.primary }]}>
-								Open subAgent session
+								打开子代理会话
 							</Text>
 						</Pressable>
 					)}

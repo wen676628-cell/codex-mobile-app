@@ -52,8 +52,8 @@ function SetupChoice({ kind, recommended, onPress }: SetupChoiceProps) {
 			accessibilityRole="button"
 			accessibilityLabel={
 				desktop
-					? "Codex desktop plugin setup. Opens detailed installation steps."
-					: "Terminal CLI setup. Opens detailed installation steps."
+					? "Codex 桌面插件配对设置，打开详细安装步骤。"
+					: "终端 CLI 配对设置，打开详细安装步骤。"
 			}
 			style={({ pressed }) => [
 				styles.choiceCard,
@@ -90,7 +90,7 @@ function SetupChoice({ kind, recommended, onPress }: SetupChoiceProps) {
 								},
 							]}
 						>
-							{desktop ? "Codex desktop plugin" : "Terminal CLI"}
+							{desktop ? "Codex 桌面插件" : "终端 CLI"}
 						</Text>
 						{recommended ? (
 							<View
@@ -110,7 +110,7 @@ function SetupChoice({ kind, recommended, onPress }: SetupChoiceProps) {
 										},
 									]}
 								>
-									RECOMMENDED
+									推荐
 								</Text>
 							</View>
 						) : null}
@@ -126,8 +126,8 @@ function SetupChoice({ kind, recommended, onPress }: SetupChoiceProps) {
 						]}
 					>
 						{desktop
-							? "Install once. Run $codex-mobile-pair inside Codex to start pairing."
-							: "Run one command. The Bridge prints the QR code and opens the same dashboard."}
+							? "安装一次后，在 Codex 里输入 $codex-mobile-pair 即可开始配对。"
+							: "运行一条命令，Bridge 会打印二维码并打开同一个配对页面。"}
 					</Text>
 				</View>
 				<ChevronRightIcon size={18} color={colors.mutedForeground} />
@@ -150,8 +150,8 @@ function SetupChoice({ kind, recommended, onPress }: SetupChoiceProps) {
 						]}
 					>
 						{desktop
-							? "Detailed plugin install and one-line start"
-							: "Node.js 22+ and a signed-in Codex CLI"}
+							? "详细的插件安装与一行命令启动步骤"
+							: "需要 Node.js 22+ 和已登录的 Codex CLI"}
 					</Text>
 				</View>
 				<View style={styles.factRow}>
@@ -162,7 +162,7 @@ function SetupChoice({ kind, recommended, onPress }: SetupChoiceProps) {
 							{ color: colors.mutedForeground, flex: 1, lineHeight: 17 },
 						]}
 					>
-						Starts Codex Bridge and opens the local pairing page
+						启动 Codex Bridge 并打开本机配对页
 					</Text>
 				</View>
 				<View style={styles.factRow}>
@@ -173,7 +173,7 @@ function SetupChoice({ kind, recommended, onPress }: SetupChoiceProps) {
 							{ color: colors.mutedForeground, flex: 1, lineHeight: 17 },
 						]}
 					>
-						QR and link include all available network routes
+						二维码和链接包含所有可用网络路线
 					</Text>
 				</View>
 			</View>
@@ -224,7 +224,7 @@ export default function OnboardingIndex() {
 								},
 							]}
 						>
-							Pair this phone with Codex on your computer.
+							让手机连接电脑上的 Codex。
 						</Text>
 					</View>
 				</View>
@@ -245,8 +245,8 @@ export default function OnboardingIndex() {
 							{ color: colors.mutedForeground, flex: 1, lineHeight: 16 },
 						]}
 					>
-						Same Wi-Fi, OpenTunnel, Cloudflare, Serveo, Tailscale and Relay
-						are bundled into one pairing QR.
+						同一 Wi-Fi、OpenTunnel、Cloudflare、Serveo、Tailscale 与 Relay
+						网络方案都合并在一个配对二维码里。
 					</Text>
 				</View>
 
@@ -262,7 +262,7 @@ export default function OnboardingIndex() {
 						},
 					]}
 				>
-					START ON YOUR COMPUTER
+					先在电脑上启动
 				</Text>
 
 				<View style={styles.choiceList}>
@@ -292,7 +292,7 @@ export default function OnboardingIndex() {
 							{ color: colors.foreground, fontWeight: "600" },
 						]}
 					>
-						Already started on the computer?
+						电脑端已经启动了？
 					</Text>
 					<Text
 						style={[
@@ -304,8 +304,7 @@ export default function OnboardingIndex() {
 							},
 						]}
 					>
-						Scan the QR shown by the plugin or terminal, or paste its pairing
-						link.
+						扫描插件或终端显示的二维码，或粘贴它的配对链接。
 					</Text>
 
 					<View style={styles.quickActions}>
@@ -316,7 +315,7 @@ export default function OnboardingIndex() {
 							style={{ width: "100%", flexDirection: "row", gap: 8 }}
 						>
 							<QrCodeIcon size={18} color={colors.primaryForeground} />
-							<Button.Label>Scan pairing QR</Button.Label>
+							<Button.Label>扫描配对二维码</Button.Label>
 						</Button>
 						<Button
 							variant="outline"
@@ -324,7 +323,7 @@ export default function OnboardingIndex() {
 							onPress={() => router.push("/onboarding/codex")}
 							style={{ width: "100%" }}
 						>
-							<Button.Label>Paste pairing link or URL</Button.Label>
+							<Button.Label>粘贴配对链接或 URL</Button.Label>
 						</Button>
 					</View>
 				</View>
@@ -340,7 +339,7 @@ export default function OnboardingIndex() {
 					]}
 					hitSlop={8}
 					accessibilityRole="button"
-					accessibilityLabel="Use a legacy OpenChamber server"
+					accessibilityLabel="使用旧版 OpenChamber 服务器"
 				>
 					<Text
 						style={[
@@ -348,7 +347,7 @@ export default function OnboardingIndex() {
 							{ color: colors.mutedForeground, textAlign: "center" },
 						]}
 					>
-						Use a legacy OpenChamber server
+						使用旧版 OpenChamber 服务器
 					</Text>
 				</Pressable>
 			</ScrollView>

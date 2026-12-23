@@ -32,7 +32,7 @@ export default function CodexConnectScreen() {
 
 	async function handleConnect() {
 		if (!link.trim()) {
-			Alert.alert("Codex Bridge", "Paste a pairing link or bridge URL");
+			Alert.alert("Codex Bridge", "请粘贴配对链接或 Bridge 地址");
 			return;
 		}
 		setIsConnecting(true);
@@ -56,8 +56,8 @@ export default function CodexConnectScreen() {
 				.catch(() => []);
 			Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
 			Alert.alert(
-				"Connected",
-				`${host.name} · ${host.platform} · protocol ${host.protocolVersion}`,
+				"已连接",
+				`${host.name} · ${host.platform} · 协议 ${host.protocolVersion}`,
 			);
 			router.replace(
 				workspaces.length > 1 ? "/onboarding/workspace" : "/(tabs)/chat",
@@ -65,8 +65,8 @@ export default function CodexConnectScreen() {
 		} catch (error) {
 			Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
 			Alert.alert(
-				"Connection failed",
-				error instanceof Error ? error.message : "Could not reach the Codex Bridge",
+				"连接失败",
+				error instanceof Error ? error.message : "无法连接 Codex Bridge",
 			);
 		} finally {
 			setIsConnecting(false);
@@ -96,7 +96,7 @@ export default function CodexConnectScreen() {
 				>
 					<ChevronLeftIcon size={18} color={colors.foreground} />
 					<Text style={[typography.uiLabel, { color: colors.foreground }]}>
-						Back
+						返回
 					</Text>
 				</Pressable>
 
@@ -106,7 +106,7 @@ export default function CodexConnectScreen() {
 						{ color: colors.foreground, marginTop: Spacing.md },
 					]}
 				>
-					Connect Codex Mobile
+					连接 Codex Mobile
 				</Text>
 				<Text
 					style={[
@@ -114,9 +114,7 @@ export default function CodexConnectScreen() {
 						{ color: colors.mutedForeground, marginTop: 8, lineHeight: 20 },
 					]}
 				>
-					Start pairing from the Codex desktop plugin or the terminal launcher.
-					Then paste the copied pairing link. The link already contains the
-					best reachable route, so no extra network selection is needed.
+					先在 Codex 桌面插件或终端启动器里开始配对，然后粘贴复制好的配对链接。链接里已包含最佳可达路线，不需要再选网络。
 				</Text>
 
 				<Pressable
@@ -130,7 +128,7 @@ export default function CodexConnectScreen() {
 						pressed && { opacity: 0.7 },
 					]}
 					accessibilityRole="button"
-					accessibilityLabel="Open computer setup commands"
+					accessibilityLabel="打开电脑端设置命令"
 				>
 					<TerminalIcon size={18} color={colors.primary} />
 					<View style={styles.helpCopy}>
@@ -140,7 +138,7 @@ export default function CodexConnectScreen() {
 								{ color: colors.foreground, fontWeight: "600" },
 							]}
 						>
-						How to start pairing on the computer
+						电脑端如何开始配对
 						</Text>
 						<Text
 							style={[
@@ -148,7 +146,7 @@ export default function CodexConnectScreen() {
 								{ color: colors.mutedForeground, marginTop: 3 },
 							]}
 						>
-							Desktop plugin and one-command terminal setup
+							桌面插件与一行终端命令设置
 						</Text>
 					</View>
 					<ChevronRightIcon size={16} color={colors.mutedForeground} />
@@ -156,10 +154,10 @@ export default function CodexConnectScreen() {
 
 				<View style={styles.field}>
 					<Input
-						label="Pairing link or Bridge URL"
+						label="配对链接或 Bridge 地址"
 						value={link}
 						onChangeText={setLink}
-						placeholder="codexremote://pair?... or https://..."
+						placeholder="codexremote://pair?... 或 https://..."
 						autoCapitalize="none"
 						autoCorrect={false}
 						keyboardType="url"
@@ -172,7 +170,7 @@ export default function CodexConnectScreen() {
 							label="Bridge token"
 							value={token}
 							onChangeText={setToken}
-							placeholder="Token shown by the Bridge or pairing link"
+							placeholder="Bridge 或配对链接里显示的 token"
 							autoCapitalize="none"
 							autoCorrect={false}
 							secureTextEntry
@@ -190,9 +188,7 @@ export default function CodexConnectScreen() {
 						},
 					]}
 				>
-					A pairing link from the plugin or CLI is enough for every network
-					route. For a direct server URL without a link, enter the Bridge token
-					shown on the computer.
+					插件或 CLI 生成的配对链接已能覆盖所有网络路线；如果只有直接的服务器地址、没有配对链接，请填电脑上显示的 Bridge token。
 				</Text>
 
 				<View style={styles.actionArea}>
@@ -205,7 +201,7 @@ export default function CodexConnectScreen() {
 						style={{ width: "100%" }}
 					>
 						<Button.Label>
-							{isConnecting ? "Connecting..." : "Connect Codex"}
+							{isConnecting ? "连接中…" : "连接 Codex"}
 						</Button.Label>
 					</Button>
 				</View>

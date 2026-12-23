@@ -121,7 +121,7 @@ export function ServerFilePicker({
 				loadedDirsRef.current.add(dirPath);
 				setChildrenByDir((prev) => ({ ...prev, [dirPath]: items }));
 			} catch {
-				setError("Failed to load directory");
+				setError("加载目录失败");
 				setChildrenByDir((prev) => ({ ...prev, [dirPath]: [] }));
 			} finally {
 				setLoading(false);
@@ -448,7 +448,7 @@ export function ServerFilePicker({
 											{ color: colors.foreground, fontWeight: "600" },
 										]}
 									>
-										Select Project Files
+										选择项目文件
 									</Text>
 									<View style={{ width: 24 }} />
 								</View>
@@ -467,7 +467,7 @@ export function ServerFilePicker({
 									<SearchInput
 										value={searchQuery}
 										onChangeText={setSearchQuery}
-										placeholder="Search files..."
+										placeholder="搜索文件…"
 									/>
 								</View>
 
@@ -488,7 +488,7 @@ export function ServerFilePicker({
 													{ color: colors.mutedForeground, marginTop: 8 },
 												]}
 											>
-												Loading files...
+												正在加载…
 											</Text>
 										</View>
 									)}
@@ -539,8 +539,8 @@ export function ServerFilePicker({
 													]}
 												>
 													{isSearchActive
-														? "No files found"
-														: "No files in directory"}
+														? "没有找到文件"
+														: "目录里没有文件"}
 												</Text>
 											</View>
 										)}
@@ -582,7 +582,7 @@ export function ServerFilePicker({
 									>
 										{selectedFiles.size > 0
 											? `${selectedFiles.size} file${selectedFiles.size !== 1 ? "s" : ""} selected`
-											: "No files selected"}
+											: "未选择文件"}
 									</Text>
 									<Button
 										variant={selectedFiles.size > 0 ? "primary" : "muted"}
@@ -590,7 +590,7 @@ export function ServerFilePicker({
 										onPress={handleConfirm}
 										isDisabled={selectedFiles.size === 0}
 									>
-										<Button.Label>Attach Files</Button.Label>
+										<Button.Label>附加文件</Button.Label>
 									</Button>
 								</View>
 							</Animated.View>

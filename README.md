@@ -14,7 +14,13 @@
 > dashboard, and place every available Wi-Fi / remote route into one QR code
 > or `codexremote://pair` link.
 >
-> **Version 1.6.1** adds the two-path desktop-plugin / terminal onboarding,
+> **Version 1.6.2** turns the Codex connection, onboarding, chat, sessions,
+> reasoning, tools, approvals, diff, files, Git, terminal, settings and
+> update prompts into Chinese, while keeping the 1.6.1 multi-route pairing,
+> in-place Android update and signed update flow. Android version code is 5
+> and iOS build number is 5.
+>
+> **Version 1.6.1** added the two-path desktop-plugin / terminal onboarding,
 > combined multi-route pairing QR support, post-pair session context bar,
 > clearer Codex-mode tab labels, and an in-app update check that prompts when a
 > newer GitHub release is available. It keeps the same Android application ID,

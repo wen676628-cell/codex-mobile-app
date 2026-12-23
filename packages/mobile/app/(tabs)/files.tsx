@@ -168,7 +168,7 @@ function FileSearchItem({
 					styles.searchResultMain,
 					pressed && { backgroundColor: colors.muted },
 				]}
-				accessibilityLabel={`Open ${name} in its folder`}
+				accessibilityLabel={`打开 ${name} 所在文件夹`}
 			>
 				<FileIcon size={20} color={getFileColor(extension, fileColors)} />
 				<View style={{ flex: 1, minWidth: 0 }}>
@@ -204,7 +204,7 @@ function FileSearchItem({
 				variant="ghost"
 				size="icon-sm"
 				onPress={onCopy}
-				accessibilityLabel={isCopied ? "Path copied" : `Copy path for ${name}`}
+				accessibilityLabel={isCopied ? "路径已复制" : `复制 ${name} 的路径`}
 			/>
 		</View>
 	);
@@ -275,7 +275,7 @@ export default function FilesScreen() {
 	const loadDirectory = useCallback(
 		async (path: string) => {
 			if (!isConnected) {
-				setError("Not connected");
+				setError("未连接");
 				setIsLoading(false);
 				return;
 			}
@@ -307,7 +307,7 @@ export default function FilesScreen() {
 				setCurrentPath(result.path);
 			} catch (err) {
 				setError(
-					err instanceof Error ? err.message : "Failed to load directory",
+					err instanceof Error ? err.message : "加载目录失败",
 				);
 			} finally {
 				setIsLoading(false);
@@ -373,7 +373,7 @@ export default function FilesScreen() {
 				if (!cancelled) {
 					setSearchResults([]);
 					setSearchError(
-						err instanceof Error ? err.message : "Failed to search files",
+						err instanceof Error ? err.message : "搜索文件失败",
 					);
 				}
 			} finally {
@@ -427,7 +427,7 @@ export default function FilesScreen() {
 			if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current);
 			copiedTimerRef.current = setTimeout(() => setCopiedPath(null), 1800);
 		} catch {
-			setSearchError("Could not copy the file path");
+			setSearchError("复制文件路径失败");
 		}
 	}, []);
 
@@ -438,7 +438,7 @@ export default function FilesScreen() {
 			?.replace(/\\/g, "/")
 			.replace(/\/+$/, "")
 			.split("/")
-			.pop() || "Select Directory";
+			.pop() || "选择目录";
 
 	if (!directory) {
 		return (
@@ -456,7 +456,7 @@ export default function FilesScreen() {
 							{ color: colors.foreground, marginTop: 16 },
 						]}
 					>
-						No Directory Selected
+						未选择目录
 					</Text>
 					<Text
 						style={[
@@ -468,7 +468,7 @@ export default function FilesScreen() {
 							},
 						]}
 					>
-						Select a project directory to browse files
+						选择一个项目目录来浏览文件
 					</Text>
 				<Button
 					variant="primary"
@@ -476,7 +476,7 @@ export default function FilesScreen() {
 					onPress={() => router.push(directoryRoute)}
 					style={{ marginTop: 24 }}
 				>
-					<Button.Label>Select Directory</Button.Label>
+					<Button.Label>选择目录</Button.Label>
 				</Button>
 				</View>
 			</View>
@@ -503,19 +503,19 @@ export default function FilesScreen() {
 						{directoryName}
 					</Text>
 					<Text style={[typography.micro, { color: colors.mutedForeground }]}>
-						Change
+						更改
 					</Text>
 				</Pressable>
 				<View style={styles.headerTitleRow}>
 					<Text style={[typography.uiHeader, { color: colors.foreground }]}>
-						Files
+						文件
 					</Text>
 					<IconButton
 						icon={<SearchIcon size={18} color={colors.mutedForeground} />}
 						variant="ghost"
 						size="icon-sm"
 						onPress={openSearch}
-						accessibilityLabel="Search files"
+						accessibilityLabel="搜索文件"
 					/>
 				</View>
 			</View>
@@ -532,13 +532,13 @@ export default function FilesScreen() {
 						<TextInput
 							value={searchQuery}
 							onChangeText={setSearchQuery}
-							placeholder="Search files in this workspace"
+							placeholder="在此工作区中搜索文件"
 							placeholderTextColor={colors.mutedForeground}
 							autoCapitalize="none"
 							autoCorrect={false}
 							autoFocus
 							returnKeyType="search"
-							accessibilityLabel="Search workspace files"
+							accessibilityLabel="搜索工作区文件"
 							style={[
 								typography.uiLabel,
 								{
@@ -554,7 +554,7 @@ export default function FilesScreen() {
 							variant="ghost"
 							size="icon-sm"
 							onPress={closeSearch}
-							accessibilityLabel="Close file search"
+							accessibilityLabel="关闭文件搜索"
 						/>
 					</View>
 
@@ -567,7 +567,7 @@ export default function FilesScreen() {
 									{ color: colors.foreground, fontWeight: "600" },
 								]}
 							>
-								Find a file fast
+								快速查找文件
 							</Text>
 							<Text
 								style={[
@@ -575,7 +575,7 @@ export default function FilesScreen() {
 									{ color: colors.mutedForeground, textAlign: "center" },
 								]}
 							>
-								Search by filename or path. Open its folder or copy the path into chat.
+								按文件名或路径搜索；可以打开所在文件夹，或复制路径发到聊天里。
 							</Text>
 						</View>
 					) : isSearching && searchResults.length === 0 ? (
@@ -598,7 +598,7 @@ export default function FilesScreen() {
 								onPress={() => setSearchAttempt((value) => value + 1)}
 								style={{ marginTop: 16 }}
 							>
-								<Button.Label>Retry</Button.Label>
+								<Button.Label>重试</Button.Label>
 							</Button>
 						</View>
 					) : searchResults.length === 0 ? (
@@ -610,7 +610,7 @@ export default function FilesScreen() {
 									{ color: colors.foreground, fontWeight: "600" },
 								]}
 							>
-								No files found
+								没有找到文件
 							</Text>
 							<Text
 								style={[
@@ -618,7 +618,7 @@ export default function FilesScreen() {
 									{ color: colors.mutedForeground, textAlign: "center" },
 								]}
 							>
-								Check the spelling or try a shorter path fragment.
+								检查拼写，或试试更短的路径片段。
 							</Text>
 						</View>
 					) : (
@@ -640,8 +640,7 @@ export default function FilesScreen() {
 									]}
 								>
 									{searchResults.length}{" "}
-									{searchResults.length === 1 ? "file" : "files"} · tap to open
-									its folder
+									个文件 · 点击打开所在文件夹
 								</Text>
 							}
 							renderItem={({ item }) => (
@@ -684,7 +683,7 @@ export default function FilesScreen() {
 								onPress={() => loadDirectory(currentPath)}
 								style={{ marginTop: 16 }}
 							>
-								<Button.Label>Retry</Button.Label>
+								<Button.Label>重试</Button.Label>
 							</Button>
 						</View>
 					) : (
@@ -732,7 +731,7 @@ export default function FilesScreen() {
 							<Text
 								style={[typography.body, { color: colors.mutedForeground }]}
 							>
-								Empty directory
+								空目录
 							</Text>
 						</View>
 					}

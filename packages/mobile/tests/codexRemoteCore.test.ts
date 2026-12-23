@@ -331,13 +331,13 @@ test("provides editable Codex quick starts and workspace labels", () => {
   ]);
   expect(
     CODEX_QUICK_STARTS.find((item) => item.id === "plan")?.prompt,
-  ).toContain("wait for my approval before editing files");
+  ).toContain("等我确认后再改文件");
   expect(
     CODEX_QUICK_STARTS.every((item) => item.compactDescription.length > 0),
   ).toBe(true);
   expect(getWorkspaceLabel("D:\\codex\\2026-12-16\\repo\\")).toBe("repo");
   expect(getWorkspaceLabel("/workspace/acme/")).toBe("acme");
-  expect(getWorkspaceLabel(null)).toBe("No workspace");
+  expect(getWorkspaceLabel(null)).toBe("未选择工作区");
 });
 
 test("searches sessions by title, folder, and model with recent activity first", () => {
@@ -373,9 +373,9 @@ test("searches sessions by title, folder, and model with recent activity first",
 });
 
 test("formats bridge health status, latency, and recovery copy", () => {
-  expect(getBridgeHealthLabel("checking")).toBe("Checking Bridge");
-  expect(getBridgeHealthLabel("online")).toBe("Bridge online");
-  expect(getBridgeHealthLabel("error")).toBe("Bridge unreachable");
+  expect(getBridgeHealthLabel("checking")).toBe("正在检查 Bridge");
+  expect(getBridgeHealthLabel("online")).toBe("Bridge 在线");
+  expect(getBridgeHealthLabel("error")).toBe("Bridge 不可达");
   expect(getBridgeHealthTone("online")).toBe("success");
   expect(getBridgeHealthTone("error")).toBe("danger");
 
@@ -384,17 +384,17 @@ test("formats bridge health status, latency, and recovery copy", () => {
   expect(formatBridgeLatency(1250)).toBe("1.3 s");
   expect(formatBridgeLatency(null)).toBe("—");
 
-  expect(formatBridgeCheckedAt(null)).toBe("Not checked");
-  expect(formatBridgeCheckedAt(1_000, 31_000)).toBe("Checked just now");
-  expect(formatBridgeCheckedAt(1_000, 121_000)).toBe("Checked 2m ago");
+  expect(formatBridgeCheckedAt(null)).toBe("未检查");
+  expect(formatBridgeCheckedAt(1_000, 31_000)).toBe("刚刚检查");
+  expect(formatBridgeCheckedAt(1_000, 121_000)).toBe("2 分钟前检查");
   expect(describeBridgeHealthError("Failed to fetch")).toContain(
-    "could not reach the Bridge",
+    "无法连接 Bridge",
   );
   expect(describeBridgeHealthError("Codex Bridge HTTP 401")).toContain(
-    "rejected this token",
+    "拒绝了这个 token",
   );
   expect(describeBridgeHealthError("Codex Bridge HTTP 404")).toContain(
-    "No Codex Bridge endpoint",
+    "没有 Codex Bridge 响应",
   );
 });
 
@@ -441,17 +441,17 @@ test("provides desktop plugin and terminal pairing setup with all network routes
     "codex plugin add codex-mobile@codex-mobile",
   );
   expect(desktop.steps[1]?.command).toBe("$codex-mobile-pair");
-  expect(desktop.steps[2]?.title).toContain("Scan the QR");
+  expect(desktop.steps[2]?.title).toContain("扫描二维码");
 
   const terminal = getPairingSetupGuide("terminal");
   expect(terminal.steps).toHaveLength(3);
   expect(terminal.steps[1]?.command).toContain(
     "github:wen676628-cell/codex-mobile-plugin pair --remote --tunnel",
   );
-  expect(terminal.steps[2]?.title).toContain("Scan the QR");
+  expect(terminal.steps[2]?.title).toContain("扫描二维码");
 
   expect(CODEX_NETWORK_ROUTES.map((route) => route.label)).toEqual([
-    "Same Wi-Fi",
+    "同一 Wi-Fi",
     "OpenTunnel",
     "Cloudflare",
     "Serveo",

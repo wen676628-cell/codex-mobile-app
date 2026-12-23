@@ -36,7 +36,7 @@ export function ChatSessionBar({
 				onPress();
 			}}
 			accessibilityRole="button"
-			accessibilityLabel={`${sessionTitle}. ${workspaceName}. ${isWorking ? "Working" : isConnected ? "Connected" : "Offline"}. Open sessions.`}
+			accessibilityLabel={`${sessionTitle}。${workspaceName}。${isWorking ? "工作中" : isConnected ? "已连接" : "离线"}。点击查看会话列表。`}
 			style={({ pressed }) => [
 				styles.container,
 				{
@@ -107,7 +107,7 @@ export function ChatSessionBar({
 						{ color: statusColor, fontFamily: Fonts.medium },
 					]}
 				>
-					{isWorking ? "Working" : isConnected ? "Connected" : "Offline"}
+					{isWorking ? "工作中" : isConnected ? "已连接" : "离线"}
 				</Text>
 			</View>
 		</Pressable>

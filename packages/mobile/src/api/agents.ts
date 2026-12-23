@@ -58,7 +58,7 @@ export const agentsApi = {
 			return [
 				{
 					name: "codex",
-					description: "Codex agent managed by the desktop app-server",
+					description: "由桌面 Codex app-server 管理的 Codex 智能体",
 					mode: "primary",
 					builtIn: true,
 				},

@@ -94,7 +94,7 @@ function codexMode(): boolean {
 }
 
 function unsupportedCodexFeature(name: string): never {
-	throw new Error(`${name} is not available through the Codex Bridge yet`);
+	throw new Error(`${name} 暂不支持通过 Codex Bridge 使用`);
 }
 
 export const sessionsApi = {

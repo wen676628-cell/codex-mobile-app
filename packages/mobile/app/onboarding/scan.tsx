@@ -32,7 +32,7 @@ function BackButton({ light }: { light?: boolean }) {
 			hitSlop={8}
 		>
 			<ChevronLeftIcon size={18} color={color} />
-			<Text style={[typography.uiLabel, { color }]}>Back</Text>
+			<Text style={[typography.uiLabel, { color }]}>返回</Text>
 		</Pressable>
 	);
 }
@@ -93,8 +93,8 @@ export default function ScanScreen() {
 					return;
 				}
 				Alert.alert(
-					"Invalid QR Code",
-					"Please scan the Codex Mobile pairing QR shown by the desktop plugin or terminal launcher.",
+					"二维码无效",
+					"请扫描桌面插件或终端启动器显示的 Codex Mobile 配对二维码。",
 				);
 				setScanned(false);
 				return;
@@ -107,8 +107,8 @@ export default function ScanScreen() {
 			router.replace("/onboarding/directory");
 		} catch (error) {
 			Alert.alert(
-				"Connection Failed",
-				error instanceof Error ? error.message : "Could not connect to server",
+				"连接失败",
+				error instanceof Error ? error.message : "无法连接服务器",
 			);
 			setScanned(false);
 		}
@@ -143,7 +143,7 @@ export default function ScanScreen() {
 							{ color: colors.foreground, marginTop: 24, textAlign: "center" },
 						]}
 					>
-						Camera Access Required
+						需要相机权限
 					</Text>
 					<Text
 						style={[
@@ -152,7 +152,7 @@ export default function ScanScreen() {
 							{ color: colors.mutedForeground },
 						]}
 					>
-						Codex Mobile needs camera access to scan pairing QR codes
+						Codex Mobile 需要相机权限来扫描配对二维码
 					</Text>
 
 					<Button
@@ -164,7 +164,7 @@ export default function ScanScreen() {
 						}}
 						style={{ marginTop: 24 }}
 					>
-						<Button.Label>Grant Permission</Button.Label>
+						<Button.Label>授予权限</Button.Label>
 					</Button>
 				</View>
 			</View>
@@ -209,7 +209,7 @@ export default function ScanScreen() {
 						},
 					]}
 				>
-					Scan QR Code
+					扫描二维码
 				</Text>
 				<Text
 					style={[
@@ -221,8 +221,7 @@ export default function ScanScreen() {
 						},
 					]}
 				>
-					Scan the QR shown by the Codex Mobile plugin or terminal launcher.
-					Legacy OpenChamber pairing codes also work.
+					扫描 Codex Mobile 插件或终端启动器显示的二维码；旧版 OpenChamber 配对码也支持。
 				</Text>
 
 				{scanned && (
@@ -232,7 +231,7 @@ export default function ScanScreen() {
 							{ color: colors.primary, textAlign: "center", marginTop: 12 },
 						]}
 					>
-						{isConnecting ? "Connecting..." : "Processing..."}
+						{isConnecting ? "连接中…" : "处理中…"}
 					</Text>
 				)}
 			</View>

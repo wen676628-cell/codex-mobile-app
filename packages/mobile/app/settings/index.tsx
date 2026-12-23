@@ -38,12 +38,12 @@ export default function SettingsIndexScreen() {
 
 	const handleDisconnect = () => {
 		Alert.alert(
-			"Disconnect",
-			"Are you sure you want to disconnect from the server?",
+			"断开连接",
+			"确定要断开与服务器的连接吗？",
 			[
-				{ text: "Cancel", style: "cancel" },
+				{ text: "取消", style: "cancel" },
 				{
-					text: "Disconnect",
+					text: "断开连接",
 					style: "destructive",
 					onPress: async () => {
 						await disconnect();
@@ -77,19 +77,19 @@ export default function SettingsIndexScreen() {
 		const info = await fetchAvailableUpdate(packageJson.version, platform);
 		setCheckingUpdate(false);
 		if (!info) {
-			Alert.alert("Codex Mobile", "You're running the latest version.");
+			Alert.alert("Codex Mobile", "你已经在使用最新版本。");
 			return;
 		}
 		setUpdateInfo(info);
 		Alert.alert(
-			`Update available: v${info.version}`,
+			`发现新版本：v${info.version}`,
 			platform === "android"
-				? "Download the signed APK and install it over this app to keep your data."
-				: "Open the release page to download the updated iOS build.",
+				? "下载已签名 APK 并覆盖安装，保留现有数据。"
+				: "打开发布页下载更新后的 iOS 安装包。",
 			[
-				{ text: "Later", style: "cancel" },
+				{ text: "稍后", style: "cancel" },
 				{
-					text: "Update",
+					text: "更新",
 					onPress: () => openUpdateTarget(info),
 				},
 			],
@@ -97,18 +97,18 @@ export default function SettingsIndexScreen() {
 	};
 
 	return (
-		<SettingsScreen title="Settings" showClose>
+		<SettingsScreen title="设置" showClose>
 			<BridgeHealthCard visible={isCodex && isConnected} />
 
 			<SettingsGroup
 				footer={
 					isCodex
-						? "Connection details are checked automatically. Recheck any time above."
+						? "连接信息会自动检查，也可以随时点击上方重新检查。"
 						: undefined
 				}
 			>
 				<SettingsRow
-					title={isCodex ? "Codex Bridge" : "Connection"}
+					title={isCodex ? "Codex Bridge" : "连接"}
 					onPress={() =>
 						router.push(
 							isCodex ? "/onboarding/codex" : "/settings/connection",
@@ -118,34 +118,34 @@ export default function SettingsIndexScreen() {
 				{!isCodex && (
 					<>
 						<SettingsRow
-							title="Agents"
+							title="智能体"
 							onPress={() => router.push("/settings/agents")}
 						/>
 						<SettingsRow
-							title="Commands"
+							title="命令"
 							onPress={() => router.push("/settings/commands")}
 						/>
 						<SettingsRow
-							title="Skills"
+							title="技能"
 							onPress={() => router.push("/settings/skills")}
 						/>
 						<SettingsRow
-							title="Providers"
+							title="服务商"
 							onPress={() => router.push("/settings/providers")}
 						/>
 						<SettingsRow
-							title="Git Identities"
+							title="Git 身份"
 							onPress={() => router.push("/settings/git")}
 						/>
 					</>
 				)}
 				<SettingsRow
-					title="Appearance"
+					title="外观"
 					onPress={() => router.push("/settings/appearance")}
 				/>
 				{!isCodex && (
 					<SettingsRow
-						title="Preferences"
+						title="偏好设置"
 						onPress={() => router.push("/settings/preferences")}
 					/>
 				)}
@@ -153,25 +153,25 @@ export default function SettingsIndexScreen() {
 
 			<SettingsGroup>
 				<SettingsRow
-					title={updateInfo ? "Update available" : "Check for updates"}
+					title={updateInfo ? "有可用更新" : "检查更新"}
 					value={
 						updateInfo
 							? `v${updateInfo.version}`
 							: checkingUpdate
-								? "Checking..."
-								: "Up to date"
+								? "检查中…"
+								: "已是最新版本"
 					}
 					onPress={() => {
 						void handleCheckForUpdates();
 					}}
 				/>
-				<SettingsRow title="Version" value={packageJson.version} />
+				<SettingsRow title="版本" value={packageJson.version} />
 				<SettingsRow title="GitHub" onPress={handleOpenGitHub} />
 			</SettingsGroup>
 
 			<SettingsGroup>
 				<SettingsRow
-					title="Disconnect"
+					title="断开连接"
 					destructive
 					onPress={handleDisconnect}
 				/>

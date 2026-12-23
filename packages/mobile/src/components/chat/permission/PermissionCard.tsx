@@ -46,7 +46,7 @@ export function PermissionCard({
 			}}
 		>
 			<PermissionHeader
-				toolName={permission.type || "Unknown Tool"}
+				toolName={permission.type || "未知工具"}
 				createdTime={permission.time.created}
 			/>
 

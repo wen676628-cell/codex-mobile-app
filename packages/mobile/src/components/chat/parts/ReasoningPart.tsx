@@ -180,7 +180,7 @@ export function ReasoningPart({ part }: ReasoningPartProps) {
 							{ color: colors.foreground, fontFamily: Fonts.medium },
 						]}
 					>
-						Thinking
+						思考过程
 					</Text>
 					{part.isStreaming && (
 						<Text style={[typography.micro, { color: colors.mutedForeground }]}>

@@ -130,20 +130,20 @@ export function SessionActionsMenu({
 	};
 
 	const actions = useMemo(() => [
-		{ key: "rename", label: "Rename", icon: PencilIcon, onPress: handleRename },
+		{ key: "rename", label: "重命名", icon: PencilIcon, onPress: handleRename },
 		...(!isShared
-			? [{ key: "share", label: "Share", icon: ShareIcon, onPress: handleShare }]
+			? [{ key: "share", label: "分享", icon: ShareIcon, onPress: handleShare }]
 			: []),
 		...(isShared && shareUrl
-			? [{ key: "copy-link", label: "Copy link", icon: CopyIcon, onPress: handleCopyLink }]
+			? [{ key: "copy-link", label: "复制链接", icon: CopyIcon, onPress: handleCopyLink }]
 			: []),
 		...(isShared
-			? [{ key: "unshare", label: "Stop sharing", icon: LinkOffIcon, onPress: handleUnshare }]
+			? [{ key: "unshare", label: "停止分享", icon: LinkOffIcon, onPress: handleUnshare }]
 			: []),
 		...(worktreePath
-			? [{ key: "copy-path", label: "Copy worktree path", icon: Folder6Icon, onPress: handleCopyWorktreePath }]
+			? [{ key: "copy-path", label: "复制 worktree 路径", icon: Folder6Icon, onPress: handleCopyWorktreePath }]
 			: []),
-		{ key: "delete", label: "Delete", icon: TrashIcon, onPress: handleDelete, destructive: true },
+		{ key: "delete", label: "删除", icon: TrashIcon, onPress: handleDelete, destructive: true },
 	], [isShared, shareUrl, worktreePath]);
 
 	// Calculate menu position

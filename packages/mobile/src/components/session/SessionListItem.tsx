@@ -72,9 +72,9 @@ function formatDateLabel(value: number | string | undefined): string {
 		(today.getTime() - sessionDate.getTime()) / (1000 * 60 * 60 * 24),
 	);
 
-	if (diffDays === 0) return "Today";
-	if (diffDays === 1) return "Yesterday";
-	return date.toLocaleDateString("en-US", {
+	if (diffDays === 0) return "今天";
+	if (diffDays === 1) return "昨天";
+	return date.toLocaleDateString("zh-CN", {
 		month: "short",
 		day: "numeric",
 	});
@@ -194,7 +194,7 @@ export function SessionListItem({
 						className="flex-1 py-1"
 						style={[typography.uiLabel, { color: colors.foreground }]}
 						autoFocus
-						placeholder="Rename session"
+						placeholder="重命名会话"
 						placeholderTextColor={colors.mutedForeground}
 						onSubmitEditing={handleSaveEdit}
 					/>
@@ -203,14 +203,14 @@ export function SessionListItem({
 						variant="ghost"
 						size="icon-sm"
 						onPress={handleSaveEdit}
-						accessibilityLabel="Save"
+						accessibilityLabel="保存"
 					/>
 					<IconButton
 						icon={<XIcon color={colors.mutedForeground} size={16} />}
 						variant="ghost"
 						size="icon-sm"
 						onPress={handleCancelEdit}
-						accessibilityLabel="Cancel"
+						accessibilityLabel="取消"
 					/>
 				</View>
 			</View>
@@ -306,7 +306,7 @@ export function SessionListItem({
 										{ color: colors.primary, fontWeight: "600" },
 									]}
 								>
-									Running
+									运行中
 								</Text>
 							</Animated.View>
 						)}
@@ -350,7 +350,7 @@ export function SessionListItem({
 
 						{hasChildren && (
 							<Text style={[typography.micro, { color: withOpacity(colors.foreground, OPACITY.secondary) }]}>
-								{childCount} {childCount === 1 ? "task" : "tasks"}
+								{childCount} 个子任务
 							</Text>
 						)}
 
@@ -368,7 +368,7 @@ export function SessionListItem({
 							<View className="flex-row items-center gap-0.5">
 								<WarningIcon color={colors.warning} size={12} />
 								<Text style={[typography.micro, { color: colors.warning }]}>
-									Missing
+									已丢失
 								</Text>
 							</View>
 						)}
@@ -395,7 +395,7 @@ export function SessionListItem({
 						variant="ghost"
 						size="icon-sm"
 						onPress={handleOpenMenu}
-						accessibilityLabel="Session options"
+						accessibilityLabel="会话选项"
 					/>
 				</View>
 

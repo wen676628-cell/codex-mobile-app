@@ -181,9 +181,9 @@ function ProviderHeader({
 		<Pressable
 			onPress={onPress}
 			accessibilityRole="button"
-			accessibilityLabel={`${providerName} provider${
-				isCurrent ? ", current" : ""
-			}${isExpanded ? ", expanded" : ", collapsed"}`}
+			accessibilityLabel={`${providerName} 提供方${
+				isCurrent ? "，当前" : ""
+			}${isExpanded ? "，已展开" : "，已收起"}`}
 			accessibilityState={{ expanded: isExpanded }}
 			style={({ pressed }) => ({
 				flexDirection: "row",
@@ -216,7 +216,7 @@ function ProviderHeader({
 				</Text>
 				{isCurrent && (
 					<Text style={[typography.micro, { color: colors.primary, flexShrink: 0 }]}>
-						Current
+						当前
 					</Text>
 				)}
 			</View>
@@ -242,17 +242,17 @@ function CapabilityIcons({ model }: { model: Model }) {
 
 	// Check for reasoning capability
 	if (metadata?.reasoning) {
-		icons.push({ key: "reasoning", Icon: BrainIcon, label: "Reasoning" });
+		icons.push({ key: "reasoning", Icon: BrainIcon, label: "推理" });
 	}
 
 	// Check for tool calling capability
 	if (metadata?.tool_call) {
-		icons.push({ key: "tool_call", Icon: ToolIcon, label: "Tool calling" });
+		icons.push({ key: "tool_call", Icon: ToolIcon, label: "工具调用" });
 	}
 
 	// Check for image input modality (vision)
 	if (metadata?.modalities?.input?.includes("image")) {
-		icons.push({ key: "vision", Icon: ImageIcon, label: "Vision" });
+		icons.push({ key: "vision", Icon: ImageIcon, label: "视觉" });
 	}
 
 	if (icons.length === 0) return null;
@@ -297,19 +297,19 @@ function ModelRow({
 	// Format as "XXX ctx • XXX out" like PWA
 	const contextDisplay =
 		contextStr && outputStr
-			? `${contextStr} ctx • ${outputStr} out`
+			? `${contextStr} 上下文 • ${outputStr} 输出`
 			: contextStr
-				? `${contextStr} ctx`
+				? `${contextStr} 上下文`
 				: outputStr
-					? `${outputStr} out`
+					? `${outputStr} 输出`
 					: "";
 
 	return (
 		<Pressable
 			onPress={onSelect}
 			accessibilityRole="button"
-			accessibilityLabel={`${displayName} model${
-				isSelected ? ", selected" : ""
+			accessibilityLabel={`${displayName} 模型${
+				isSelected ? "，已选中" : ""
 			}`}
 			accessibilityState={{ selected: isSelected }}
 			style={({ pressed }) => ({
@@ -669,13 +669,13 @@ export function ModelPicker({
 											{ color: colors.foreground },
 										]}
 									>
-										Select Model
+										选择模型
 									</Text>
 									<Pressable
 										onPress={handleClose}
 										hitSlop={12}
 										accessibilityRole="button"
-										accessibilityLabel="Close model picker"
+										accessibilityLabel="关闭模型选择"
 										style={({ pressed }) => ({
 											padding: Spacing[2],
 											borderRadius: Radius.full,
@@ -712,7 +712,7 @@ export function ModelPicker({
 											ref={searchInputRef}
 											value={searchQuery}
 											onChangeText={setSearchQuery}
-											placeholder="Search models..."
+											placeholder="搜索模型…"
 											placeholderTextColor={colors.mutedForeground}
 											style={[
 												typography.body,
@@ -759,7 +759,7 @@ export function ModelPicker({
 													{ color: colors.mutedForeground },
 												]}
 											>
-												No models found
+												没有找到模型
 											</Text>
 										</View>
 									) : (
@@ -791,7 +791,7 @@ export function ModelPicker({
 																},
 															]}
 														>
-															Recent
+															最近使用
 														</Text>
 													</View>
 													{filteredRecents.map(({ providerId, model }) => {
@@ -850,7 +850,7 @@ export function ModelPicker({
 																},
 															]}
 														>
-															Favorites
+															收藏
 														</Text>
 													</View>
 													{filteredFavorites.map(({ providerId, model }) => {

@@ -64,7 +64,7 @@ export function StatusRow({
 					]}
 					numberOfLines={1}
 				>
-					{statusText || (isWorking ? "Working..." : "")}
+					{statusText || (isWorking ? "处理中…" : "")}
 				</Text>
 			</View>
 
@@ -75,7 +75,7 @@ export function StatusRow({
 					onPress={onAbort}
 				>
 					<CloseCircleIcon size={12} color={colors.destructiveForeground} />
-					<Button.Label>Stop</Button.Label>
+					<Button.Label>停止</Button.Label>
 				</Button>
 			)}
 		</View>

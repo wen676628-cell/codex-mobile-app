@@ -197,7 +197,7 @@ function BranchSelectorModal({
 					{/* Header */}
 					<View style={[styles.branchModalHeader, { borderBottomColor: colors.border }]}>
 						<Text style={[typography.uiLabel, fontStyle("600"), { color: colors.foreground }]}>
-							Switch Branch
+							切换分支
 						</Text>
 						<Pressable onPress={handleClose} hitSlop={8}>
 							<XIcon size={20} color={colors.mutedForeground} />
@@ -214,7 +214,7 @@ function BranchSelectorModal({
 									color: colors.foreground,
 								},
 							]}
-							placeholder="Search branches..."
+							placeholder="搜索分支…"
 							placeholderTextColor={colors.mutedForeground}
 							value={search}
 							onChangeText={setSearch}
@@ -233,7 +233,7 @@ function BranchSelectorModal({
 						>
 							<PlusIcon size={16} color={colors.primary} />
 							<Text style={[typography.uiLabel, { color: colors.primary }]}>
-								Create new branch...
+								新建分支…
 							</Text>
 						</Pressable>
 					) : (
@@ -246,7 +246,7 @@ function BranchSelectorModal({
 										color: colors.foreground,
 									},
 								]}
-								placeholder="New branch name"
+								placeholder="新分支名称"
 								placeholderTextColor={colors.mutedForeground}
 								value={newBranchName}
 								onChangeText={setNewBranchName}
@@ -287,7 +287,7 @@ function BranchSelectorModal({
 						{filteredLocal.length > 0 && (
 							<View style={styles.branchSection}>
 								<Text style={[styles.branchSectionHeader, { color: colors.mutedForeground }]}>
-									Local
+									本地
 								</Text>
 								{filteredLocal.map((branch) => (
 									<Pressable
@@ -309,7 +309,7 @@ function BranchSelectorModal({
 										</Text>
 										{branch === currentBranch && (
 											<View style={[styles.currentBadge, { backgroundColor: withOpacity(colors.primary, 0.12) }]}>
-												<Text style={[typography.micro, { color: colors.primary }]}>Current</Text>
+												<Text style={[typography.micro, { color: colors.primary }]}>当前</Text>
 											</View>
 										)}
 									</Pressable>
@@ -321,7 +321,7 @@ function BranchSelectorModal({
 						{filteredRemote.length > 0 && (
 							<View style={styles.branchSection}>
 								<Text style={[styles.branchSectionHeader, { color: colors.mutedForeground }]}>
-									Remote
+									远程
 								</Text>
 								{filteredRemote.map((branch) => (
 									<Pressable
@@ -350,7 +350,7 @@ function BranchSelectorModal({
 						{filteredLocal.length === 0 && filteredRemote.length === 0 && (
 							<View style={styles.branchModalEmptyState}>
 								<Text style={[typography.meta, { color: colors.mutedForeground }]}>
-									{search ? `No branches matching "${search}"` : "No branches available"}
+									{search ? `没有匹配“${search}”的分支` : "没有可用分支"}
 								</Text>
 							</View>
 						)}
@@ -451,7 +451,7 @@ function GitHeader({
 					)}
 					variant="ghost"
 					size="icon-sm"
-					accessibilityLabel="Fetch"
+					accessibilityLabel="获取"
 					onPress={onFetch}
 					disabled={isBusy}
 					style={{ opacity: isBusy ? 0.5 : 1 }}
@@ -466,7 +466,7 @@ function GitHeader({
 					)}
 					variant="ghost"
 					size="icon-sm"
-					accessibilityLabel="Pull"
+					accessibilityLabel="拉取"
 					onPress={onPull}
 					disabled={isBusy || !status}
 					style={{ opacity: isBusy || !status ? 0.5 : 1 }}
@@ -481,7 +481,7 @@ function GitHeader({
 					)}
 					variant="ghost"
 					size="icon-sm"
-					accessibilityLabel="Push"
+					accessibilityLabel="推送"
 					onPress={onPush}
 					disabled={isBusy || !status}
 					style={{ opacity: isBusy || !status ? 0.5 : 1 }}
@@ -590,7 +590,7 @@ function FileItem({
 				)}
 				variant="ghost"
 				size="icon-sm"
-				accessibilityLabel="Revert changes"
+				accessibilityLabel="撤销更改"
 				onPress={canRevert ? onRevert : undefined}
 				disabled={!canRevert || isReverting}
 				style={{ opacity: canRevert && !isReverting ? 1 : 0.3 }}
@@ -639,7 +639,7 @@ function EmptyState({ message }: { message: string }) {
 	);
 }
 
-function HistorySection({
+function 历史Section({
 	history,
 	isLoading,
 	isExpanded,
@@ -660,9 +660,9 @@ function HistorySection({
 		const diff = now.getTime() - date.getTime();
 		const days = Math.floor(diff / (1000 * 60 * 60 * 24));
 
-		if (days === 0) return "Today";
-		if (days === 1) return "Yesterday";
-		if (days < 7) return `${days} days ago`;
+		if (days === 0) return "今天";
+		if (days === 1) return "昨天";
+		if (days < 7) return `${days} 天前`;
 		return date.toLocaleDateString();
 	};
 
@@ -681,7 +681,7 @@ function HistorySection({
 							{ color: colors.mutedForeground },
 						]}
 					>
-						History
+						历史
 					</Text>
 					{history && (
 						<View style={[styles.countBadge, { backgroundColor: colors.card }]}>
@@ -771,7 +771,7 @@ function HistorySection({
 								{ color: colors.mutedForeground, padding: 16 },
 							]}
 						>
-							No commits yet
+							还没有提交
 						</Text>
 					)}
 				</View>
@@ -814,10 +814,10 @@ function CommitSection({
 			{/* Header */}
 			<View style={styles.commitSectionHeader}>
 				<Text style={[typography.uiLabel, fontStyle("600"), { color: colors.foreground }]}>
-					Commit
+					提交
 				</Text>
 				<Text style={[typography.meta, { color: colors.mutedForeground }]}>
-					{selectedCount} {selectedCount === 1 ? "file" : "files"} selected
+					已选择 {selectedCount} 个文件
 				</Text>
 			</View>
 
@@ -825,7 +825,7 @@ function CommitSection({
 			<Input
 				value={commitMessage}
 				onChangeText={onCommitMessageChange}
-				placeholder="Commit message"
+				placeholder="提交说明"
 				multiline
 				numberOfLines={3}
 				editable={!isBusy}
@@ -842,7 +842,7 @@ function CommitSection({
 					)}
 					variant="muted"
 					size="icon-sm"
-					accessibilityLabel="Generate commit message with AI"
+					accessibilityLabel="使用 AI 生成提交说明"
 					onPress={onGenerateMessage}
 					disabled={!hasSelectedFiles || isGeneratingMessage}
 				/>
@@ -857,10 +857,10 @@ function CommitSection({
 					isDisabled={!canCommit}
 					isLoading={isCommitting}
 				>
-					<Button.Label>Commit</Button.Label>
+					<Button.Label>提交</Button.Label>
 				</Button>
 
-				{/* Commit & Push button */}
+				{/* 提交并推送 button */}
 				<Button
 					variant="primary"
 					size="sm"
@@ -868,7 +868,7 @@ function CommitSection({
 					isDisabled={!canCommit}
 					isLoading={isPushing}
 				>
-					<Button.Label>Commit & Push</Button.Label>
+					<Button.Label>提交并推送</Button.Label>
 				</Button>
 			</View>
 		</View>
@@ -901,14 +901,14 @@ export default function GitScreen() {
 	// Reverting files state
 	const [revertingFiles, setRevertingFiles] = useState<Set<string>>(new Set());
 
-	// History state
-	const [history, setHistory] = useState<GitLog | null>(null);
-	const [historyExpanded, setHistoryExpanded] = useState(false);
-	const [isLoadingHistory, setIsLoadingHistory] = useState(false);
+	// 历史 state
+	const [history, set历史] = useState<GitLog | null>(null);
+	const [historyExpanded, set历史Expanded] = useState(false);
+	const [isLoading历史, setIsLoading历史] = useState(false);
 
 	const loadStatus = useCallback(async () => {
 		if (!isConnected) {
-			setError("Not connected");
+			setError("未连接");
 			setIsLoading(false);
 			return;
 		}
@@ -917,14 +917,14 @@ export default function GitScreen() {
 			setError(null);
 
 			if (!directory) {
-				setError("No directory selected");
+				setError("未选择目录");
 				setIsLoading(false);
 				return;
 			}
 
 			const isGit = await gitApi.checkIsGitRepository();
 			if (!isGit) {
-				setError("Not a git repository");
+				setError("不是 Git 仓库");
 				setStatus(null);
 				setBranches(null);
 				return;
@@ -939,7 +939,7 @@ export default function GitScreen() {
 			setBranches(gitBranches);
 		} catch (err) {
 			setError(
-				err instanceof Error ? err.message : "Failed to load git status",
+				err instanceof Error ? err.message : "加载 Git 状态失败",
 			);
 			setStatus(null);
 			setBranches(null);
@@ -981,8 +981,8 @@ export default function GitScreen() {
 			}
 		} catch (err) {
 			Alert.alert(
-				"Error",
-				err instanceof Error ? err.message : "Failed to generate commit message",
+				"错误",
+				err instanceof Error ? err.message : "生成提交说明失败",
 			);
 		} finally {
 			setIsGeneratingMessage(false);
@@ -991,7 +991,7 @@ export default function GitScreen() {
 
 	const handleCommit = async () => {
 		if (!commitMessage.trim()) {
-			Alert.alert("Error", "Please enter a commit message");
+			Alert.alert("错误", "请输入提交说明");
 			return;
 		}
 
@@ -1003,8 +1003,8 @@ export default function GitScreen() {
 				}
 			} catch (err) {
 				Alert.alert(
-					"Error",
-					err instanceof Error ? err.message : "Failed to stage files",
+					"错误",
+					err instanceof Error ? err.message : "暂存文件失败",
 				);
 				return;
 			}
@@ -1016,11 +1016,11 @@ export default function GitScreen() {
 			setCommitMessage("");
 			setSelectedFiles(new Set());
 			await loadStatus();
-			Alert.alert("Success", "Changes committed successfully");
+			Alert.alert("成功", "更改已成功提交");
 		} catch (err) {
 			Alert.alert(
-				"Error",
-				err instanceof Error ? err.message : "Failed to commit",
+				"错误",
+				err instanceof Error ? err.message : "提交失败",
 			);
 		} finally {
 			setIsCommitting(false);
@@ -1029,7 +1029,7 @@ export default function GitScreen() {
 
 	const handleCommitAndPush = async () => {
 		if (!commitMessage.trim()) {
-			Alert.alert("Error", "Please enter a commit message");
+			Alert.alert("错误", "请输入提交说明");
 			return;
 		}
 
@@ -1041,8 +1041,8 @@ export default function GitScreen() {
 				}
 			} catch (err) {
 				Alert.alert(
-					"Error",
-					err instanceof Error ? err.message : "Failed to stage files",
+					"错误",
+					err instanceof Error ? err.message : "暂存文件失败",
 				);
 				return;
 			}
@@ -1059,11 +1059,11 @@ export default function GitScreen() {
 			setIsPushing(true);
 			await gitApi.push();
 			await loadStatus();
-			Alert.alert("Success", "Changes committed and pushed successfully");
+			Alert.alert("成功", "更改已提交并推送");
 		} catch (err) {
 			Alert.alert(
-				"Error",
-				err instanceof Error ? err.message : "Failed to commit and push",
+				"错误",
+				err instanceof Error ? err.message : "提交并推送失败",
 			);
 		} finally {
 			setIsCommitting(false);
@@ -1076,11 +1076,11 @@ export default function GitScreen() {
 		try {
 			await gitApi.push();
 			await loadStatus();
-			Alert.alert("Success", "Changes pushed successfully");
+			Alert.alert("成功", "更改已推送");
 		} catch (err) {
 			Alert.alert(
-				"Error",
-				err instanceof Error ? err.message : "Failed to push",
+				"错误",
+				err instanceof Error ? err.message : "推送失败",
 			);
 		} finally {
 			setIsPushing(false);
@@ -1092,11 +1092,11 @@ export default function GitScreen() {
 		try {
 			await gitApi.pull();
 			await loadStatus();
-			Alert.alert("Success", "Changes pulled successfully");
+			Alert.alert("成功", "更改已拉取");
 		} catch (err) {
 			Alert.alert(
-				"Error",
-				err instanceof Error ? err.message : "Failed to pull",
+				"错误",
+				err instanceof Error ? err.message : "拉取失败",
 			);
 		} finally {
 			setIsPulling(false);
@@ -1110,8 +1110,8 @@ export default function GitScreen() {
 			await loadStatus();
 		} catch (err) {
 			Alert.alert(
-				"Error",
-				err instanceof Error ? err.message : "Failed to fetch",
+				"错误",
+				err instanceof Error ? err.message : "获取失败",
 			);
 		} finally {
 			setIsFetching(false);
@@ -1123,11 +1123,11 @@ export default function GitScreen() {
 		try {
 			await gitApi.checkout(branch);
 			await loadStatus();
-			Alert.alert("Success", `Switched to branch '${branch}'`);
+			Alert.alert("成功", `已切换到分支“${branch}”`);
 		} catch (err) {
 			Alert.alert(
-				"Error",
-				err instanceof Error ? err.message : "Failed to switch branch",
+				"错误",
+				err instanceof Error ? err.message : "切换分支失败",
 			);
 		} finally {
 			setIsCheckingOut(false);
@@ -1139,11 +1139,11 @@ export default function GitScreen() {
 		try {
 			await gitApi.createBranch(name);
 			await loadStatus();
-			Alert.alert("Success", `Created and switched to branch '${name}'`);
+			Alert.alert("成功", `已创建并切换到分支“${name}”`);
 		} catch (err) {
 			Alert.alert(
-				"Error",
-				err instanceof Error ? err.message : "Failed to create branch",
+				"错误",
+				err instanceof Error ? err.message : "创建分支失败",
 			);
 		} finally {
 			setIsCreatingBranch(false);
@@ -1156,20 +1156,20 @@ export default function GitScreen() {
 			await loadStatus();
 		} catch (err) {
 			Alert.alert(
-				"Error",
-				err instanceof Error ? err.message : "Failed to unstage file",
+				"错误",
+				err instanceof Error ? err.message : "取消暂存文件失败",
 			);
 		}
 	};
 
 	const handleRevertFile = async (path: string) => {
 		Alert.alert(
-			"Revert Changes",
-			`Discard all changes to ${path.split("/").pop()}?`,
+			"撤销更改",
+			`丢弃 ${path.split("/").pop()} 的全部更改？`,
 			[
-				{ text: "Cancel", style: "cancel" },
+				{ text: "取消", style: "cancel" },
 				{
-					text: "Revert",
+					text: "撤销",
 					style: "destructive",
 					onPress: async () => {
 						setRevertingFiles(prev => new Set(prev).add(path));
@@ -1178,8 +1178,8 @@ export default function GitScreen() {
 							await loadStatus();
 						} catch (err) {
 							Alert.alert(
-								"Error",
-								err instanceof Error ? err.message : "Failed to revert file",
+								"错误",
+								err instanceof Error ? err.message : "撤销文件更改失败",
 							);
 						} finally {
 							setRevertingFiles(prev => {
@@ -1216,26 +1216,26 @@ export default function GitScreen() {
 		setSelectedFiles(new Set());
 	};
 
-	// History handlers
-	const loadHistory = useCallback(async () => {
+	// 历史 handlers
+	const load历史 = useCallback(async () => {
 		if (!isConnected || !directory) return;
 
-		setIsLoadingHistory(true);
+		setIsLoading历史(true);
 		try {
 			const log = await gitApi.getLog(50);
-			setHistory(log);
+			set历史(log);
 		} catch (err) {
 			console.error("Failed to load history:", err);
 		} finally {
-			setIsLoadingHistory(false);
+			setIsLoading历史(false);
 		}
 	}, [isConnected, directory]);
 
-	const handleToggleHistory = () => {
+	const handleToggle历史 = () => {
 		const newExpanded = !historyExpanded;
-		setHistoryExpanded(newExpanded);
+		set历史Expanded(newExpanded);
 		if (newExpanded && !history) {
-			loadHistory();
+			load历史();
 		}
 	};
 
@@ -1243,8 +1243,8 @@ export default function GitScreen() {
 		try {
 			await Clipboard.setStringAsync(hash);
 			Alert.alert(
-				"Copied",
-				`Commit hash ${hash.slice(0, 7)} copied to clipboard`,
+				"已复制",
+				`提交哈希 ${hash.slice(0, 7)} 已复制到剪贴板`,
 			);
 		} catch (err) {
 			console.error("Failed to copy:", err);
@@ -1265,11 +1265,11 @@ export default function GitScreen() {
 		}
 
 		if (!status) {
-			return <EmptyState message="No git status available" />;
+			return <EmptyState message="没有可用的 Git 状态" />;
 		}
 
 		if (status.isClean) {
-			return <EmptyState message="Working tree clean" />;
+			return <EmptyState message="工作区干净" />;
 		}
 
 		const allUnstagedFiles = [...modifiedFiles, ...untrackedFiles];
@@ -1283,7 +1283,7 @@ export default function GitScreen() {
 			>
 				{stagedFiles.length > 0 && (
 					<View style={[styles.changesSection, { borderColor: colors.border, backgroundColor: colors.card, marginBottom: 0 }]}>
-						<SectionHeader title="Staged Changes" count={stagedFiles.length} />
+						<SectionHeader title="已暂存的更改" count={stagedFiles.length} />
 					<FlashList
 						data={stagedFiles}
 						renderItem={({ item }) => (
@@ -1312,7 +1312,7 @@ export default function GitScreen() {
 						]}
 
 							>
-								Changes
+								更改
 							</Text>
 							<View style={styles.changesCountAndButtons}>
 								<Text
@@ -1328,14 +1328,14 @@ export default function GitScreen() {
 									size="xs"
 									onPress={handleSelectAll}
 								>
-									<Button.Label>All</Button.Label>
+									<Button.Label>全部</Button.Label>
 								</Button>
 								<Button
 									variant="muted"
 									size="xs"
 									onPress={handleSelectNone}
 								>
-									<Button.Label>None</Button.Label>
+									<Button.Label>无</Button.Label>
 								</Button>
 							</View>
 						</View>
@@ -1374,12 +1374,12 @@ export default function GitScreen() {
 					isPushing={isPushing}
 				/>
 
-				{/* History Section */}
-				<HistorySection
+				{/* 历史 Section */}
+				<历史Section
 					history={history}
-					isLoading={isLoadingHistory}
+					isLoading={isLoading历史}
 					isExpanded={historyExpanded}
-					onToggle={handleToggleHistory}
+					onToggle={handleToggle历史}
 					onCopyHash={handleCopyHash}
 				/>
 			</ScrollView>
@@ -1538,7 +1538,7 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 32,
 		paddingVertical: 64,
 	},
-	// History section
+	// 历史 section
 	historySection: {
 		borderTopWidth: 1,
 		marginTop: 16,

@@ -24,19 +24,19 @@ const CONFIGS: Record<
 	{ label: string; placeholder: string; hint: string }
 > = {
 	local: {
-		label: "Local",
+		label: "本地",
 		placeholder: "192.168.1.100:3000",
-		hint: "Your computer's local IP and port",
+		hint: "电脑的本地 IP 和端口",
 	},
 	tailscale: {
 		label: "Tailscale",
 		placeholder: "my-mac.tailnet.ts.net:3000",
-		hint: "Tailscale hostname or 100.x.x.x IP",
+		hint: "Tailscale 主机名或 100.x.x.x 地址",
 	},
 	cloudflare: {
 		label: "Cloudflare",
 		placeholder: "your-tunnel.trycloudflare.com",
-		hint: "Tunnel URL (no port needed)",
+		hint: "隧道地址（无需端口）",
 	},
 };
 
@@ -54,7 +54,7 @@ function BackButton() {
 		>
 			<ChevronLeftIcon size={18} color={colors.foreground} />
 			<Text style={[typography.uiLabel, { color: colors.foreground }]}>
-				Back
+				返回
 			</Text>
 		</Pressable>
 	);
@@ -72,7 +72,7 @@ export default function ManualScreen() {
 
 	async function handleConnect() {
 		if (!serverUrl.trim()) {
-			Alert.alert("Error", "Please enter a server URL");
+			Alert.alert("错误", "请输入服务器地址");
 			return;
 		}
 
@@ -97,8 +97,8 @@ export default function ManualScreen() {
 		} catch (error) {
 			Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
 			Alert.alert(
-				"Connection Failed",
-				error instanceof Error ? error.message : "Could not connect to server",
+				"连接失败",
+				error instanceof Error ? error.message : "无法连接服务器",
 			);
 		}
 	}
@@ -128,7 +128,7 @@ export default function ManualScreen() {
 						{ color: colors.foreground, marginTop: Spacing.md },
 					]}
 				>
-					Connect to Server
+					连接服务器
 				</Text>
 				<Text
 					style={[
@@ -136,7 +136,7 @@ export default function ManualScreen() {
 						{ color: colors.mutedForeground, marginTop: 8, lineHeight: 20 },
 					]}
 				>
-					Enter your server details below
+					在下面填写服务器信息
 				</Text>
 
 				{/* Connection type tabs */}
@@ -174,7 +174,7 @@ export default function ManualScreen() {
 				{/* Server URL */}
 				<View style={styles.field}>
 					<Input
-						label="Server URL"
+						label="服务器地址"
 						value={serverUrl}
 						onChangeText={setServerUrl}
 						placeholder={config.placeholder}
@@ -188,10 +188,10 @@ export default function ManualScreen() {
 				{/* Password */}
 				<View style={styles.field}>
 					<Input
-						label="Password (optional)"
+						label="密码（可选）"
 						value={password}
 						onChangeText={setPassword}
-						placeholder="Enter UI password"
+						placeholder="输入界面密码"
 						autoCapitalize="none"
 						autoCorrect={false}
 						secureTextEntry
@@ -208,7 +208,7 @@ export default function ManualScreen() {
 						isLoading={isConnecting}
 						style={{ width: "100%" }}
 					>
-						<Button.Label>{isConnecting ? "Connecting..." : "Connect"}</Button.Label>
+						<Button.Label>{isConnecting ? "连接中…" : "连接"}</Button.Label>
 					</Button>
 				</View>
 			</ScrollView>

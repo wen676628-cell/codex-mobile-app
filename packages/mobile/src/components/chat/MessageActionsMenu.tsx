@@ -64,7 +64,7 @@ export function MessageActionsMenu({
 	const actions = [
 		{
 			key: "copy",
-			label: "Copy",
+			label: "复制",
 			icon: CopyIcon,
 			onPress: handleCopy,
 		},
@@ -72,7 +72,7 @@ export function MessageActionsMenu({
 			? [
 				{
 					key: "revert",
-					label: "Revert",
+					label: "回退",
 					icon: UndoIcon,
 					onPress: handleRevert,
 				},
@@ -82,7 +82,7 @@ export function MessageActionsMenu({
 			? [
 				{
 					key: "branch",
-					label: "Fork",
+					label: "分叉",
 					icon: GitForkIcon,
 					onPress: handleBranch,
 				},
@@ -99,7 +99,7 @@ export function MessageActionsMenu({
 		<Sheet ref={sheetRef} snapPoints={snapPoints} onClose={onClose} contentPadding={0}>
 			<View className="pb-2">
 				<View className="px-4 pt-2 pb-1">
-					<Text style={[typography.uiHeader, { color: colors.foreground }]}>Message actions</Text>
+					<Text style={[typography.uiHeader, { color: colors.foreground }]}>消息操作</Text>
 				</View>
 				<View className="border-t" style={{ borderTopColor: colors.border }} />
 				{actions.map((action, index) => (

@@ -112,8 +112,8 @@ export function WorkspaceGroup({
 									]}
 								>
 									{showMoreButton.isExpanded
-										? "Show fewer sessions"
-										: `Show ${showMoreButton.remainingCount} more ${showMoreButton.remainingCount === 1 ? "session" : "sessions"}`}
+										? "收起部分会话"
+										: `再显示 ${showMoreButton.remainingCount} 个会话`}
 								</Text>
 							</TouchableOpacity>
 						)}
@@ -126,7 +126,7 @@ export function WorkspaceGroup({
 								{ color: withOpacity(colors.foreground, OPACITY.secondary) },
 							]}
 						>
-							No sessions in this workspace yet.
+							此工作区还没有会话。
 						</Text>
 					)}
 				</View>

@@ -175,7 +175,7 @@ export function MessageList({
 						variant="ghost"
 						size="icon-sm"
 						onPress={scrollToBottom}
-						accessibilityLabel="Scroll to bottom"
+						accessibilityLabel="滚动到底部"
 					/>
 				</View>
 			)}

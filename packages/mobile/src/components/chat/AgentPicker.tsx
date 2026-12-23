@@ -125,7 +125,7 @@ export function AgentPicker({
 									{ color: colors.foreground },
 								]}
 							>
-								Select agent
+								选择智能体
 							</Text>
 							<Text
 								style={[
@@ -133,14 +133,14 @@ export function AgentPicker({
 									{ color: colors.mutedForeground, marginTop: 2 },
 								]}
 							>
-								Choose which agent should handle this session.
+								选择由哪个智能体处理此会话。
 							</Text>
 						</View>
 						<Pressable
 							onPress={onClose}
 							hitSlop={10}
 							accessibilityRole="button"
-							accessibilityLabel="Close agent picker"
+							accessibilityLabel="关闭智能体选择"
 							style={({ pressed }) => ({
 								width: 40,
 								height: 40,
@@ -177,7 +177,7 @@ export function AgentPicker({
 										{ color: colors.mutedForeground },
 									]}
 								>
-									No agents are available for this session.
+									当前会话没有可用的智能体。
 								</Text>
 							</View>
 						) : (

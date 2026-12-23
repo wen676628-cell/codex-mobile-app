@@ -31,7 +31,7 @@ export default function WorkspaceScreen() {
 			setWorkspaces(await codexRemoteApi.getWorkspaces());
 		} catch (err) {
 			setError(
-				err instanceof Error ? err.message : "Failed to load workspaces",
+				err instanceof Error ? err.message : "加载工作区失败",
 			);
 		} finally {
 			setIsLoading(false);
@@ -43,7 +43,7 @@ export default function WorkspaceScreen() {
 			loadWorkspaces();
 		} else {
 			setIsLoading(false);
-			setError("Connect to Codex Bridge first");
+			setError("请先连接 Codex Bridge");
 		}
 	}, [isConnected, loadWorkspaces]);
 
@@ -74,7 +74,7 @@ export default function WorkspaceScreen() {
 				>
 					<ChevronLeftIcon size={18} color={colors.foreground} />
 					<Text style={[typography.uiLabel, { color: colors.foreground }]}>
-						Back
+						返回
 					</Text>
 				</Pressable>
 
@@ -84,7 +84,7 @@ export default function WorkspaceScreen() {
 						{ color: colors.foreground, marginTop: Spacing.md },
 					]}
 				>
-					Choose Workspace
+					选择工作区
 				</Text>
 				<Text
 					style={[
@@ -92,7 +92,7 @@ export default function WorkspaceScreen() {
 						{ color: colors.mutedForeground, marginTop: 8, lineHeight: 20 },
 					]}
 				>
-					New Codex sessions start in the selected allowed workspace.
+					新的 Codex 会话会在所选工作区中创建。
 				</Text>
 
 				{isLoading ? (
@@ -118,7 +118,7 @@ export default function WorkspaceScreen() {
 								{ color: colors.mutedForeground, textAlign: "center" },
 							]}
 						>
-							The bridge exposes no workspaces yet.
+							Bridge 暂时没有可用的工作区。
 						</Text>
 					</View>
 				) : (
@@ -155,7 +155,7 @@ export default function WorkspaceScreen() {
 													{ color: colors.primary, fontWeight: "600" },
 												]}
 											>
-												CURRENT
+												当前
 											</Text>
 										)}
 									</View>
@@ -175,8 +175,8 @@ export default function WorkspaceScreen() {
 										]}
 									>
 										{workspace.isGit
-											? `${workspace.branch ?? "detached"}${workspace.dirty ? " · dirty" : ""}`
-											: "non-git workspace"}
+											? `${workspace.branch ?? "detached"}${workspace.dirty ? " · 有改动" : ""}`
+											: "非 Git 工作区"}
 									</Text>
 								</Pressable>
 							);

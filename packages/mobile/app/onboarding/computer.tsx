@@ -38,11 +38,11 @@ function BackButton() {
 			style={({ pressed }) => [styles.backBtn, pressed && { opacity: 0.6 }]}
 			hitSlop={8}
 			accessibilityRole="button"
-			accessibilityLabel="Back"
+			accessibilityLabel="返回"
 		>
 			<ChevronLeftIcon size={18} color={colors.foreground} />
 			<Text style={[typography.uiLabel, { color: colors.foreground }]}>
-				Back
+				返回
 			</Text>
 		</Pressable>
 	);
@@ -163,8 +163,8 @@ export default function PairingSetupScreen() {
 								accessibilityState={{ selected: active }}
 								accessibilityLabel={
 									item === "desktop"
-										? "Codex desktop plugin"
-										: "Terminal CLI"
+										? "Codex 桌面插件"
+										: "终端 CLI"
 								}
 							>
 								{item === "desktop" ? (
@@ -189,7 +189,7 @@ export default function PairingSetupScreen() {
 										},
 									]}
 								>
-									{item === "desktop" ? "Desktop plugin" : "Terminal"}
+									{item === "desktop" ? "桌面插件" : "终端"}
 								</Text>
 							</Pressable>
 						);
@@ -203,10 +203,10 @@ export default function PairingSetupScreen() {
 							{ color: colors.foreground, fontWeight: "600" },
 						]}
 					>
-						Set it up on your computer
+						在电脑上完成设置
 					</Text>
 					<Text style={[typography.micro, { color: colors.mutedForeground }]}>
-						{guide.steps.length} steps
+						{guide.steps.length} 步
 					</Text>
 				</View>
 
@@ -298,7 +298,7 @@ export default function PairingSetupScreen() {
 											]}
 											hitSlop={6}
 											accessibilityRole="button"
-											accessibilityLabel={`Copy step ${index + 1} command`}
+											accessibilityLabel={`复制第 ${index + 1} 步命令`}
 										>
 											{copied ? (
 												<CheckIcon size={14} color={colors.success} />
@@ -311,7 +311,7 @@ export default function PairingSetupScreen() {
 													{ color: colors.foreground, fontWeight: "600" },
 												]}
 											>
-												{copied ? "Copied" : "Copy"}
+												{copied ? "已复制" : "复制"}
 											</Text>
 										</Pressable>
 									</View>
@@ -361,7 +361,7 @@ export default function PairingSetupScreen() {
 									{ color: colors.foreground, fontWeight: "600" },
 								]}
 							>
-								Every network route is in one pairing link
+								所有网络路线都在一个配对链接里
 							</Text>
 							<Text
 								style={[
@@ -373,7 +373,7 @@ export default function PairingSetupScreen() {
 									},
 								]}
 							>
-								The phone picks a reachable route automatically after one scan.
+								扫一次码，手机会自动选择可用路线。
 							</Text>
 						</View>
 					</View>
@@ -448,8 +448,8 @@ export default function PairingSetupScreen() {
 					)}
 					<Button.Label>
 						{copiedKey === `all-${mode}`
-							? "Copied setup commands"
-							: `Copy all ${mode === "desktop" ? "plugin" : "CLI"} commands`}
+							? "已复制全部设置命令"
+							: `复制全部${mode === "desktop" ? "插件" : "CLI"}命令`}
 					</Button.Label>
 				</Button>
 
@@ -461,7 +461,7 @@ export default function PairingSetupScreen() {
 						style={{ width: "100%", flexDirection: "row", gap: 8 }}
 					>
 						<QrCodeIcon size={18} color={colors.primaryForeground} />
-						<Button.Label>Scan the pairing QR</Button.Label>
+						<Button.Label>扫描配对二维码</Button.Label>
 					</Button>
 					<Button
 						variant="ghost"
@@ -469,7 +469,7 @@ export default function PairingSetupScreen() {
 						onPress={() => router.push("/onboarding/codex")}
 						style={{ width: "100%" }}
 					>
-						<Button.Label>Paste a pairing link instead</Button.Label>
+						<Button.Label>改为粘贴配对链接</Button.Label>
 					</Button>
 				</View>
 			</ScrollView>

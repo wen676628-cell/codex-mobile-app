@@ -85,7 +85,7 @@ function ContextChip({
 					{ color: colors.mutedForeground, textTransform: "uppercase" },
 				]}
 			>
-				{label}
+				{label === "Workspace" ? "工作区" : label === "Model" ? "模型" : "推理强度"}
 			</Text>
 			<Text
 				style={[typography.micro, { color: colors.foreground, fontWeight: "600" }]}
@@ -118,7 +118,7 @@ function QuickStartCard({
 		<Pressable
 			onPress={onPress}
 			accessibilityRole="button"
-			accessibilityLabel={`${item.title}. ${item.description}. Prefills the message composer.`}
+			accessibilityLabel={`${item.title}。${item.description}。点击后填入输入框。`}
 			style={({ pressed }) => ({
 				flexDirection: "row",
 				alignItems: "center",
@@ -256,7 +256,7 @@ export function ChatEmptyState({
 								},
 							]}
 						>
-							What should Codex work on?
+							想让 Codex 做什么？
 						</Text>
 						<Text
 							style={[
@@ -269,7 +269,7 @@ export function ChatEmptyState({
 								},
 							]}
 						>
-							Pick a quick start or write your own.
+							选一个快捷开始，或直接输入。
 						</Text>
 					</View>
 				</LinearGradient>
@@ -313,7 +313,7 @@ export function ChatEmptyState({
 							},
 						]}
 					>
-						What should Codex work on?
+						想让 Codex 做什么？
 					</Text>
 					<Text
 						style={[
@@ -325,7 +325,7 @@ export function ChatEmptyState({
 							},
 						]}
 					>
-						Start focused work or tap a quick start. Each one stays editable before sending.
+						开始一项任务，或点下面的快捷开始；发送前都可以继续修改。
 					</Text>
 				</LinearGradient>
 			)}
@@ -371,10 +371,10 @@ export function ChatEmptyState({
 							{ color: colors.foreground, fontWeight: "600" },
 						]}
 					>
-						Quick starts
+						快捷开始
 					</Text>
 					<Text style={[typography.micro, { color: colors.mutedForeground }]}>
-						Tap to prefill
+						点击填入
 					</Text>
 				</View>
 				{CODEX_QUICK_STARTS.map((item) => (

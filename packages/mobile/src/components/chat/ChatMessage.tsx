@@ -255,14 +255,14 @@ function UserMessage({
 						<MessageActionButton
 							icon={<UndoIcon size={14} color={colors.mutedForeground} />}
 							onPress={() => onRevert(messageId)}
-							accessibilityLabel="Revert to this message"
+							accessibilityLabel="回退到这条消息"
 						/>
 					)}
 					{onFork && (
 						<MessageActionButton
 							icon={<GitBranchIcon size={14} color={colors.mutedForeground} />}
 							onPress={() => onFork(messageId)}
-							accessibilityLabel="Fork from this message"
+							accessibilityLabel="从此消息分叉"
 						/>
 					)}
 					<MessageActionButton
@@ -271,7 +271,7 @@ function UserMessage({
 							: <CopyIcon size={14} color={colors.mutedForeground} />
 						}
 						onPress={handleCopy}
-						accessibilityLabel="Copy message"
+						accessibilityLabel="复制消息"
 					/>
 				</View>
 			)}
@@ -474,7 +474,7 @@ function AssistantMessage({
 						]}
 						numberOfLines={1}
 					>
-						{modelName || "Assistant"}
+						{modelName || "助手"}
 					</Text>
 
 
@@ -532,7 +532,7 @@ function AssistantMessage({
 						<MessageActionButton
 							icon={<GitBranchIcon size={14} color={colors.mutedForeground} />}
 							onPress={() => onBranchSession(message.id)}
-							accessibilityLabel="Start new session from this answer"
+							accessibilityLabel="从此回答新建会话"
 						/>
 					)}
 					<MessageActionButton
@@ -541,7 +541,7 @@ function AssistantMessage({
 							: <CopyIcon size={14} color={colors.mutedForeground} />
 						}
 						onPress={handleCopy}
-						accessibilityLabel="Copy answer"
+						accessibilityLabel="复制回答"
 					/>
 				</View>
 			)}

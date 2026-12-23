@@ -160,7 +160,7 @@ export function ContextUsageDisplay({ usage, size = "default" }: ContextUsageDis
 								>
 									<View style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 8 }}>
 										<Text style={[typography.uiHeader, { color: colors.foreground }]}>
-											Context usage
+											上下文用量
 										</Text>
 									</View>
 
@@ -171,7 +171,7 @@ export function ContextUsageDisplay({ usage, size = "default" }: ContextUsageDis
 											className={contextUsageDisplayStyles.modalTitle({})}
 											style={[typography.uiLabel, { fontFamily: Fonts.semiBold, color: colors.foreground }]}
 										>
-											Context Usage
+											上下文用量
 										</Text>
 
 										<View
@@ -179,21 +179,21 @@ export function ContextUsageDisplay({ usage, size = "default" }: ContextUsageDis
 											style={{ backgroundColor: colors.muted, borderColor: colors.border, borderWidth: 1 }}
 										>
 											<View className={contextUsageDisplayStyles.statRow({})}>
-												<Text style={[typography.meta, { color: colors.mutedForeground }]}>Used tokens</Text>
+												<Text style={[typography.meta, { color: colors.mutedForeground }]}>已用 token</Text>
 												<Text style={[typography.meta, fontStyle("500"), { color: colors.foreground }]}>
 													{formatTokens(usage.totalTokens)}
 												</Text>
 											</View>
 
 											<View className={contextUsageDisplayStyles.statRow({})}>
-												<Text style={[typography.meta, { color: colors.mutedForeground }]}>Context limit</Text>
+												<Text style={[typography.meta, { color: colors.mutedForeground }]}>上下文上限</Text>
 												<Text style={[typography.meta, fontStyle("500"), { color: colors.foreground }]}>
 													{formatTokens(usage.contextLimit)}
 												</Text>
 											</View>
 
 											<View className={contextUsageDisplayStyles.statRow({})}>
-												<Text style={[typography.meta, { color: colors.mutedForeground }]}>Output limit</Text>
+												<Text style={[typography.meta, { color: colors.mutedForeground }]}>输出上限</Text>
 												<Text style={[typography.meta, fontStyle("500"), { color: colors.foreground }]}>
 													{formatTokens(safeOutputLimit)}
 												</Text>
@@ -203,7 +203,7 @@ export function ContextUsageDisplay({ usage, size = "default" }: ContextUsageDis
 												className={contextUsageDisplayStyles.statRowLast({})}
 												style={{ borderTopColor: colors.border, borderTopWidth: 1 }}
 											>
-												<Text style={[typography.meta, { color: colors.mutedForeground }]}>Usage</Text>
+												<Text style={[typography.meta, { color: colors.mutedForeground }]}>用量</Text>
 												<Text
 													style={[
 														typography.meta,

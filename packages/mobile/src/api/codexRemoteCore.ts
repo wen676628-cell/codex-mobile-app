@@ -406,8 +406,8 @@ export function historyToShellMessages(
       assistant.parts.push({
         id: `plan:${item.id}`,
         type: "text",
-        text: `Plan\n${item.text ?? ""}`,
-        content: `Plan\n${item.text ?? ""}`,
+        text: `计划\n${item.text ?? ""}`,
+        content: `计划\n${item.text ?? ""}`,
       });
     } else if (item.kind === "tool") {
       const status = toolState(item.status);
@@ -421,7 +421,7 @@ export function historyToShellMessages(
           status,
           input: item.input,
           output: item.output ?? "",
-          ...(status === "error" ? { error: item.output ?? "Failed" } : {}),
+          ...(status === "error" ? { error: item.output ?? "失败" } : {}),
         },
       });
     }
@@ -658,7 +658,7 @@ export function mapCodexStreamMessage(
             status,
               input: state.toolInput[itemId],
             output,
-            ...(status === "error" ? { error: output || "Tool failed" } : {}),
+            ...(status === "error" ? { error: output || "工具执行失败" } : {}),
           },
         },
       },
@@ -679,7 +679,7 @@ export function mapCodexStreamMessage(
         sessionID: sid,
         id: approvalId,
         type: shellType,
-        title: approval.title ?? "Approval required",
+        title: approval.title ?? "需要审批",
         pattern:
           typeof approval.command === "string"
             ? approval.command
@@ -733,7 +733,7 @@ export function mapCodexStreamMessage(
             text:
               state.lastAssistantItem && state.assistantText[state.lastAssistantItem]
                 ? state.assistantText[state.lastAssistantItem]
-                : `Codex error: ${event.message ?? "turn failed"}`,
+                : `Codex 错误：${event.message ?? "回合失败"}`,
           },
         ],
       },
@@ -771,7 +771,7 @@ export function mapCodexStreamMessage(
 
   if (type === "error") {
     const errorText =
-      typeof event.message === "string" ? event.message : "Codex error";
+      typeof event.message === "string" ? event.message : "Codex 错误";
     if (eventSessionId) {
       const id = state.lastAssistantItem ?? `error:${Date.now()}`;
       return {
@@ -790,7 +790,7 @@ export function mapCodexStreamMessage(
             {
               id,
               type: "text",
-              text: `Codex error: ${errorText}`,
+              text: `Codex 错误：${errorText}`,
             },
           ],
         },

@@ -40,7 +40,7 @@ function BackButton() {
 			hitSlop={8}
 		>
 			<ChevronLeft size={18} color={colors.foreground} />
-			<Text style={[typography.uiLabel, { color: colors.foreground }]}>Back</Text>
+			<Text style={[typography.uiLabel, { color: colors.foreground }]}>返回</Text>
 		</Pressable>
 	);
 }
@@ -181,7 +181,7 @@ export default function DirectoryScreen() {
 			setCurrentPath(result.path);
 			setPathInput(result.path);
 		} catch (err) {
-			setError(err instanceof Error ? err.message : "Failed to load directory");
+			setError(err instanceof Error ? err.message : "加载目录失败");
 		} finally {
 			setIsLoading(false);
 		}
@@ -265,7 +265,7 @@ export default function DirectoryScreen() {
 			}
 		} catch (err) {
 			Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-			Alert.alert("Error", err instanceof Error ? err.message : "Failed to set directory");
+			Alert.alert("错误", err instanceof Error ? err.message : "设置目录失败");
 		}
 	}, [currentPath, setDirectory]);
 
@@ -291,10 +291,10 @@ export default function DirectoryScreen() {
 			<View style={styles.header}>
 				<BackButton />
 				<Text style={[typography.h2, { color: colors.foreground, marginTop: Spacing.md }]}>
-					Select Directory
+					选择目录
 				</Text>
 				<Text style={[typography.meta, { color: colors.mutedForeground, marginTop: 8 }]}>
-					Choose your project folder
+					选择项目文件夹
 				</Text>
 			</View>
 
@@ -304,7 +304,7 @@ export default function DirectoryScreen() {
 					value={pathInput}
 					onChangeText={setPathInput}
 					onSubmitEditing={handlePathSubmit}
-					placeholder="Enter path..."
+					placeholder="输入路径…"
 					placeholderTextColor={colors.mutedForeground}
 					autoCapitalize="none"
 					autoCorrect={false}
@@ -324,7 +324,7 @@ export default function DirectoryScreen() {
 			{pinnedDirectories.length > 0 && (
 				<View style={styles.pinnedSection}>
 					<Text style={[typography.micro, { color: colors.mutedForeground, marginBottom: 8 }]}>
-						PINNED
+						已固定
 					</Text>
 					{pinnedDirectories.map((path) => (
 						<PinnedDirectoryRow
@@ -352,7 +352,7 @@ export default function DirectoryScreen() {
 				>
 					<ArrowUpIcon size={18} color={colors.mutedForeground} />
 					<Text style={[typography.uiLabel, { color: colors.mutedForeground }]}>
-						Parent directory
+						上级目录
 					</Text>
 				</Pressable>
 			)}
@@ -374,7 +374,7 @@ export default function DirectoryScreen() {
 						onPress={() => loadDirectory(currentPath)}
 						style={{ marginTop: 16 }}
 					>
-						<Button.Label>Retry</Button.Label>
+						<Button.Label>重试</Button.Label>
 					</Button>
 				</View>
 			)}
@@ -420,7 +420,7 @@ export default function DirectoryScreen() {
 						!isLoading && !error ? (
 							<View style={styles.empty}>
 								<Text style={[typography.meta, { color: colors.mutedForeground }]}>
-									No subdirectories
+									没有子目录
 								</Text>
 							</View>
 						) : null
@@ -439,7 +439,7 @@ export default function DirectoryScreen() {
 					]}
 				>
 					<Text style={[typography.micro, { color: colors.mutedForeground }]}>
-						Selected: {displayPath}
+						已选择：{displayPath}
 					</Text>
 					<Button
 						variant="primary"
@@ -447,7 +447,7 @@ export default function DirectoryScreen() {
 						onPress={handleSelect}
 						style={{ width: "100%", marginTop: 12 }}
 					>
-						<Button.Label>Use This Directory</Button.Label>
+						<Button.Label>使用此目录</Button.Label>
 					</Button>
 				</View>
 			</View>

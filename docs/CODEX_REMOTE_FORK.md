@@ -228,7 +228,16 @@ bundle from the adapted router tree.
 `.github/workflows/mobile-release.yml` builds the first mobile release line on
 GitHub Actions:
 
-The `codex-mobile-v1.6.1` release line uses Android `versionCode` 4 and iOS
+The `codex-mobile-v1.6.2` release line uses Android `versionCode` 5 and iOS
+build number 5 under the same `dev.ayan.codexmobile` application ID.
+
+Version 1.6.2 localizes the user-facing mobile shell into Simplified Chinese:
+onboarding, pairing, chat, quick starts, sessions, model and reasoning
+pickers, tool and approval cards, diff, files, Git, terminal, settings,
+Bridge health, connection errors and update prompts. Technical identifiers,
+model names, commands and URLs remain unchanged.
+
+The `codex-mobile-v1.6.1` release line used Android `versionCode` 4 and iOS
 build number 4 under the same `dev.ayan.codexmobile` application ID. The
 2026-12-23 Android rebuild is signed with the shared release keystore also used
 by the old OpenCode-native `codex-mobile-official` release (V2 certificate

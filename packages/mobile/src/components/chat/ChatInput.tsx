@@ -35,6 +35,19 @@ import {
 	FileAttachmentButton,
 } from "./FileAttachment";
 
+const REASONING_EFFORT_LABELS: Record<string, string> = {
+	low: "低",
+	medium: "中",
+	high: "高",
+	max: "最高",
+	xhigh: "极高",
+	ultra: "极致",
+};
+
+function reasoningEffortLabel(effort: string): string {
+	return REASONING_EFFORT_LABELS[effort] ?? effort;
+}
+
 type AutocompleteType = "agent" | "command" | "file" | null;
 
 interface AgentItem {
@@ -349,7 +362,7 @@ function AutocompleteOverlay({
 				}}
 			>
 				<Text style={[typography.micro, { color: colors.mutedForeground }]}>
-					↑↓ navigate • Enter select • Esc close
+					↑↓ 选择 • Enter 确认 • Esc 关闭
 				</Text>
 			</View>
 		</Animated.View>
@@ -432,9 +445,9 @@ function AgentBadge({
 }
 
 // Default placeholder text matching PWA desktop
-const DEFAULT_PLACEHOLDER_ACTIVE = "# for agents; @ for files; / for commands";
+const DEFAULT_PLACEHOLDER_ACTIVE = "# 智能体；@ 文件；/ 命令";
 const DEFAULT_PLACEHOLDER_INACTIVE =
-	"Select or create a session to start chatting";
+	"选择或新建会话开始聊天";
 
 export function ChatInput({
 	onSend,
@@ -558,8 +571,8 @@ export function ChatInput({
 		(query: string): AutocompleteItem[] => {
 			const lowerQuery = query.toLowerCase();
 			const builtInCommands = [
-				{ name: "init", description: "Create/update AGENTS.md file" },
-				{ name: "summarize", description: "Generate a summary of the session" },
+				{ name: "init", description: "创建/更新 AGENTS.md 文件" },
+				{ name: "summarize", description: "生成会话摘要" },
 			];
 
 			const allCommands = [...builtInCommands, ...commands];
@@ -802,7 +815,7 @@ export function ChatInput({
 									},
 									pressed && { opacity: 0.72 },
 								]}
-								accessibilityLabel={`Reasoning effort ${reasoningEffort}`}
+								accessibilityLabel={`推理强度 ${reasoningEffortLabel(reasoningEffort)}`}
 								accessibilityRole="button"
 							>
 								<BrainIcon
@@ -816,7 +829,7 @@ export function ChatInput({
 										{ color: colors.foreground },
 									]}
 								>
-									{reasoningEffort}
+									{reasoningEffortLabel(reasoningEffort)}
 								</Text>
 								<ChevronDownIcon size={11} color={colors.mutedForeground} />
 							</Pressable>
@@ -842,8 +855,8 @@ export function ChatInput({
 								accessibilityRole="button"
 								accessibilityLabel={
 									modelInfo
-										? `Change model, current ${modelInfo.modelName}`
-										: "Select model"
+										? `切换模型，当前 ${modelInfo.modelName}`
+										: "选择模型"
 								}
 							>
 								{modelInfo ? (
@@ -882,7 +895,7 @@ export function ChatInput({
 											]}
 											numberOfLines={1}
 										>
-											Select model
+											选择模型
 										</Text>
 										<ChevronDownIcon
 											size={11}
@@ -905,7 +918,7 @@ export function ChatInput({
 								disabled={!onAgentPress}
 								className={chatInputStyles.agentPressable({})}
 								accessibilityRole="button"
-								accessibilityLabel={`Select agent ${activeAgent.name}`}
+								accessibilityLabel={`选择智能体 ${activeAgent.name}`}
 							>
 								<AgentBadge
 									name={activeAgent.name}
@@ -920,7 +933,7 @@ export function ChatInput({
 							onPress={handleSend}
 							disabled={!canSend && !isLoading}
 							accessibilityRole="button"
-							accessibilityLabel={isLoading ? "Stop" : "Send message"}
+							accessibilityLabel={isLoading ? "停止" : "发送消息"}
 							accessibilityState={{ disabled: !canSend && !isLoading }}
 							style={({ pressed }) => ({
 								width: compact ? 40 : 44,

@@ -29,7 +29,7 @@ export function SheetHeader({ title, onClose }: SheetHeaderProps) {
 				variant="ghost"
 				size="icon-sm"
 				onPress={onClose}
-				accessibilityLabel="Close"
+				accessibilityLabel="关闭"
 			/>
 		</View>
 	);

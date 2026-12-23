@@ -116,7 +116,7 @@ function TimelineTurnItem({
 								{ color: colors.foreground },
 							]}
 						>
-							You
+							你
 						</Text>
 						{turn.timestamp && (
 							<Text
@@ -159,7 +159,7 @@ function TimelineTurnItem({
 							style={{ backgroundColor: withOpacity(colors.primary, OPACITY.active) }}
 						>
 							<ArrowRightIcon color={colors.primary} size={12} />
-							<Button.Label style={{ color: colors.primary }}>Go to</Button.Label>
+							<Button.Label style={{ color: colors.primary }}>跳转</Button.Label>
 						</Button>
 						<Button
 							variant="ghost"
@@ -169,7 +169,7 @@ function TimelineTurnItem({
 							style={{ backgroundColor: withOpacity(colors.info, OPACITY.active) }}
 						>
 							<GitBranchIcon color={colors.info} size={12} />
-							<Button.Label style={{ color: colors.info }}>Fork</Button.Label>
+							<Button.Label style={{ color: colors.info }}>分叉</Button.Label>
 						</Button>
 					</View>
 				</View>
@@ -249,11 +249,11 @@ export const TimelineSheet = forwardRef<BottomSheet, TimelineSheetProps>(
 					<View className={timelineSheetStyles.headerTitle({})}>
 						<ClockIcon color={colors.foreground} size={18} />
 						<Text style={[typography.uiHeader, { color: colors.foreground }]}>
-							Timeline
+							时间线
 						</Text>
 					</View>
 					<Text style={[typography.micro, { color: colors.mutedForeground }]}>
-						{turns.length} turn{turns.length !== 1 ? "s" : ""}
+						{turns.length} 回合
 					</Text>
 				</View>
 
@@ -265,7 +265,7 @@ export const TimelineSheet = forwardRef<BottomSheet, TimelineSheetProps>(
 							<Text
 								style={[typography.body, { color: colors.mutedForeground }]}
 							>
-								No messages yet
+								还没有消息
 							</Text>
 						</View>
 					) : (

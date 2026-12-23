@@ -84,7 +84,7 @@ export const SearchInput = forwardRef<TextInput, SearchInputProps>(
         {value.length > 0 && (
           <Pressable
             onPress={handleClear}
-            accessibilityLabel="Clear search"
+            accessibilityLabel="清除搜索"
             accessibilityRole="button"
             hitSlop={{ top: 8, right: 8, bottom: 8, left: 8 }}
           >

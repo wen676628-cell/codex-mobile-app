@@ -698,7 +698,7 @@ function DiffViewToggle({
 			size="icon-sm"
 			onPress={handlePress}
 			accessibilityLabel={
-				mode === "side-by-side" ? "Switch to unified view" : "Switch to side-by-side view"
+				mode === "side-by-side" ? "切换到统一视图" : "切换到并排视图"
 			}
 		/>
 	);
@@ -741,7 +741,7 @@ function FileSelector({
 					style={[typography.meta, { color: colors.foreground, flex: 1 }]}
 					numberOfLines={1}
 				>
-					{selectedFile?.path ?? "Select a file..."}
+					{selectedFile?.path ?? "选择文件…"}
 				</Text>
 				{stats && (
 					<View style={styles.statsInline}>
@@ -897,7 +897,7 @@ export default function DiffScreen() {
 			setCodexActiveSessionId(currentSessionId ?? null);
 		}
 		if (!isConnected) {
-			setError("Not connected");
+			setError("未连接");
 			setIsLoading(false);
 			return;
 		}
@@ -906,14 +906,14 @@ export default function DiffScreen() {
 			setError(null);
 
 			if (!directory) {
-				setError("No directory selected");
+				setError("未选择目录");
 				setIsLoading(false);
 				return;
 			}
 
 			const isGit = await gitApi.checkIsGitRepository();
 			if (!isGit) {
-				setError("Not a git repository");
+				setError("不是 Git 仓库");
 				setStatus(null);
 				return;
 			}
@@ -928,7 +928,7 @@ export default function DiffScreen() {
 				setSelectedFile(gitStatus.files[0]?.path ?? null);
 			}
 		} catch (err) {
-			setError(err instanceof Error ? err.message : "Failed to load status");
+			setError(err instanceof Error ? err.message : "加载状态失败");
 			setStatus(null);
 		} finally {
 			setIsLoading(false);
@@ -963,7 +963,7 @@ export default function DiffScreen() {
 				// If still no diff (for untracked files), try to get file content
 				if (!diffText && file?.index === "?") {
 					// Untracked file - no diff available yet
-					diffText = `New untracked file: ${path}\n(Add to staging to see diff)`;
+					diffText = `新的未跟踪文件：${path}\n（加入暂存区后可查看差异）`;
 				}
 
 				setDiffContent(diffText || null);
@@ -1010,7 +1010,7 @@ export default function DiffScreen() {
 	if (error) {
 		return (
 			<View style={[styles.container, { backgroundColor: colors.background }]}>
-				<EmptyState title="Unable to load" message={error} />
+				<EmptyState title="无法加载" message={error} />
 			</View>
 		);
 	}
@@ -1019,8 +1019,8 @@ export default function DiffScreen() {
 		return (
 			<View style={[styles.container, { backgroundColor: colors.background }]}>
 				<EmptyState
-					title="No changes"
-					message="Working tree is clean. Make some changes to see diffs."
+					title="没有改动"
+					message="工作区是干净的，修改代码后即可查看差异。"
 				/>
 			</View>
 		);
@@ -1078,7 +1078,7 @@ export default function DiffScreen() {
 			) : (
 				<View style={[styles.centered, { flex: 1 }]}>
 					<Text style={[typography.meta, { color: colors.mutedForeground }]}>
-						No diff available
+						暂无差异可显示
 					</Text>
 				</View>
 			)}

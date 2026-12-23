@@ -29,7 +29,7 @@ function parsePairingUrl(url: string): PairingData {
 	const pairSecret = urlObj.searchParams.get("secret");
 
 	if (!serverUrl || !pairCode || !pairSecret) {
-		throw new Error("Invalid pairing QR code");
+		throw new Error("配对二维码无效");
 	}
 
 	return { url: serverUrl, pairCode, pairSecret };
@@ -76,7 +76,7 @@ function xhrRequest(
 				xhr.abort();
 				reject(
 					new Error(
-						"Connection timed out. Check the server URL and try again.",
+						"连接超时，请检查服务器地址后重试。",
 					),
 				);
 			}
@@ -90,10 +90,10 @@ function xhrRequest(
 				if (xhr.status === 0) {
 					reject(
 						new Error(
-							"Cannot reach server. Make sure:\n" +
-								"• The server is running\n" +
-								"• Your device is on the same network\n" +
-								"• The URL is correct",
+							"无法连接到服务器。请确认：\n" +
+								"• 服务器正在运行\n" +
+								"• 手机和电脑处于同一网络\n" +
+								"• 服务器地址正确",
 						),
 					);
 					return;
@@ -112,10 +112,10 @@ function xhrRequest(
 				clearTimeout(timeoutId);
 				reject(
 					new Error(
-						"Cannot reach server. Make sure:\n" +
-							"• The server is running\n" +
-							"• Your device is on the same network\n" +
-							"• The URL is correct",
+						"无法连接到服务器。请确认：\n" +
+							"• 服务器正在运行\n" +
+							"• 手机和电脑处于同一网络\n" +
+							"• 服务器地址正确",
 					),
 				);
 			}
@@ -127,7 +127,7 @@ function xhrRequest(
 				clearTimeout(timeoutId);
 				reject(
 					new Error(
-						"Connection timed out. Check the server URL and try again.",
+						"连接超时，请检查服务器地址后重试。",
 					),
 				);
 			}
@@ -176,7 +176,7 @@ export function useServerConnection() {
 				);
 
 				if (response.status < 200 || response.status >= 300) {
-					let errorMessage = "Failed to pair with server";
+					let errorMessage = "配对服务器失败";
 					try {
 						const errorData = JSON.parse(response.data);
 						if (errorData.message) {
@@ -194,7 +194,7 @@ export function useServerConnection() {
 				setState({ isConnecting: false, error: null });
 				return { token, serverUrl: normalizedUrl };
 			} catch (error) {
-				const err = error instanceof Error ? error : new Error("Unknown error");
+				const err = error instanceof Error ? error : new Error("未知错误");
 				console.error(`[Connection] Pairing failed:`, err.message);
 				setState({ isConnecting: false, error: err });
 				throw err;
@@ -224,10 +224,10 @@ export function useServerConnection() {
 				} catch (error) {
 					console.error(`[Connection] Health check failed:`, error);
 					throw new Error(
-						"Cannot reach server. Check the URL and ensure:\n" +
-							"• The server is running (openchamber command)\n" +
-							"• Your device is on the same network\n" +
-							"• For physical devices, use your computer's IP address",
+						"无法连接到服务器。请检查地址并确认：\n" +
+							"• 服务器正在运行\n" +
+							"• 手机和电脑处于同一网络\n" +
+							"• 真机请使用电脑的 IP 地址",
 					);
 				}
 
@@ -237,10 +237,10 @@ export function useServerConnection() {
 					healthResponse.status >= 300
 				) {
 					throw new Error(
-						"Cannot reach server. Check the URL and ensure:\n" +
-							"• The server is running (openchamber command)\n" +
-							"• Your device is on the same network\n" +
-							"• For physical devices, use your computer's IP address",
+						"无法连接到服务器。请检查地址并确认：\n" +
+							"• 服务器正在运行\n" +
+							"• 手机和电脑处于同一网络\n" +
+							"• 真机请使用电脑的 IP 地址",
 					);
 				}
 
@@ -255,11 +255,11 @@ export function useServerConnection() {
 				);
 
 				if (loginResponse.status === 401) {
-					throw new Error("Invalid password");
+					throw new Error("密码无效");
 				}
 
 				if (loginResponse.status < 200 || loginResponse.status >= 300) {
-					throw new Error(`Authentication failed (${loginResponse.status})`);
+					throw new Error(`认证失败（${loginResponse.status}）`);
 				}
 
 				const { token } = JSON.parse(loginResponse.data);
@@ -269,7 +269,7 @@ export function useServerConnection() {
 				setState({ isConnecting: false, error: null });
 				return { token, serverUrl: normalizedUrl };
 			} catch (error) {
-				const err = error instanceof Error ? error : new Error("Unknown error");
+				const err = error instanceof Error ? error : new Error("未知错误");
 				console.error(`[Connection] Connection failed:`, err.message);
 				setState({ isConnecting: false, error: err });
 				throw err;

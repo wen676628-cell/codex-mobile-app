@@ -103,7 +103,7 @@ export default function TerminalScreen() {
 		(exitCode: number, signal: number | null) => {
 			setExited(exitCode);
 			appendOutput(
-				`\n\r[Process exited with code ${exitCode}${signal ? `, signal ${signal}` : ""}]\n\r`,
+				`\n\r[进程已退出，代码 ${exitCode}${signal ? `，信号 ${signal}` : ""}]\n\r`,
 			);
 		},
 		[setExited, appendOutput],
@@ -156,7 +156,7 @@ export default function TerminalScreen() {
 			const message =
 				err instanceof Error
 					? err.message
-					: "Failed to create terminal session";
+					: "创建终端会话失败";
 			setError(message);
 			appendOutput(`[Error: ${message}]\n\r`);
 		} finally {
@@ -298,7 +298,7 @@ export default function TerminalScreen() {
 							{ color: colors.foreground, textAlign: "center" },
 						]}
 					>
-						Not connected to server
+						未连接到服务器
 					</Text>
 					<Text
 						style={[
@@ -310,7 +310,7 @@ export default function TerminalScreen() {
 							},
 						]}
 					>
-						Connect to a server to use the terminal
+						连接服务器后即可使用终端
 					</Text>
 				</View>
 			);
@@ -325,7 +325,7 @@ export default function TerminalScreen() {
 							{ color: colors.foreground, textAlign: "center" },
 						]}
 					>
-						No directory selected
+						未选择目录
 					</Text>
 					<Text
 						style={[
@@ -337,7 +337,7 @@ export default function TerminalScreen() {
 							},
 						]}
 					>
-						Select a directory to start a terminal session
+						选择目录以启动终端会话
 					</Text>
 				</View>
 			);
@@ -353,7 +353,7 @@ export default function TerminalScreen() {
 							{ color: colors.mutedForeground, marginTop: 12 },
 						]}
 					>
-						Starting terminal...
+						正在启动终端…
 					</Text>
 				</View>
 			);
@@ -368,7 +368,7 @@ export default function TerminalScreen() {
 							{ color: colors.destructive, textAlign: "center" },
 						]}
 					>
-						Failed to start terminal
+						启动终端失败
 					</Text>
 					<Text
 						style={[
@@ -391,7 +391,7 @@ export default function TerminalScreen() {
 							setError(null);
 						}}
 					>
-						<Button.Label>Retry</Button.Label>
+						<Button.Label>重试</Button.Label>
 					</Button>
 				</View>
 			);
@@ -443,16 +443,16 @@ export default function TerminalScreen() {
 					)}
 					{hasExited && (
 						<Text style={[typography.micro, { color: colors.mutedForeground }]}>
-							exited
+							已退出
 						</Text>
 					)}
 				</View>
 				<View style={styles.headerActions}>
 					<Button variant="primary" size="xs" onPress={clearOutput}>
-						<Button.Label>Clear</Button.Label>
+						<Button.Label>清空</Button.Label>
 					</Button>
 					<Button variant="primary" size="xs" onPress={restartSession}>
-						<Button.Label>Restart</Button.Label>
+						<Button.Label>重启</Button.Label>
 					</Button>
 				</View>
 			</View>
@@ -577,7 +577,7 @@ export default function TerminalScreen() {
 								{ color: colors.mutedForeground, marginTop: 8 },
 							]}
 						>
-							[Session ended - tap Restart to begin a new session]
+							[会话已结束，点击“重启”开始新会话]
 						</Text>
 					)}
 				</ScrollView>

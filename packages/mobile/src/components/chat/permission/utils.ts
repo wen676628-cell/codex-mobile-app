@@ -7,10 +7,10 @@ export function getToolDisplayName(toolName: string): string {
 		tool === "str_replace" ||
 		tool === "str_replace_based_edit_tool"
 	) {
-		return "edit";
+		return "编辑文件";
 	}
 	if (tool === "write" || tool === "create" || tool === "file_write") {
-		return "write";
+		return "写入文件";
 	}
 	if (
 		tool === "bash" ||
@@ -19,7 +19,7 @@ export function getToolDisplayName(toolName: string): string {
 		tool === "terminal" ||
 		tool === "shell_command"
 	) {
-		return "bash";
+		return "执行命令";
 	}
 	if (
 		tool === "webfetch" ||
@@ -27,7 +27,7 @@ export function getToolDisplayName(toolName: string): string {
 		tool === "curl" ||
 		tool === "wget"
 	) {
-		return "webfetch";
+		return "获取网页";
 	}
 
 	return toolName;
