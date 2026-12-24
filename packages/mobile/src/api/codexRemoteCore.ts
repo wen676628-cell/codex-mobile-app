@@ -99,6 +99,7 @@ export interface CodexSession {
   model?: string;
   preview?: string;
   pendingApprovalId?: string;
+  directory?: string;
 }
 
 export interface CodexTimelineItem {
@@ -333,13 +334,14 @@ export function toShellSession(
   workspaces: CodexWorkspace[],
 ): ShellSession {
   const workspace = workspaces.find((item) => item.id === session.workspaceId);
+  const directory = session.directory ?? workspace?.path;
   return {
     id: session.id,
     title: session.title,
     model: session.model,
     projectID: session.workspaceId,
-    directory: workspace?.path,
-    path: workspace?.path,
+    directory,
+    path: directory,
     time: {
       created: atMs(session.createdAt),
       updated: atMs(session.updatedAt),

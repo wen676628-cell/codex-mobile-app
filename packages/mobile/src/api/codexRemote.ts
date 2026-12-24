@@ -244,19 +244,20 @@ export const codexRemoteApi = {
   },
 
   async listSessions(): Promise<ShellSession[]> {
-    const [sessions, workspaces] = await Promise.all([
-      codexRequest<CodexSession[]>("/v1/sessions"),
-      codexRequest<CodexWorkspace[]>("/v1/workspaces"),
-    ]);
-    return sessions.map((session) => toShellSession(session, workspaces));
+    // Single request: /v1/sessions already carries each session's directory.
+    const sessions = await codexRequest<CodexSession[]>("/v1/sessions");
+    return sessions.map((session) => toShellSession(session, []));
   },
 
   async getSession(sessionId: string): Promise<ShellSession | null> {
-    const [session, workspaces] = await Promise.all([
-      codexRequest<CodexSession>(`/v1/sessions/${encodeURIComponent(sessionId)}`),
-      codexRequest<CodexWorkspace[]>("/v1/workspaces"),
-    ]);
-    return session?.id ? toShellSession(session, workspaces) : null;
+    try {
+      const session = await codexRequest<CodexSession>(
+        `/v1/sessions/${encodeURIComponent(sessionId)}`,
+      );
+      return session?.id ? toShellSession(session, []) : null;
+    } catch {
+      return null;
+    }
   },
 
   async createSession(cwd?: string | null): Promise<{ id: string }> {
