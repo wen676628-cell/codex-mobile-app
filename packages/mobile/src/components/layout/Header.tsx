@@ -87,7 +87,9 @@ export function Header({
 	const tabsToShow = tabs.filter(
 		(tab) => !visibleTabs || visibleTabs.includes(tab.id),
 	);
-	const showActiveTabLabel = tabsToShow.length <= 3;
+	// When the session pill takes the left side, drop the active tab label so a
+	// narrow phone never squeezes the tabs off screen.
+	const showActiveTabLabel = tabsToShow.length <= 3 && !sessionTitle;
 
 	const showContextUsage =
 		activeTab === "chat" && contextUsage && contextUsage.totalTokens > 0;
@@ -112,7 +114,10 @@ export function Header({
 		>
 			<View className={headerStyles.content({})}>
 				{/* Left section: Sessions button + context usage */}
-				<View className={headerStyles.leftSection({})}>
+				<View
+				className={headerStyles.leftSection({})}
+				style={{ flexShrink: 1, minWidth: 0 }}
+			>
 					{sessionTitle ? (
 						<Pressable
 							onPress={onSessionsPress || onMenuPress}
@@ -126,7 +131,7 @@ export function Header({
 								paddingHorizontal: 10,
 								borderRadius: 14,
 								backgroundColor: glass.thin,
-								maxWidth: 190,
+								maxWidth: 130, flexShrink: 1,
 								opacity: pressed ? 0.7 : 1,
 							})}
 						>
