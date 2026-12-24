@@ -272,7 +272,7 @@ export const codexRemoteApi = {
   async getMessages(sessionId: string): Promise<ShellMessage[]> {
     const [history, session] = await Promise.all([
       codexRequest<CodexHistory>(
-        `/v1/sessions/${encodeURIComponent(sessionId)}/history?limit=400`,
+        `/v1/sessions/${encodeURIComponent(sessionId)}/history?limit=2000`,
       ),
       codexRequest<CodexSession>(
         `/v1/sessions/${encodeURIComponent(sessionId)}`,
