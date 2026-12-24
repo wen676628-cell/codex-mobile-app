@@ -19,6 +19,7 @@ import {
 } from "@/components/icons";
 import { Button, Input } from "@/components/ui";
 import { codexRemoteApi } from "../../src/api/codexRemote";
+import { hostBackend } from "../../src/lib/agentBrand";
 import { useConnectionStore } from "../../src/stores/useConnectionStore";
 import { Spacing, typography, useTheme } from "../../src/theme";
 
@@ -26,6 +27,7 @@ export default function CodexConnectScreen() {
 	const insets = useSafeAreaInsets();
 	const { colors } = useTheme();
 	const setConnection = useConnectionStore((state) => state.setConnection);
+	const setBackend = useConnectionStore((state) => state.setBackend);
 	const [link, setLink] = useState("");
 	const [token, setToken] = useState("");
 	const [isConnecting, setIsConnecting] = useState(false);
@@ -46,6 +48,7 @@ export default function CodexConnectScreen() {
 			});
 			const { host, target: selectedTarget } =
 				await codexRemoteApi.probeConnection(target);
+			await setBackend(hostBackend(host));
 			await setConnection(
 				selectedTarget.baseUrl,
 				selectedTarget.token,
@@ -60,7 +63,7 @@ export default function CodexConnectScreen() {
 			Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
 			Alert.alert(
 				"已连接",
-				`${host.name} · ${host.platform} · 协议 ${host.protocolVersion}`,
+				`${host.name} · ${hostBackend(host) === "claude" ? "Claude Code" : "Codex"}`,
 			);
 			router.replace(
 				workspaces.length > 1 ? "/onboarding/workspace" : "/(tabs)/chat",

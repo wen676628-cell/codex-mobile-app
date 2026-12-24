@@ -8,9 +8,11 @@ const STORAGE_KEYS = {
 	PINNED_DIRECTORIES: "openchamber_pinned_directories",
 	MODE: "codex_remote_mode",
 	ROUTE_URLS: "codex_remote_route_urls",
+	BACKEND: "codex_remote_backend",
 } as const;
 
 export type ConnectionMode = "opencode" | "codex";
+export type AgentBackend = "codex" | "claude";
 
 interface ConnectionState {
 	serverUrl: string | null;
@@ -24,6 +26,8 @@ interface ConnectionState {
 	isInitialized: boolean;
 	/** Whether the Bridge actually answered recently (not just "we have a token"). */
 	serverReachable: boolean;
+	/** Agent runtime behind the bridge: Codex or Claude Code. */
+	backend: AgentBackend;
 }
 
 interface ConnectionActions {
@@ -37,6 +41,7 @@ interface ConnectionActions {
 	refreshRoutesFromBridge: () => Promise<void>;
 	ensureReachableRoute: () => Promise<string | null>;
 	markServerReachable: (reachable: boolean) => void;
+	setBackend: (backend: AgentBackend) => Promise<void>;
 	setDirectory: (directory: string) => Promise<void>;
 	syncServerDirectory: () => Promise<void>;
 	loadPinnedDirectories: () => Promise<void>;
@@ -57,16 +62,18 @@ export const useConnectionStore = create<ConnectionStore>((set, get) => ({
 	isConnected: false,
 	isInitialized: false,
 	serverReachable: true,
+	backend: "codex",
 
 	initialize: async () => {
 		try {
-			const [serverUrl, authToken, directory, pinnedDirectoriesRaw, storedMode, routeUrlsRaw] = await Promise.all([
+			const [serverUrl, authToken, directory, pinnedDirectoriesRaw, storedMode, routeUrlsRaw, storedBackend] = await Promise.all([
 				SecureStore.getItemAsync(STORAGE_KEYS.SERVER_URL),
 				SecureStore.getItemAsync(STORAGE_KEYS.AUTH_TOKEN),
 				SecureStore.getItemAsync(STORAGE_KEYS.DIRECTORY),
 				SecureStore.getItemAsync(STORAGE_KEYS.PINNED_DIRECTORIES),
 				SecureStore.getItemAsync(STORAGE_KEYS.MODE),
 				SecureStore.getItemAsync(STORAGE_KEYS.ROUTE_URLS),
+				SecureStore.getItemAsync(STORAGE_KEYS.BACKEND),
 			]);
 
 			let pinnedDirectories: string[] = [];
@@ -98,6 +105,7 @@ export const useConnectionStore = create<ConnectionStore>((set, get) => ({
 				mode,
 				directory,
 				pinnedDirectories,
+				backend: storedBackend === "claude" ? "claude" : "codex",
 				isConnected: Boolean(serverUrl && authToken),
 				isInitialized: true,
 			});
@@ -195,6 +203,15 @@ export const useConnectionStore = create<ConnectionStore>((set, get) => ({
 
 	markServerReachable: (reachable: boolean) => {
 		if (get().serverReachable !== reachable) set({ serverReachable: reachable });
+	},
+
+	setBackend: async (backend: AgentBackend) => {
+		if (get().backend !== backend) set({ backend });
+		try {
+			await SecureStore.setItemAsync(STORAGE_KEYS.BACKEND, backend);
+		} catch {
+			// Persisting the label is best-effort.
+		}
 	},
 
 	ensureReachableRoute: async () => {

@@ -41,6 +41,7 @@ import {
 	ReasoningPicker,
 } from "../../src/components/chat";
 import { getWorkspaceLabel } from "../../src/components/chat/quickStarts";
+import { agentLabel, bridgeLabel } from "../../src/lib/agentBrand";
 import { ChatSessionBar } from "../../src/components/chat/ChatSessionBar";
 import { WorkingPlaceholder } from "../../src/components/chat/WorkingPlaceholder";
 import {
@@ -131,7 +132,7 @@ function approvalToPermission(approval: PendingApproval): Permission {
 export default function ChatScreen() {
 	const insets = useSafeAreaInsets();
 	const { colors } = useTheme();
-	const { directory, isConnected, mode, serverReachable } = useConnectionStore();
+	const { directory, isConnected, mode, serverReachable, backend } = useConnectionStore();
 	const { setContextUsage } = useContextUsageContext();
 	const {
 		sessions,
@@ -267,7 +268,7 @@ export default function ChatScreen() {
 		const effort = mode === "codex" ? currentReasoningEffort : undefined;
 		return {
 			workspaceName: getWorkspaceLabel(directory),
-			modelName: modelInfo?.modelName ?? (mode === "codex" ? "Codex" : undefined),
+			modelName: modelInfo?.modelName ?? (mode === "codex" ? agentLabel(backend) : undefined),
 			reasoningEffort: effort
 				? effort.charAt(0).toUpperCase() + effort.slice(1)
 				: undefined,
@@ -413,7 +414,7 @@ export default function ChatScreen() {
 					parts: [],
 					isStreaming: true,
 					createdAt: Date.now(),
-					modelName: mode === "codex" ? "Codex" : undefined,
+					modelName: mode === "codex" ? agentLabel(backend) : undefined,
 					providerId: mode === "codex" ? "codex" : undefined,
 				};
 				const next = [...currentMessages, created];
@@ -954,7 +955,7 @@ export default function ChatScreen() {
 
 							if (msg.info.providerID === "codex") {
 								messageProviderId = "codex";
-								messageModelName = "Codex";
+								messageModelName = agentLabel(backend);
 							} else {
 								if (msg.info.providerID) lastProviderID = msg.info.providerID;
 								if (msg.info.modelID) lastModelID = msg.info.modelID;
@@ -1120,7 +1121,7 @@ export default function ChatScreen() {
 			if (!isConnected) {
 				Alert.alert(
 					"未连接",
-					"当前没有连接到电脑上的 Codex Bridge，请检查网络后重试。",
+					`当前没有连接到电脑上的 ${bridgeLabel(backend)}，请检查网络后重试。`,
 				);
 				return false;
 			}
@@ -1162,7 +1163,7 @@ export default function ChatScreen() {
 					parts: [],
 					isStreaming: true,
 					createdAt: Date.now(),
-					modelName: mode === "codex" ? "Codex" : modelInfo?.modelName,
+					modelName: mode === "codex" ? agentLabel(backend) : modelInfo?.modelName,
 					providerId: mode === "codex" ? "codex" : currentProviderId,
 					agentName: mode === "codex" ? undefined : activeAgent?.name,
 				};
@@ -1410,7 +1411,7 @@ export default function ChatScreen() {
 						placeholder={
 							isConnected
 								? mode === "codex"
-									? "给 Codex 发消息…"
+									? `给 ${agentLabel(backend)} 发消息…`
 									: "# 智能体；@ 文件；/ 命令"
 								: "请先连接服务器"
 						}

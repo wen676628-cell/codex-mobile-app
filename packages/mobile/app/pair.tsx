@@ -9,6 +9,7 @@ import {
 	View,
 } from "react-native";
 import { codexRemoteApi } from "../src/api/codexRemote";
+import { hostBackend } from "../src/lib/agentBrand";
 import { useConnectionStore } from "../src/stores/useConnectionStore";
 import { Spacing, typography, useTheme } from "../src/theme";
 import appIcon from "../assets/icon.png";
@@ -21,6 +22,7 @@ export default function PairScreen() {
 	const params = useLocalSearchParams();
 	const { colors } = useTheme();
 	const setConnection = useConnectionStore((state) => state.setConnection);
+	const setBackend = useConnectionStore((state) => state.setBackend);
 	const [error, setError] = useState<string | null>(null);
 	const started = useRef(false);
 
@@ -48,8 +50,9 @@ export default function PairScreen() {
 				const target = codexRemoteApi.resolveConnection({
 					pairingLink: `codexremote://pair?${search.toString()}`,
 				});
-				const { target: selectedTarget } =
+				const { host, target: selectedTarget } =
 					await codexRemoteApi.probeConnection(target);
+				await setBackend(hostBackend(host));
 				await setConnection(
 					selectedTarget.baseUrl,
 					selectedTarget.token,
@@ -71,7 +74,7 @@ export default function PairScreen() {
 			}
 		}
 		void connect();
-	}, [params, setConnection]);
+	}, [params, setConnection, setBackend]);
 
 	return (
 		<View style={[styles.container, { backgroundColor: colors.background }]}>

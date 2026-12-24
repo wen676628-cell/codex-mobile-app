@@ -18,6 +18,8 @@ import {
 } from "@/components/icons";
 import { Fonts, Radius, Spacing, typography, useTheme } from "@/theme";
 import { withOpacity, OPACITY } from "@/utils/colors";
+import { agentLabel } from "@/lib/agentBrand";
+import { useConnectionStore } from "@/stores/useConnectionStore";
 import {
 	CODEX_QUICK_STARTS,
 	type QuickStart,
@@ -196,6 +198,7 @@ export function ChatEmptyState({
 	onQuickStart,
 }: ChatEmptyStateProps) {
 	const { colors, glass } = useTheme();
+	const backend = useConnectionStore((state) => state.backend);
 	const { height } = useWindowDimensions();
 	const compact = height < 700;
 	const contextItems = [
@@ -256,7 +259,7 @@ export function ChatEmptyState({
 								},
 							]}
 						>
-							想让 Codex 做什么？
+							想让 {agentLabel(backend)} 做什么？
 						</Text>
 						<Text
 							style={[
@@ -313,7 +316,7 @@ export function ChatEmptyState({
 							},
 						]}
 					>
-						想让 Codex 做什么？
+						想让 {agentLabel(backend)} 做什么？
 					</Text>
 					<Text
 						style={[

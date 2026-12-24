@@ -1,6 +1,6 @@
 {
   "name": "@opencode/mobile",
-  "version": "1.6.4",
+  "version": "1.6.5",
   "description": "Codex mobile remote-control shell adapted from OpenChamber / OpenCode Mobile",
   "private": true,
   "author": {

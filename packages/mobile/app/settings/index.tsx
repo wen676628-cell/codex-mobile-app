@@ -12,11 +12,12 @@ import {
 	fetchAvailableUpdate,
 	type AppUpdateInfo,
 } from "@/lib/appUpdates";
+import { bridgeLabel } from "@/lib/agentBrand";
 import { useConnectionStore } from "@/stores/useConnectionStore";
 import packageJson from "../../package.json";
 
 export default function SettingsIndexScreen() {
-	const { disconnect, mode, isConnected } = useConnectionStore();
+	const { disconnect, mode, isConnected, backend } = useConnectionStore();
 	const isCodex = mode === "codex";
 	const [updateInfo, setUpdateInfo] = useState<AppUpdateInfo | null>(null);
 	const [checkingUpdate, setCheckingUpdate] = useState(true);
@@ -108,7 +109,7 @@ export default function SettingsIndexScreen() {
 				}
 			>
 				<SettingsRow
-					title={isCodex ? "Codex Bridge" : "连接"}
+					title={isCodex ? bridgeLabel(backend) : "连接"}
 					onPress={() =>
 						router.push(
 							isCodex ? "/onboarding/codex" : "/settings/connection",
