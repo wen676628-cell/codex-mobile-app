@@ -27,6 +27,14 @@ function parseDeepLinkAuth(linkUrl: string): DeepLinkAuthResult | null {
 			}
 		}
 
+		// codexremote://pair links are Codex Bridge pairing links; they are
+		// handled by app/pair.tsx. Treating them as an OpenCode server URL
+		// (baseUrl = "codexremote://pair") leaves the app "connected" to
+		// nothing, so never parse them here.
+		if (url.protocol !== "http:" && url.protocol !== "https:") {
+			return null;
+		}
+
 		// Handle web URL with token parameter (e.g., from Cloudflare tunnel)
 		const token = url.searchParams.get("token");
 		if (token) {

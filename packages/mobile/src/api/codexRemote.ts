@@ -98,6 +98,22 @@ async function probeCandidate(
   }
 }
 
+const CODEX_REQUEST_TIMEOUT_MS = 15000;
+
+export interface CodexApproval {
+  id: string;
+  sessionId: string;
+  turnId?: string;
+  itemId?: string;
+  kind?: string;
+  title?: string;
+  detail?: string;
+  command?: string;
+  cwd?: string;
+  files?: string[];
+  createdAt?: string;
+}
+
 async function codexRequest<T>(
   path: string,
   init: RequestInit = {},
@@ -111,25 +127,55 @@ async function codexRequest<T>(
   if (init.body) headers.set("Content-Type", "application/json");
 
   const request = async (baseUrl: string): Promise<T> => {
-    let response: Response;
+    const controller = new AbortController();
+    const timer = setTimeout(
+      () => controller.abort(),
+      CODEX_REQUEST_TIMEOUT_MS,
+    );
     try {
-      response = await fetch(`${baseUrl.replace(/\/+$/, "")}${path}`, {
-        ...init,
-        headers,
-      });
-    } catch (error) {
-      throw new BridgeRequestError(
-        error instanceof Error ? error.message : "Codex Bridge 连接中断",
-      );
+      let response: Response;
+      try {
+        response = await fetch(`${baseUrl.replace(/\/+$/, "")}${path}`, {
+          ...init,
+          headers,
+          signal: controller.signal,
+        });
+      } catch (error) {
+        throw new BridgeRequestError(
+          controller.signal.aborted
+            ? "Codex Bridge 请求超时，请检查网络或隧道"
+            : error instanceof Error
+              ? error.message
+              : "Codex Bridge 连接中断",
+        );
+      }
+      if (!response.ok) {
+        let detail = "";
+        try {
+          const body = await response.text();
+          if (body) {
+            try {
+              const parsed = JSON.parse(body) as { error?: unknown };
+              if (typeof parsed?.error === "string") detail = parsed.error;
+            } catch {
+              detail = body.slice(0, 160);
+            }
+          }
+        } catch {
+          // Ignore unreadable error bodies.
+        }
+        throw new BridgeRequestError(
+          detail
+            ? `Codex Bridge 返回 HTTP ${response.status}：${detail}`
+            : `Codex Bridge 返回 HTTP ${response.status}`,
+          response.status,
+        );
+      }
+      const text = await response.text();
+      return (text ? JSON.parse(text) : undefined) as T;
+    } finally {
+      clearTimeout(timer);
     }
-    if (!response.ok) {
-      throw new BridgeRequestError(
-        `Codex Bridge 返回 HTTP ${response.status}`,
-        response.status,
-      );
-    }
-    const text = await response.text();
-    return (text ? JSON.parse(text) : undefined) as T;
   };
 
   try {
@@ -309,15 +355,26 @@ export const codexRemoteApi = {
     approvalId: string,
     response: "once" | "always" | "reject",
   ): Promise<void> {
+    const decision =
+      response === "reject"
+        ? "deny"
+        : response === "always"
+          ? "approve_for_session"
+          : "approve";
     await codexRequest(
       `/v1/sessions/${encodeURIComponent(sessionId)}/approvals/${encodeURIComponent(approvalId)}`,
       {
         method: "POST",
-        body: JSON.stringify({
-          decision: response === "reject" ? "deny" : "approve",
-        }),
+        body: JSON.stringify({ decision }),
       },
     );
+  },
+
+  async listApprovals(sessionId?: string): Promise<CodexApproval[]> {
+    const query = sessionId
+      ? `?sessionId=${encodeURIComponent(sessionId)}`
+      : "";
+    return codexRequest<CodexApproval[]>(`/v1/approvals${query}`);
   },
 
   interrupt(sessionId: string): Promise<unknown> {

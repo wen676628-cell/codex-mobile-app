@@ -132,8 +132,9 @@ export function Header({
 									className={headerStyles.tabButton({ isActive })}
 									style={({ pressed }) => [
 										{
+											// Icon (20) + gap (5) + label + padding; CJK glyphs are ~14px wide.
 											width: showLabel
-												? 34 + tab.label.length * 7
+												? 41 + tab.label.length * 14
 												: 40,
 											borderRadius: 12,
 											backgroundColor: isActive

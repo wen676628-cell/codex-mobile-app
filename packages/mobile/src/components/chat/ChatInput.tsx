@@ -91,7 +91,10 @@ interface DraftRequest {
 }
 
 interface ChatInputProps {
-	onSend: (message: string, attachedFiles?: AttachedFile[]) => void;
+	onSend: (
+		message: string,
+		attachedFiles?: AttachedFile[],
+	) => void | boolean | Promise<void | boolean>;
 	onStop?: () => void;
 	isLoading?: boolean;
 	allowAttachments?: boolean;
@@ -687,7 +690,12 @@ export function ChatInput({
 		if (!text.trim() && attachedFiles.length === 0) return;
 
 		await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-		onSend(text.trim(), attachedFiles.length > 0 ? attachedFiles : undefined);
+		// Keep the draft if the send was rejected (offline / request failed).
+		const result = await onSend(
+			text.trim(),
+			attachedFiles.length > 0 ? attachedFiles : undefined,
+		);
+		if (result === false) return;
 		setText("");
 		setAttachedFiles([]);
 		setAutocompleteType(null);
@@ -763,7 +771,7 @@ export function ChatInput({
 					placeholderTextColor={colors.mutedForeground}
 					multiline
 					maxLength={10000}
-					editable={!isLoading && hasActiveSession}
+					editable={hasActiveSession}
 					className={chatInputStyles.textInput({})}
 					style={[
 						typography.body,

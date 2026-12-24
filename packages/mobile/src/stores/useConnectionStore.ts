@@ -22,6 +22,8 @@ interface ConnectionState {
 	pinnedDirectories: string[];
 	isConnected: boolean;
 	isInitialized: boolean;
+	/** Whether the Bridge actually answered recently (not just "we have a token"). */
+	serverReachable: boolean;
 }
 
 interface ConnectionActions {
@@ -34,6 +36,7 @@ interface ConnectionActions {
 	) => Promise<void>;
 	refreshRoutesFromBridge: () => Promise<void>;
 	ensureReachableRoute: () => Promise<string | null>;
+	markServerReachable: (reachable: boolean) => void;
 	setDirectory: (directory: string) => Promise<void>;
 	syncServerDirectory: () => Promise<void>;
 	loadPinnedDirectories: () => Promise<void>;
@@ -53,6 +56,7 @@ export const useConnectionStore = create<ConnectionStore>((set, get) => ({
 	pinnedDirectories: [],
 	isConnected: false,
 	isInitialized: false,
+	serverReachable: true,
 
 	initialize: async () => {
 		try {
@@ -98,8 +102,12 @@ export const useConnectionStore = create<ConnectionStore>((set, get) => ({
 				isInitialized: true,
 			});
 			if (mode === "codex" && serverUrl && authToken) {
-				await get().refreshRoutesFromBridge();
-				await get().syncServerDirectory();
+				// Do not block startup on the network: the chat screen shows
+				// "offline" until the first probe/WS frame succeeds.
+				void (async () => {
+					await get().refreshRoutesFromBridge();
+					await get().syncServerDirectory();
+				})();
 			}
 		} catch {
 			set({ isInitialized: true, isConnected: false });
@@ -158,7 +166,13 @@ export const useConnectionStore = create<ConnectionStore>((set, get) => ({
 				},
 				signal: controller.signal,
 			});
-			if (!response.ok) return;
+			if (!response.ok) {
+				if (response.status === 401 || response.status === 403) {
+					set({ serverReachable: false });
+				}
+				return;
+			}
+			set({ serverReachable: true });
 			const data = await response.json();
 			const reported = Array.isArray(data?.urls)
 				? data.urls.filter((item: unknown): item is string => typeof item === "string")
@@ -173,9 +187,14 @@ export const useConnectionStore = create<ConnectionStore>((set, get) => ({
 			set({ routeUrls: next });
 		} catch {
 			// Keep the last known routes when the bridge is temporarily unreachable.
+			set({ serverReachable: false });
 		} finally {
 			clearTimeout(timer);
 		}
+	},
+
+	markServerReachable: (reachable: boolean) => {
+		if (get().serverReachable !== reachable) set({ serverReachable: reachable });
 	},
 
 	ensureReachableRoute: async () => {
@@ -204,6 +223,7 @@ export const useConnectionStore = create<ConnectionStore>((set, get) => ({
 					await SecureStore.setItemAsync(STORAGE_KEYS.SERVER_URL, candidate);
 					set({ serverUrl: candidate });
 				}
+				set({ serverReachable: true });
 				return candidate;
 			} catch {
 				// Try the next route.
@@ -211,6 +231,7 @@ export const useConnectionStore = create<ConnectionStore>((set, get) => ({
 				clearTimeout(timer);
 			}
 		}
+		set({ serverReachable: false });
 		return null;
 	},
 
@@ -229,12 +250,15 @@ export const useConnectionStore = create<ConnectionStore>((set, get) => ({
 		if (!serverUrl || !authToken) return;
 
 		if (mode === "codex") {
+			const controller = new AbortController();
+			const timer = setTimeout(() => controller.abort(), 6000);
 			try {
 				const response = await fetch(`${serverUrl.replace(/\/+$/, "")}/v1/workspaces`, {
 					headers: {
 						Authorization: `Bearer ${authToken}`,
 						Accept: "application/json",
 					},
+					signal: controller.signal,
 				});
 				if (response.ok) {
 					const workspaces = await response.json();
@@ -251,6 +275,8 @@ export const useConnectionStore = create<ConnectionStore>((set, get) => ({
 				}
 			} catch (error) {
 				console.warn("Failed to sync Codex workspace:", error);
+			} finally {
+				clearTimeout(timer);
 			}
 			return;
 		}

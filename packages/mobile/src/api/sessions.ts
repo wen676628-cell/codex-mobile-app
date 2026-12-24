@@ -16,6 +16,7 @@ export interface Session {
 	parentID?: string;
 	title?: string;
 	model?: string;
+	status?: string;
 	summary?: {
 		additions: number;
 		deletions: number;
@@ -255,6 +256,11 @@ export const sessionsApi = {
 			{ response },
 			true,
 		);
+	},
+
+	async listApprovals(sessionId: string) {
+		if (!codexMode()) return [];
+		return codexRemoteApi.listApprovals(sessionId);
 	},
 
 	async interrupt(sessionId: string): Promise<void> {

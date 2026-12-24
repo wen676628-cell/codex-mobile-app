@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+	Alert,
 	Keyboard,
 	KeyboardAvoidingView,
 	Platform,
@@ -98,10 +99,39 @@ function extractTokensFromMessage(message: Message): number {
 	return 0;
 }
 
+type PendingApproval = Awaited<
+	ReturnType<typeof sessionsApi.listApprovals>
+>[number];
+
+function approvalToPermission(approval: PendingApproval): Permission {
+	const kind = approval.kind ?? "other";
+	const type = kind === "command" ? "bash" : kind === "file-change" ? "edit" : kind;
+	const files = Array.isArray(approval.files) ? approval.files : [];
+	const created = approval.createdAt ? Date.parse(approval.createdAt) : NaN;
+	return {
+		id: approval.id,
+		type,
+		pattern: approval.command ?? approval.detail,
+		sessionID: approval.sessionId,
+		messageID: approval.itemId ?? "",
+		callID: approval.itemId,
+		title: approval.title ?? "需要审批",
+		metadata: {
+			command: approval.command,
+			cwd: approval.cwd,
+			description: approval.detail,
+			path: approval.detail,
+			file_path: files[0] ?? approval.detail,
+			...(files.length > 0 ? { files } : {}),
+		},
+		time: { created: Number.isFinite(created) ? created : Date.now() },
+	};
+}
+
 export default function ChatScreen() {
 	const insets = useSafeAreaInsets();
 	const { colors } = useTheme();
-	const { directory, isConnected, mode } = useConnectionStore();
+	const { directory, isConnected, mode, serverReachable } = useConnectionStore();
 	const { setContextUsage } = useContextUsageContext();
 	const {
 		sessions,
@@ -285,6 +315,8 @@ export default function ChatScreen() {
 	const lastUserMessageContentRef = useRef<string>("");
 	const paginationSessionRef = useRef<string | null>(sessionId);
 	const messagesRef = useRef<Message[]>([]);
+	const sessionsRef = useRef(sessions);
+	sessionsRef.current = sessions;
 
 	// Get the current streaming message's parts for status display
 	const streamingMessageParts = useMemo(() => {
@@ -350,13 +382,13 @@ export default function ChatScreen() {
 			const currentId = currentAssistantMessageIdRef.current;
 			if (currentId && currentMessages.some((message) => message.id === currentId)) {
 				if (serverMessageId && serverMessageId !== currentId) {
-					setMessages((prev) =>
-						prev.map((message) =>
-							message.id === currentId
-								? { ...message, id: serverMessageId }
-								: message,
-						),
+					const renamed = currentMessages.map((message) =>
+						message.id === currentId
+							? { ...message, id: serverMessageId }
+							: message,
 					);
+					messagesRef.current = renamed;
+					setMessages(renamed);
 					currentAssistantMessageIdRef.current = serverMessageId;
 					return serverMessageId;
 				}
@@ -371,9 +403,30 @@ export default function ChatScreen() {
 				return streamingMessage.id;
 			}
 
+			if (serverMessageId) {
+				// A turn started elsewhere (desktop, or before this screen
+				// mounted): create the assistant bubble so its events render.
+				const created: Message = {
+					id: serverMessageId,
+					role: "assistant",
+					content: "",
+					parts: [],
+					isStreaming: true,
+					createdAt: Date.now(),
+					modelName: mode === "codex" ? "Codex" : undefined,
+					providerId: mode === "codex" ? "codex" : undefined,
+				};
+				const next = [...currentMessages, created];
+				messagesRef.current = next;
+				setMessages(next);
+				currentAssistantMessageIdRef.current = serverMessageId;
+				setIsLoading(true);
+				return serverMessageId;
+			}
+
 			return currentId;
 		},
-		[],
+		[mode],
 	);
 
 	const handleStreamEvent = useCallback(
@@ -407,7 +460,19 @@ export default function ChatScreen() {
 					metadata: props.metadata || {},
 					time: { created: props.time?.created || Date.now() },
 				};
-				setPermissions((prev) => [...prev, permission]);
+				setPermissions((prev) =>
+					prev.some((p) => p.id === permission.id)
+						? prev.map((p) => (p.id === permission.id ? permission : p))
+						: [...prev, permission],
+				);
+				return;
+			}
+
+			if (event.type === "permission.resolved") {
+				const resolvedId = props.id;
+				if (resolvedId) {
+					setPermissions((prev) => prev.filter((p) => p.id !== resolvedId));
+				}
 				return;
 			}
 
@@ -937,6 +1002,29 @@ export default function ChatScreen() {
 
 				setMessages(loadedMessages);
 
+				// Hydrate approvals and running state so a turn started on the
+				// desktop (or before this screen mounted) is visible and actionable.
+				try {
+					const pending = await sessionsApi.listApprovals(id);
+					if (requestId === loadSequenceRef.current && pending.length > 0) {
+						setPermissions((prev) => {
+							const others = prev.filter((p) => p.sessionID !== id);
+							return [...others, ...pending.map(approvalToPermission)];
+						});
+					}
+				} catch {
+					// Live approvals still arrive over the WebSocket.
+				}
+				const sessionStatus = sessionsRef.current.find(
+					(session) => session.id === id,
+				)?.status;
+				if (
+					requestId === loadSequenceRef.current &&
+					(sessionStatus === "running" || sessionStatus === "waiting_approval")
+				) {
+					setIsLoading(true);
+				}
+
 				// Restore model/agent selection from the session's last used values
 				if (lastProviderID && lastModelID) {
 					const provider = providersRef.current.find(
@@ -973,18 +1061,21 @@ export default function ChatScreen() {
 		if (currentSessionId !== prevContextSessionIdRef.current) {
 			prevContextSessionIdRef.current = currentSessionId;
 			setSessionId(currentSessionId);
+			// Switching sessions always loads the target history; a turn that was
+			// streaming in the previous session keeps running on the bridge.
+			setIsLoading(false);
+			currentAssistantMessageIdRef.current = null;
+			partsMapRef.current.clear();
+			messagesRef.current = [];
 			if (currentSessionId) {
-				// Don't reload if we're streaming - would overwrite the assistant placeholder
-				if (!isLoading) {
-					setMessages([]);
-					loadSessionMessages(currentSessionId);
-				}
+				setMessages([]);
+				loadSessionMessages(currentSessionId);
 			} else {
 				setMessages([]);
 				setIsLoadingHistory(false);
 			}
 		}
-	}, [currentSessionId, loadSessionMessages, isLoading]);
+	}, [currentSessionId, loadSessionMessages]);
 
 	// Update context when local sessionId changes (e.g., after creating a new session)
 	const prevLocalSessionIdRef = useRef<string | null>(null);
@@ -1024,8 +1115,15 @@ export default function ChatScreen() {
 	);
 
 	const handleSend = useCallback(
-		async (content: string, attachedFiles?: AttachedFile[]) => {
-			if (!isConnected || isLoading) return;
+		async (content: string, attachedFiles?: AttachedFile[]): Promise<boolean> => {
+			if (isLoading) return false;
+			if (!isConnected) {
+				Alert.alert(
+					"未连接",
+					"当前没有连接到电脑上的 Codex Bridge，请检查网络后重试。",
+				);
+				return false;
+			}
 
 			setIsLoading(true);
 
@@ -1088,6 +1186,7 @@ export default function ChatScreen() {
 					attachments,
 					mode === "codex" ? currentReasoningEffort : undefined,
 				);
+				return true;
 			} catch (error) {
 				console.error("Failed to send message:", error);
 				const errorMessage: Message = {
@@ -1096,10 +1195,18 @@ export default function ChatScreen() {
 					content: `错误：${error instanceof Error ? error.message : "发送失败"}`,
 					createdAt: Date.now(),
 				};
-				setMessages((prev) => [...prev, errorMessage]);
+				// Drop the optimistic bubbles; ChatInput keeps the draft because
+				// we report failure (false), so the user can retry without retyping.
+				setMessages((prev) => [
+					...prev.filter(
+						(message) => message.id !== userMessage.id && !message.isStreaming,
+					),
+					errorMessage,
+				]);
 				setIsLoading(false);
 				currentAssistantMessageIdRef.current = null;
 				partsMapRef.current.clear();
+				return false;
 			}
 		},
 		[
@@ -1128,8 +1235,22 @@ export default function ChatScreen() {
 		async (permissionId: string, response: PermissionResponse) => {
 			if (!sessionId) return;
 
-			await sessionsApi.respondToPermission(sessionId, permissionId, response);
-			setPermissions((prev) => prev.filter((p) => p.id !== permissionId));
+			try {
+				await sessionsApi.respondToPermission(sessionId, permissionId, response);
+				setPermissions((prev) => prev.filter((p) => p.id !== permissionId));
+			} catch (error) {
+				const status = (error as { status?: number } | null)?.status;
+				if (status === 404 || status === 409) {
+					setPermissions((prev) => prev.filter((p) => p.id !== permissionId));
+					Alert.alert("审批已失效", "这个审批已经在电脑上处理或已过期。");
+					return;
+				}
+				Alert.alert(
+					"审批失败",
+					error instanceof Error ? error.message : "请稍后再试",
+				);
+				throw error;
+			}
 		},
 		[sessionId],
 	);
@@ -1148,6 +1269,19 @@ export default function ChatScreen() {
 			);
 		} catch (error) {
 			console.error("Failed to stop turn:", error);
+			const status = (error as { status?: number } | null)?.status;
+			const message = error instanceof Error ? error.message : "停止失败";
+			if (status === 404 || status === 409 || /no active turn/i.test(message)) {
+				setIsLoading(false);
+				currentAssistantMessageIdRef.current = null;
+				setMessages((prev) =>
+					prev.map((item) =>
+						item.isStreaming ? { ...item, isStreaming: false } : item,
+					),
+				);
+				return;
+			}
+			Alert.alert("停止失败", message);
 		}
 	}, [mode, sessionId]);
 
@@ -1213,7 +1347,7 @@ export default function ChatScreen() {
 					<ChatSessionBar
 						workspaceName={getWorkspaceLabel(directory)}
 						sessionTitle={sessionBarTitle}
-						isConnected={isConnected}
+						isConnected={isConnected && serverReachable}
 						isWorking={assistantStatus.isActive || isLoading}
 						onPress={openSessionSheet}
 					/>

@@ -133,6 +133,7 @@ export interface ShellSession {
   parentID?: string;
   title?: string;
   model?: string;
+  status?: string;
   time?: { created: number; updated: number };
   path?: string;
 }
@@ -153,6 +154,7 @@ export interface ShellMessage {
 export interface CodexWsMessage {
   type: string;
   seq?: number;
+  approvals?: Array<Record<string, unknown>>;
   event?: Record<string, unknown>;
 }
 
@@ -339,6 +341,7 @@ export function toShellSession(
     id: session.id,
     title: session.title,
     model: session.model,
+    status: session.status,
     projectID: session.workspaceId,
     directory,
     path: directory,
@@ -579,20 +582,16 @@ export function mapCodexStreamMessage(
         : (state.assistantText[itemId] ?? "");
     state.assistantText[itemId] = text;
     state.lastAssistantItem = itemId;
-    const now = atMs(typeof event.at === "string" ? event.at : undefined);
+    // A Codex turn emits several agentMessage items (commentary, then the
+    // final answer). Finishing one item must NOT end the turn: only
+    // turn.completed / turn.failed closes the assistant message.
     return {
-      type: "message.updated",
+      type: "message.part.updated",
       properties: {
         sessionID: sid,
         messageID: itemId,
-        info: {
-          id: itemId,
-          sessionID: sid,
-          role: "assistant",
-          finish: "stop",
-          time: { created: now, completed: now },
-        },
-        parts: [{ id: itemId, type: "text", text, content: text }],
+        info: { id: itemId, sessionID: sid, role: "assistant" },
+        part: { id: itemId, type: "text", text, content: text },
       },
     };
   }
@@ -687,6 +686,9 @@ export function mapCodexStreamMessage(
     const kind = approval.kind ?? "other";
     const shellType =
       kind === "command" ? "bash" : kind === "file-change" ? "edit" : kind;
+    const files = Array.isArray(approval.files)
+      ? approval.files.filter((item): item is string => typeof item === "string")
+      : [];
     return {
       type: "permission.updated",
       properties: {
@@ -705,10 +707,21 @@ export function mapCodexStreamMessage(
           cwd: approval.cwd,
           description: approval.detail,
           path: approval.detail,
-          file_path: approval.detail,
+          file_path: files[0] ?? approval.detail,
+          ...(files.length > 0 ? { files } : {}),
         },
         time: { created: now },
       },
+    };
+  }
+
+  if (type === "approval.resolved") {
+    const approvalId =
+      typeof event.approvalId === "string" ? event.approvalId : undefined;
+    if (!approvalId) return null;
+    return {
+      type: "permission.resolved",
+      properties: { sessionID: sid, id: approvalId },
     };
   }
 

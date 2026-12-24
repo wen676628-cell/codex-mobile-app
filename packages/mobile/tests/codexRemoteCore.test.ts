@@ -470,6 +470,146 @@ test("provides desktop plugin and terminal pairing setup with all network routes
   expect(buildPairingSetupScript("terminal")).not.toContain("$codex-mobile-pair");
 });
 
+test("keeps a turn open across agentMessage items until turn.completed", () => {
+  const state = createStreamMappingState();
+  mapCodexStreamMessage(
+    {
+      type: "event",
+      event: { type: "message.delta", sessionId: "s1", itemId: "msg-1", delta: "先看一下" },
+    },
+    "s1",
+    state,
+  );
+  // Finishing one agentMessage item must not finish the turn.
+  const completedItem = mapCodexStreamMessage(
+    {
+      type: "event",
+      event: {
+        type: "message.completed",
+        sessionId: "s1",
+        itemId: "msg-1",
+        text: "先看一下",
+        phase: "commentary",
+      },
+    },
+    "s1",
+    state,
+  );
+  expect(completedItem?.type).toBe("message.part.updated");
+  expect(
+    (completedItem?.properties.info as { finish?: string } | undefined)?.finish,
+  ).toBeUndefined();
+
+  // A tool call and the final answer still belong to the same turn.
+  const tool = mapCodexStreamMessage(
+    {
+      type: "event",
+      event: {
+        type: "tool.started",
+        sessionId: "s1",
+        itemId: "tool-1",
+        name: "commandExecution",
+        input: { command: "npm test" },
+      },
+    },
+    "s1",
+    state,
+  );
+  expect(tool?.type).toBe("message.part.updated");
+
+  mapCodexStreamMessage(
+    {
+      type: "event",
+      event: { type: "message.delta", sessionId: "s1", itemId: "msg-2", delta: "修好了" },
+    },
+    "s1",
+    state,
+  );
+  mapCodexStreamMessage(
+    {
+      type: "event",
+      event: {
+        type: "message.completed",
+        sessionId: "s1",
+        itemId: "msg-2",
+        text: "修好了",
+        phase: "final_answer",
+      },
+    },
+    "s1",
+    state,
+  );
+  const finished = mapCodexStreamMessage(
+    {
+      type: "event",
+      event: { type: "turn.completed", sessionId: "s1", turnId: "t1", status: "completed" },
+    },
+    "s1",
+    state,
+  );
+  expect(finished?.type).toBe("message.updated");
+  expect((finished?.properties.info as { finish?: string })?.finish).toBe("stop");
+});
+
+test("maps approval resolution and file-change file lists", () => {
+  const state = createStreamMappingState();
+  const requested = mapCodexStreamMessage(
+    {
+      type: "event",
+      event: {
+        type: "approval.requested",
+        sessionId: "s1",
+        approval: {
+          id: "a2",
+          sessionId: "s1",
+          kind: "file-change",
+          title: "Apply file changes",
+          detail: "apply patch",
+          files: ["src/a.ts", "src/b.ts"],
+          createdAt: "2026-01-01T00:00:00.000Z",
+        },
+      },
+    },
+    "s1",
+    state,
+  );
+  const metadata = requested?.properties.metadata as {
+    files?: string[];
+    file_path?: string;
+  };
+  expect(metadata.files).toEqual(["src/a.ts", "src/b.ts"]);
+  expect(metadata.file_path).toBe("src/a.ts");
+
+  const resolved = mapCodexStreamMessage(
+    {
+      type: "event",
+      event: {
+        type: "approval.resolved",
+        sessionId: "s1",
+        approvalId: "a2",
+        decision: "approve_for_session",
+      },
+    },
+    "s1",
+    state,
+  );
+  expect(resolved?.type).toBe("permission.resolved");
+  expect(resolved?.properties.id).toBe("a2");
+
+  const session = toShellSession(
+    {
+      id: "s2",
+      title: "Running",
+      workspaceId: "w1",
+      status: "running",
+      createdAt: "2026-01-01T00:00:00.000Z",
+      updatedAt: "2026-01-01T00:01:00.000Z",
+    },
+    [],
+  );
+  expect(session.status).toBe("running");
+});
+
 test("selects newer stable mobile releases and the platform download asset", () => {
   expect(normalizeReleaseVersion("codex-mobile-v1.6.1")).toBe("1.6.1");
   expect(compareVersions("1.10.0", "1.9.9")).toBeGreaterThan(0);

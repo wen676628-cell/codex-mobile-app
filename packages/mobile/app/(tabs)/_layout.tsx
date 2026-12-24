@@ -58,10 +58,14 @@ export default function TabsLayout() {
 		initializeSessionSync().catch(console.error);
 	}, []);
 
-	// Redirect to directory selection if connected but no directory set
+	// Redirect to directory selection if connected but no directory set.
+	// In Codex mode the bridge always exposes a workspace (defaults to its cwd),
+	// so a null directory there means the bridge is not reachable yet; stay on
+	// the chat screen (it shows the offline state) instead of bouncing back to
+	// the pairing form.
 	useEffect(() => {
-		if (isConnected && !directory) {
-			router.replace(mode === "codex" ? "/onboarding/codex" : "/onboarding/directory");
+		if (isConnected && !directory && mode !== "codex") {
+			router.replace("/onboarding/directory");
 		}
 	}, [isConnected, directory, mode]);
 
