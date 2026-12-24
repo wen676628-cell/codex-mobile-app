@@ -749,6 +749,37 @@ export const SessionSheet = forwardRef<BottomSheet, SessionSheetProps>(
 					)}
 				</View>
 
+				<TouchableOpacity
+					onPress={() => {
+						Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+						onNewSession(currentDirectory);
+					}}
+					accessibilityRole="button"
+					accessibilityLabel="新建会话"
+					style={{
+						flexDirection: "row",
+						alignItems: "center",
+						justifyContent: "center",
+						gap: 6,
+						minHeight: 44,
+						marginHorizontal: 12,
+						marginBottom: 10,
+						borderRadius: 12,
+						backgroundColor: colors.primary,
+					}}
+				>
+					<PlusIcon size={16} color={colors.primaryForeground} />
+					<Text
+						style={[
+							typography.uiLabel,
+							fontStyle("600"),
+							{ color: colors.primaryForeground },
+						]}
+					>
+						新建会话
+					</Text>
+				</TouchableOpacity>
+
 				{hasSearchQuery && filteredSessions.length > 0 && (
 					<Text
 						style={[
