@@ -195,26 +195,26 @@ export const typography = StyleSheet.create<TypographyStyles>({
 	uiHeader: {
 		fontFamily: FontFamilySans.semiBold,
 		fontSize: FontSizes.uiHeader,
-		lineHeight: FixedLineHeights.heading,
+		lineHeight: 22,
 	},
 	uiLabel: {
 		fontFamily: FontFamilySans.medium,
 		fontSize: FontSizes.uiLabel,
-		lineHeight: FixedLineHeights.ui,
-		letterSpacing: 0.2, // Reduced for Sans (was 0.4 for Mono)
+		// CJK needs a taller line box than the desktop's fixed 16px.
+		lineHeight: 20,
+		letterSpacing: 0.1,
 	},
 	meta: {
 		fontFamily: FontFamilySans.regular,
 		fontSize: FontSizes.meta,
-		lineHeight: FixedLineHeights.ui,
+		lineHeight: 18,
 	},
-	// Micro (badges) use Sans with fixed 16px line height
-	// (matches desktop --ui-badge-line-height: 1rem)
+	// Micro (badges) use Sans with a compact but legible CJK line box.
 	micro: {
 		fontFamily: FontFamilySans.regular,
 		fontSize: FontSizes.micro,
-		lineHeight: FixedLineHeights.ui,
-		letterSpacing: 0.2, // Reduced for Sans (was 0.35 for Mono)
+		lineHeight: 16,
+		letterSpacing: 0.1,
 	},
 	// Headings use Sans with proportional em-based sizes (matching PWA streamdown)
 	// PWA uses: h1=1.125em, h2=1.0625em, h3=1em, h4-h6=1em relative to body
@@ -246,25 +246,25 @@ export const typography = StyleSheet.create<TypographyStyles>({
 	bodySmall: {
 		fontFamily: FontFamilySans.regular,
 		fontSize: FontSizes.uiLabel,
-		lineHeight: FixedLineHeights.ui,
+		lineHeight: 20,
 	},
 	caption: {
 		fontFamily: FontFamilySans.regular,
 		fontSize: FontSizes.micro,
-		lineHeight: FixedLineHeights.ui,
-		letterSpacing: 0.2,
+		lineHeight: 16,
+		letterSpacing: 0.1,
 	},
 	button: {
 		fontFamily: FontFamilySans.medium,
 		fontSize: FontSizes.uiLabel,
-		lineHeight: FixedLineHeights.ui,
-		letterSpacing: 0.15, // Reduced for Sans (was 0.28 for Mono)
+		lineHeight: 20,
+		letterSpacing: 0.1,
 	},
 	buttonSmall: {
 		fontFamily: FontFamilySans.medium,
 		fontSize: FontSizes.micro,
-		lineHeight: FixedLineHeights.ui,
-		letterSpacing: 0.15,
+		lineHeight: 16,
+		letterSpacing: 0.1,
 	},
 });
 

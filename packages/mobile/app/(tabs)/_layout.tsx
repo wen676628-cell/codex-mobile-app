@@ -35,7 +35,7 @@ type MainTab = "chat" | "diff" | "files" | "terminal" | "git";
 
 export default function TabsLayout() {
 	const { colors } = useTheme();
-	const { isConnected, directory, mode, setDirectory } = useConnectionStore();
+	const { isConnected, directory, mode, setDirectory, serverReachable } = useConnectionStore();
 	const [activeTab, setActiveTab] = useState<MainTab>("chat");
 	const [contextUsage, setContextUsage] = useState<ContextUsage | null>(null);
 	const [diffFileCount, setDiffFileCount] = useState(0);
@@ -51,6 +51,7 @@ export default function TabsLayout() {
 	const [sessionCacheInfo, setSessionCacheInfo] = useState<
 		Map<string, SessionCacheInfo>
 	>(new Map());
+	const [sessionsError, setSessionsError] = useState<string | null>(null);
 
 	const sheetRef = useRef<BottomSheet>(null);
 
@@ -133,6 +134,7 @@ export default function TabsLayout() {
 			}
 			const { sessions: data } = await fetchSessionsWithCache();
 			setSessions(data);
+			setSessionsError(null);
 
 			const cacheInfoMap = new Map<string, SessionCacheInfo>();
 			for (const session of data) {
@@ -144,6 +146,11 @@ export default function TabsLayout() {
 			setSessionCacheInfo(cacheInfoMap);
 		} catch (error) {
 			console.error("Failed to fetch sessions:", error);
+			setSessionsError(
+				error instanceof Error && error.message
+					? error.message
+					: "请检查网络或隧道后重试",
+			);
 		} finally {
 			setIsLoadingSessions(false);
 		}
@@ -357,6 +364,16 @@ export default function TabsLayout() {
 						onSessionsPress={openSessionSheet}
 						contextUsage={contextUsage}
 						diffFileCount={diffFileCount}
+						sessionTitle={
+							activeTab === "chat"
+								? sessions.find((item) => item.id === currentSessionId)?.title?.trim() ||
+									(currentSessionId ? "未命名会话" : "新会话")
+								: undefined
+						}
+						sessionWorking={Boolean(
+							currentSessionId && streamingSessionIds.has(currentSessionId),
+						)}
+						sessionOnline={isConnected && serverReachable}
 					/>
 					<View style={styles.content}>{renderContent()}</View>
 
@@ -376,6 +393,10 @@ export default function TabsLayout() {
 						onUnshareSession={unshareSession}
 						onDeleteSession={deleteSession}
 						onChangeDirectory={handleChangeDirectory}
+						onRefresh={fetchSessions}
+						isRefreshing={isLoadingSessions}
+						sessionsError={sessionsError}
+						onRetrySessions={fetchSessions}
 					/>
 				</View>
 			</ContextUsageContext.Provider>

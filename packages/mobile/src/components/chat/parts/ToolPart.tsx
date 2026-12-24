@@ -38,8 +38,81 @@ interface ToolPartProps {
 	onSelectSession?: (sessionId: string) => void;
 }
 
+const TOOL_LABELS: Record<string, string> = {
+	commandexecution: "运行命令",
+	filechange: "修改文件",
+	websearch: "网络搜索",
+	"web-search": "网络搜索",
+	bash: "运行命令",
+	shell: "运行命令",
+	terminal: "运行命令",
+	cmd: "运行命令",
+	edit: "修改文件",
+	multiedit: "修改文件",
+	str_replace: "修改文件",
+	str_replace_based_edit_tool: "修改文件",
+	write: "写入文件",
+	create: "写入文件",
+	file_write: "写入文件",
+	read: "读取文件",
+	view: "读取文件",
+	file_read: "读取文件",
+	cat: "读取文件",
+	grep: "搜索内容",
+	search: "搜索内容",
+	find: "搜索内容",
+	ripgrep: "搜索内容",
+	glob: "查找文件",
+	list: "列出目录",
+	ls: "列出目录",
+	dir: "列出目录",
+	list_files: "列出目录",
+	task: "子任务",
+	todowrite: "更新待办",
+	todoread: "查看待办",
+	webfetch: "抓取网页",
+	fetch: "抓取网页",
+	curl: "抓取网页",
+	wget: "抓取网页",
+	skill: "技能",
+};
+
+/** Human label for a tool card: Codex item types, Claude Code names and MCP names. */
+export function toolDisplayName(toolName: string): string {
+	const raw = toolName?.trim() || "工具";
+	const lower = raw.toLowerCase();
+	if (TOOL_LABELS[lower]) return TOOL_LABELS[lower];
+	if (lower.startsWith("mcp__")) {
+		const rest = raw.slice("mcp__".length);
+		const split = rest.indexOf("__");
+		return split >= 0 ? `MCP · ${rest.slice(split + 2)}` : "MCP 工具";
+	}
+	if (raw.includes(".")) {
+		const [server, ...rest] = raw.split(".");
+		const tool = rest.join(".");
+		return tool ? `${server} · ${tool}` : raw;
+	}
+	return raw;
+}
+
 function getToolIcon(toolName: string, color: string) {
 	const name = toolName.toLowerCase();
+
+	if (name === "commandexecution") {
+		return <TerminalIcon size={12} color={color} />;
+	}
+
+	if (name === "filechange") {
+		return <FileEditIcon size={12} color={color} />;
+	}
+
+	if (name === "websearch") {
+		return <GlobeIcon size={12} color={color} />;
+	}
+
+	if (name.startsWith("mcp__") || name.includes(".")) {
+		return <ToolIcon size={12} color={color} />;
+	}
 
 	if (
 		name === "edit" ||
@@ -206,31 +279,58 @@ function formatGlobExpandedOutput(output: string, maxFiles: number = 5): string 
 function formatToolDescription(part: ToolPartData): string {
 	const input = part.input;
 	if (!input) return "";
+	const name = (part.toolName || "").toLowerCase();
 
-	if (part.toolName === "edit" || part.toolName === "write") {
-		const filePath = input.filePath || input.file_path || input.path;
+	if (
+		name === "edit" ||
+		name === "write" ||
+		name === "filechange" ||
+		name === "multiedit" ||
+		name === "file_write"
+	) {
+		const changes = Array.isArray(input.changes) ? input.changes : [];
+		const firstChange = changes[0] as { path?: string } | undefined;
+		const filePath =
+			firstChange?.path || input.filePath || input.file_path || input.path;
 		if (typeof filePath === "string") {
-			return filePath.split("/").pop() || filePath;
+			const base = filePath.split(/[\\/]/).pop() || filePath;
+			return changes.length > 1 ? `${base} 等 ${changes.length} 个文件` : base;
 		}
 	}
 
-	if (part.toolName === "bash" && typeof input.command === "string") {
+	if (
+		(name === "bash" || name === "commandexecution" || name === "shell") &&
+		typeof input.command === "string"
+	) {
 		const firstLine = input.command.split("\n")[0];
 		return firstLine.length > 40 ? `${firstLine.slice(0, 40)}...` : firstLine;
 	}
 
-	if (part.toolName === "read" && typeof input.filePath === "string") {
+	if (
+		(name === "read" || name === "view" || name === "file_read") &&
+		typeof input.filePath === "string"
+	) {
 		return input.filePath.split("/").pop() || input.filePath;
 	}
 
-	if (part.toolName === "task" && typeof input.description === "string") {
+	if (name === "task" && typeof input.description === "string") {
 		return input.description.length > 40
 			? `${input.description.slice(0, 40)}...`
 			: input.description;
 	}
 
-	if (part.toolName === "glob") {
+	if (name === "glob") {
 		return formatGlobOutput(input, part.output);
+	}
+
+	if (name === "websearch" && typeof input.query === "string") {
+		return input.query.length > 40 ? `${input.query.slice(0, 40)}...` : input.query;
+	}
+
+	if ((name === "grep" || name === "search") && typeof input.pattern === "string") {
+		const target =
+			typeof input.path === "string" ? ` · ${input.path.split(/[\\/]/).pop()}` : "";
+		return `${input.pattern}${target}`;
 	}
 
 	return "";
@@ -271,7 +371,7 @@ export function ToolPart({ part, onSelectSession }: ToolPartProps) {
 					gap: 6,
 					paddingHorizontal: 8,
 					paddingVertical: 6,
-					minHeight: 34,
+					minHeight: 40,
 					backgroundColor: pressed
 						? withOpacity(colors.toolBackground, OPACITY.light)
 						: "transparent",
@@ -307,7 +407,7 @@ export function ToolPart({ part, onSelectSession }: ToolPartProps) {
 						]}
 					>
 
-						{toolName}
+						{toolDisplayName(toolName)}
 					</Text>
 					{description && (
 						<Text
@@ -326,7 +426,10 @@ export function ToolPart({ part, onSelectSession }: ToolPartProps) {
 				</View>
 				<View style={{ flexDirection: "row", alignItems: "center", gap: 4, flexShrink: 0 }}>
 					{part.state === "running" && (
-						<Text style={[typography.micro, { color: colors.info }]}>●</Text>
+						<Text style={[typography.micro, { color: colors.info }]}>运行中</Text>
+					)}
+					{part.state === "error" && (
+						<Text style={[typography.micro, { color: colors.destructive }]}>失败</Text>
 					)}
 				</View>
 			</Pressable>

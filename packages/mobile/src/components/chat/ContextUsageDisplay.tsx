@@ -103,7 +103,9 @@ export function ContextUsageDisplay({ usage, size = "default" }: ContextUsageDis
 				onPressIn={handleLongPressStart}
 				onPressOut={handleLongPressEnd}
 				onPress={() => setModalVisible(true)}
+				hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}
 				className={contextUsageDisplayStyles.container({})}
+				style={{ minHeight: 28 }}
 			>
 				<DonutChartIcon color={colors.mutedForeground} size={size === "compact" ? 14 : 16} />
 				<Text

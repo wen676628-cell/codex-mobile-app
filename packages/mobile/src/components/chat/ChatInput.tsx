@@ -816,6 +816,7 @@ export function ChatInput({
 										gap: 5,
 										paddingHorizontal: compact ? 6 : 9,
 										paddingVertical: compact ? 4 : 5,
+										minHeight: compact ? 30 : 34,
 										borderRadius: 999,
 										borderWidth: 1,
 										borderColor: glass.borderSubtle,
@@ -825,6 +826,7 @@ export function ChatInput({
 								]}
 								accessibilityLabel={`推理强度 ${reasoningEffortLabel(reasoningEffort)}`}
 								accessibilityRole="button"
+								hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
 							>
 								<BrainIcon
 									size={13}
@@ -852,6 +854,7 @@ export function ChatInput({
 									{
 										paddingHorizontal: compact ? 6 : 8,
 										paddingVertical: compact ? 4 : 5,
+										minHeight: compact ? 30 : 34,
 										borderRadius: 999,
 										borderWidth: 1,
 										borderColor: glass.borderSubtle,
@@ -861,6 +864,7 @@ export function ChatInput({
 								]}
 								disabled={!onModelPress}
 								accessibilityRole="button"
+								hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
 								accessibilityLabel={
 									modelInfo
 										? `切换模型，当前 ${modelInfo.modelName}`

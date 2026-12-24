@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { type ContextUsage, ContextUsageDisplay } from "@/components/chat";
 import {
 	ChatIcon,
+	ChevronDownIcon,
 	CodeIcon,
 	FileIcon,
 	GitBranchIcon,
@@ -41,6 +42,10 @@ interface HeaderProps {
 	hasUpdate?: boolean;
 	contextUsage?: ContextUsage | null;
 	diffFileCount?: number;
+	/** Session title shown in the chat tab's single header bar. */
+	sessionTitle?: string;
+	sessionWorking?: boolean;
+	sessionOnline?: boolean;
 }
 
 function getTabIcon(tabId: MainTab, color: string, size: number) {
@@ -68,9 +73,17 @@ export function Header({
 	hasUpdate = false,
 	contextUsage,
 	diffFileCount = 0,
+	sessionTitle,
+	sessionWorking = false,
+	sessionOnline = true,
 }: HeaderProps) {
 	const insets = useSafeAreaInsets();
 	const { colors, glass } = useTheme();
+	const sessionDotColor = sessionWorking
+		? colors.primary
+		: sessionOnline
+			? colors.success
+			: colors.mutedForeground;
 	const tabsToShow = tabs.filter(
 		(tab) => !visibleTabs || visibleTabs.includes(tab.id),
 	);
@@ -100,17 +113,55 @@ export function Header({
 			<View className={headerStyles.content({})}>
 				{/* Left section: Sessions button + context usage */}
 				<View className={headerStyles.leftSection({})}>
-					<IconButton
-						icon={<PlaylistAddIcon color={colors.mutedForeground} size={20} />}
-						variant="ghost"
-						size="icon-sm"
-						onPress={onSessionsPress || onMenuPress}
-						accessibilityLabel="会话"
-						style={{
-							backgroundColor: glass.thin,
-							borderRadius: 14,
-						}}
-					/>
+					{sessionTitle ? (
+						<Pressable
+							onPress={onSessionsPress || onMenuPress}
+							accessibilityRole="button"
+							accessibilityLabel={`当前会话：${sessionTitle}。打开会话列表。`}
+							style={({ pressed }) => ({
+								flexDirection: "row",
+								alignItems: "center",
+								gap: 6,
+								height: 36,
+								paddingHorizontal: 10,
+								borderRadius: 14,
+								backgroundColor: glass.thin,
+								maxWidth: 190,
+								opacity: pressed ? 0.7 : 1,
+							})}
+						>
+							<View
+								style={{
+									width: 7,
+									height: 7,
+									borderRadius: 4,
+									backgroundColor: sessionDotColor,
+								}}
+							/>
+							<Text
+								numberOfLines={1}
+								style={[
+									typography.uiLabel,
+									{ color: colors.foreground, flexShrink: 1 },
+								]}
+							>
+								{sessionTitle}
+							</Text>
+							<ChevronDownIcon size={12} color={colors.mutedForeground} />
+						</Pressable>
+					) : (
+						<IconButton
+							icon={<PlaylistAddIcon color={colors.mutedForeground} size={20} />}
+							variant="ghost"
+							size="icon-sm"
+							onPress={onSessionsPress || onMenuPress}
+							accessibilityLabel="会话"
+							style={{
+								backgroundColor: glass.thin,
+								borderRadius: 14,
+							}}
+						/>
+					)}
 					{showContextUsage && (
 						<ContextUsageDisplay usage={contextUsage} size="compact" />
 					)}

@@ -89,6 +89,10 @@ interface SessionSheetProps {
 	onChangeDirectory?: () => void;
 	onOpenWorktreeManager?: () => void;
 	onOpenMultiRunLauncher?: () => void;
+	onRefresh?: () => void;
+	isRefreshing?: boolean;
+	sessionsError?: string | null;
+	onRetrySessions?: () => void;
 }
 
 const MAX_VISIBLE_SESSIONS = 7;
@@ -124,6 +128,10 @@ export const SessionSheet = forwardRef<BottomSheet, SessionSheetProps>(
 			onChangeDirectory,
 			onOpenWorktreeManager,
 			onOpenMultiRunLauncher,
+			onRefresh,
+			isRefreshing = false,
+			sessionsError,
+			onRetrySessions,
 		},
 		ref,
 	) {
@@ -768,6 +776,43 @@ export const SessionSheet = forwardRef<BottomSheet, SessionSheetProps>(
 							正在加载会话…
 						</Text>
 					</View>
+				) : sessions.length === 0 && sessionsError ? (
+					<View className="items-center py-6 px-8 gap-2">
+						<Text
+							style={[
+								typography.uiLabel,
+								{ color: colors.foreground, fontFamily: undefined },
+							]}
+						>
+							无法加载会话
+						</Text>
+						<Text
+							className="text-center"
+							style={[
+								typography.micro,
+								{ color: colors.mutedForeground },
+							]}
+						>
+							{sessionsError}
+						</Text>
+						{onRetrySessions && (
+							<TouchableOpacity
+								onPress={onRetrySessions}
+								style={{
+									marginTop: 4,
+									paddingHorizontal: 14,
+									paddingVertical: 8,
+									borderRadius: 10,
+									borderWidth: 1,
+									borderColor: withOpacity(colors.border, OPACITY.strong),
+								}}
+							>
+								<Text style={[typography.uiLabel, { color: colors.foreground }]}>
+									重试
+								</Text>
+							</TouchableOpacity>
+						)}
+					</View>
 				) : sessions.length === 0 ? (
 					<View className="items-center py-6 gap-1">
 						<Text
@@ -784,7 +829,7 @@ export const SessionSheet = forwardRef<BottomSheet, SessionSheetProps>(
 								{ color: withOpacity(colors.foreground, OPACITY.secondary) },
 							]}
 						>
-							创建第一个会话，开始使用 Codex。
+							创建第一个会话，开始使用。
 						</Text>
 					</View>
 				) : filteredSessions.length === 0 && hasSearchQuery ? (
@@ -824,6 +869,8 @@ export const SessionSheet = forwardRef<BottomSheet, SessionSheetProps>(
 						updateCellsBatchingPeriod={50}
 						windowSize={7}
 						removeClippedSubviews={true}
+						refreshing={Boolean(isRefreshing)}
+						onRefresh={onRefresh}
 					/>
 				)}
 			</BottomSheet>

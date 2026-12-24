@@ -42,7 +42,6 @@ import {
 } from "../../src/components/chat";
 import { getWorkspaceLabel } from "../../src/components/chat/quickStarts";
 import { agentLabel, bridgeLabel } from "../../src/lib/agentBrand";
-import { ChatSessionBar } from "../../src/components/chat/ChatSessionBar";
 import { WorkingPlaceholder } from "../../src/components/chat/WorkingPlaceholder";
 import {
 	useContextUsageContext,
@@ -132,7 +131,7 @@ function approvalToPermission(approval: PendingApproval): Permission {
 export default function ChatScreen() {
 	const insets = useSafeAreaInsets();
 	const { colors } = useTheme();
-	const { directory, isConnected, mode, serverReachable, backend } = useConnectionStore();
+	const { directory, isConnected, mode, backend } = useConnectionStore();
 	const { setContextUsage } = useContextUsageContext();
 	const {
 		sessions,
@@ -279,16 +278,6 @@ export default function ChatScreen() {
 		currentReasoningEffort,
 		modelInfo?.modelName,
 	]);
-
-	const activeSession = useMemo(() => {
-		const activeId = sessionId ?? currentSessionId;
-		if (!activeId) return undefined;
-		return sessions.find((item) => item.id === activeId);
-	}, [sessions, sessionId, currentSessionId]);
-
-	const sessionBarTitle =
-		activeSession?.title?.trim() ||
-		(sessionId || currentSessionId ? "未命名会话" : "新会话");
 
 	useEffect(() => {
 		setDraftRequest(null);
@@ -1345,13 +1334,6 @@ export default function ChatScreen() {
 				keyboardVerticalOffset={keyboardOffset}
 			>
 				<View style={styles.messageContainer}>
-					<ChatSessionBar
-						workspaceName={getWorkspaceLabel(directory)}
-						sessionTitle={sessionBarTitle}
-						isConnected={isConnected && serverReachable}
-						isWorking={assistantStatus.isActive || isLoading}
-						onPress={openSessionSheet}
-					/>
 					<MessageList
 						messages={visibleMessages}
 						isLoading={isLoading}

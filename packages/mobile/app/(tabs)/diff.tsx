@@ -214,7 +214,26 @@ function createSideBySidePairs(lines: DiffLine[]): SideBySideLine[] {
 	return result;
 }
 
-function highlightCode(code: string): React.ReactNode[] {
+const SYNTAX_DARK = {
+	keyword: "#C586C0",
+	string: "#CE9178",
+	comment: "#6A9955",
+	number: "#B5CEA8",
+};
+
+const SYNTAX_LIGHT = {
+	keyword: "#AF00DB",
+	string: "#A31515",
+	comment: "#008000",
+	number: "#098658",
+};
+
+type SyntaxPalette = typeof SYNTAX_DARK;
+
+function highlightCode(
+	code: string,
+	syntax: SyntaxPalette = SYNTAX_DARK,
+): React.ReactNode[] {
 	const keywords = [
 		"import",
 		"export",
@@ -261,7 +280,7 @@ function highlightCode(code: string): React.ReactNode[] {
 		const stringMatch = remaining.match(/^(["'`])(?:(?!\1)[^\\]|\\.)*\1/);
 		if (stringMatch) {
 			parts.push(
-				<Text key={key++} style={styles.syntaxString}>
+				<Text key={key++} style={{ color: syntax.string }}>
 					{stringMatch[0]}
 				</Text>,
 			);
@@ -273,7 +292,7 @@ function highlightCode(code: string): React.ReactNode[] {
 		const commentMatch = remaining.match(/^\/\/[^\n]*/);
 		if (commentMatch) {
 			parts.push(
-				<Text key={key++} style={styles.syntaxComment}>
+				<Text key={key++} style={{ color: syntax.comment }}>
 					{commentMatch[0]}
 				</Text>,
 			);
@@ -285,7 +304,7 @@ function highlightCode(code: string): React.ReactNode[] {
 		const numberMatch = remaining.match(/^\b\d+\.?\d*\b/);
 		if (numberMatch) {
 			parts.push(
-				<Text key={key++} style={styles.syntaxNumber}>
+				<Text key={key++} style={{ color: syntax.number }}>
 					{numberMatch[0]}
 				</Text>,
 			);
@@ -299,7 +318,7 @@ function highlightCode(code: string): React.ReactNode[] {
 			const word = wordMatch[0];
 			if (keywords.includes(word)) {
 				parts.push(
-					<Text key={key++} style={styles.syntaxKeyword}>
+					<Text key={key++} style={{ color: syntax.keyword }}>
 						{word}
 					</Text>,
 				);
@@ -329,7 +348,7 @@ function DiffLineComponent({
 	isLast?: boolean;
 	isNarrow?: boolean;
 }) {
-	const { colors } = useTheme();
+	const { colors, isDark } = useTheme();
 
 	const lineNumberWidth = isNarrow ? 32 : 36;
 
@@ -458,7 +477,7 @@ function DiffLineComponent({
 				<Text
 					style={[typography.code, { color: colors.foreground, fontSize: FontSizes.xs }]}
 				>
-					{highlightCode(line.content)}
+					{highlightCode(line.content, isDark ? SYNTAX_LIGHT : SYNTAX_DARK)}
 				</Text>
 			</ScrollView>
 		</View>
@@ -474,7 +493,7 @@ const SideBySideColumn = memo(function SideBySideColumn({
 	side: "left" | "right";
 	width: number;
 }) {
-	const { colors } = useTheme();
+	const { colors, isDark } = useTheme();
 	const lineNumberWidth = 32;
 
 	const getBackgroundColor = () => {
@@ -599,7 +618,7 @@ const SideBySideColumn = memo(function SideBySideColumn({
 				<Text
 					style={[typography.code, { color: colors.foreground, fontSize: FontSizes.microSmall }]}
 				>
-					{highlightCode(line.content)}
+					{highlightCode(line.content, isDark ? SYNTAX_LIGHT : SYNTAX_DARK)}
 				</Text>
 			</ScrollView>
 		</View>

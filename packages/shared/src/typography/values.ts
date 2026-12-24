@@ -37,12 +37,12 @@ export const VSCODE_TYPOGRAPHY = {
 } as const;
 
 export const MOBILE_TYPOGRAPHY = {
-	markdown: "1rem",
-	code: "0.875rem",
-	uiHeader: "0.9375rem",
-	uiLabel: "0.875rem",
-	meta: "0.875rem",
-	micro: "0.875rem", // Aligned with desktop (14px)
+	markdown: "1rem", // 16px body
+	code: "0.875rem", // 14px
+	uiHeader: "1.0625rem", // 17px titles
+	uiLabel: "0.9375rem", // 15px primary UI text
+	meta: "0.8125rem", // 13px secondary text
+	micro: "0.75rem", // 12px badges and captions
 } as const;
 
 export type FontSizeOption = keyof typeof FONT_SIZE_SCALES;
