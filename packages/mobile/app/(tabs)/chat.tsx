@@ -115,6 +115,7 @@ export default function ChatScreen() {
 
 	const [messages, setMessages] = useState<Message[]>([]);
 	const [isLoading, setIsLoading] = useState(false);
+	const [isLoadingHistory, setIsLoadingHistory] = useState(false);
 	const [sessionId, setSessionId] = useState<string | null>(null);
 	const [permissions, setPermissions] = useState<Permission[]>([]);
 
@@ -568,7 +569,7 @@ export default function ChatScreen() {
 	// This prevents infinite loops when provider/agent arrays get new references
 	const providersRef = useRef<Provider[]>(providers);
 	const agentsRef = useRef<Agent[]>(agents);
-	const isLoadingSessionRef = useRef(false);
+	const loadSequenceRef = useRef(0);
 
 	useEffect(() => {
 		providersRef.current = providers;
@@ -849,12 +850,12 @@ export default function ChatScreen() {
 		async (id: string) => {
 			if (!isConnected) return;
 
-			// Prevent multiple simultaneous loads
-			if (isLoadingSessionRef.current) return;
-			isLoadingSessionRef.current = true;
+			const requestId = ++loadSequenceRef.current;
+			setIsLoadingHistory(true);
 
 			try {
 				const data = await sessionsApi.getMessages(id);
+				if (requestId !== loadSequenceRef.current) return;
 				const loadedMessages: Message[] = [];
 
 				// Track the last assistant message's model/agent info for restoration
@@ -955,9 +956,13 @@ export default function ChatScreen() {
 					}
 				}
 			} catch (error) {
-				console.error("Failed to load session messages:", error);
+				if (requestId === loadSequenceRef.current) {
+					console.error("Failed to load session messages:", error);
+				}
 			} finally {
-				isLoadingSessionRef.current = false;
+				if (requestId === loadSequenceRef.current) {
+					setIsLoadingHistory(false);
+				}
 			}
 		},
 		[isConnected], // Removed providers, agents - using refs for stable access
@@ -971,10 +976,12 @@ export default function ChatScreen() {
 			if (currentSessionId) {
 				// Don't reload if we're streaming - would overwrite the assistant placeholder
 				if (!isLoading) {
+					setMessages([]);
 					loadSessionMessages(currentSessionId);
 				}
 			} else {
 				setMessages([]);
+				setIsLoadingHistory(false);
 			}
 		}
 	}, [currentSessionId, loadSessionMessages, isLoading]);
@@ -1213,6 +1220,7 @@ export default function ChatScreen() {
 					<MessageList
 						messages={visibleMessages}
 						isLoading={isLoading}
+						isLoadingHistory={isLoadingHistory}
 						onRevert={handleRevert}
 						onFork={handleFork}
 						onSelectSession={handleSelectSession}

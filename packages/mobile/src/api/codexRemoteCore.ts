@@ -25,6 +25,18 @@ export interface CodexConnectionTarget extends CodexConnectionCandidate {
   candidates?: CodexConnectionCandidate[];
 }
 
+const ROUTE_PRIORITY: Record<CodexConnectionRoute, number> = {
+  relay: 0,
+  public: 1,
+  tailscale: 2,
+  configured: 3,
+  lan: 4,
+};
+
+export function codexRoutePriority(route?: CodexConnectionRoute): number {
+  return route ? ROUTE_PRIORITY[route] : Number.MAX_SAFE_INTEGER;
+}
+
 export interface CodexHostInfo {
   id: string;
   name: string;

@@ -6,7 +6,7 @@ on:
       version:
         description: "Release version (for example 1.5.0)"
         required: true
-        default: "1.6.2"
+        default: "1.6.3"
         type: string
       platform:
         description: "Platforms to build"
@@ -72,11 +72,11 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           EXPO_NO_TELEMETRY: "1"
-        run: bash packages/mobile/scripts/build-android-release.sh "${{ inputs.version || '1.6.2' }}"
+        run: bash packages/mobile/scripts/build-android-release.sh "${{ inputs.version || '1.6.3' }}"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: CodexMobile-${{ inputs.version || '1.6.2' }}-android
+          name: CodexMobile-${{ inputs.version || '1.6.3' }}-android
           path: artifacts/CodexMobile-*-android.*
           if-no-files-found: error
           retention-days: 14
@@ -107,12 +107,12 @@ jobs:
       - name: Build iOS simulator zip and unsigned IPA
         env:
           EXPO_NO_TELEMETRY: "1"
-        run: bash packages/mobile/scripts/build-ios-release.sh "${{ inputs.version || '1.6.2' }}"
+        run: bash packages/mobile/scripts/build-ios-release.sh "${{ inputs.version || '1.6.3' }}"
 
       - name: Upload iOS artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: CodexMobile-${{ inputs.version || '1.6.2' }}-ios
+          name: CodexMobile-${{ inputs.version || '1.6.3' }}-ios
           path: artifacts/CodexMobile-*-ios-*
           if-no-files-found: error
           retention-days: 14

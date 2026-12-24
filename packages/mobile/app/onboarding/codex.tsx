@@ -50,6 +50,9 @@ export default function CodexConnectScreen() {
 				selectedTarget.baseUrl,
 				selectedTarget.token,
 				"codex",
+				selectedTarget.candidates?.map((candidate) => candidate.baseUrl) ?? [
+					selectedTarget.baseUrl,
+				],
 			);
 			const workspaces = await codexRemoteApi
 				.getWorkspaces()

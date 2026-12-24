@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import {
   buildCodexWsUrl,
+  codexRoutePriority,
   createStreamMappingState,
   historyToShellMessages,
   mapCodexStreamMessage,
@@ -95,6 +96,13 @@ test("keeps every direct route from a combined pairing QR link", () => {
   expect(directOnly.candidates).toHaveLength(2);
   expect(directOnly.candidates?.[0]?.route).toBe("tailscale");
   expect(directOnly.candidates?.[1]?.route).toBe("configured");
+});
+
+test("prefers reliable public routes over same-Wi-Fi routes", () => {
+  const routes = ["lan", "configured", "tailscale", "public", "relay"] as const;
+  expect(routes.slice().sort((a, b) => codexRoutePriority(a) - codexRoutePriority(b)))
+    .toEqual(["relay", "public", "tailscale", "configured", "lan"]);
+  expect(codexRoutePriority("lan")).toBeGreaterThan(codexRoutePriority("public"));
 });
 
 test("maps Codex sessions and history into the shell message model", () => {

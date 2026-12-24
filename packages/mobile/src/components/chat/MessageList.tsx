@@ -5,7 +5,7 @@ import type {
 	NativeScrollEvent,
 	NativeSyntheticEvent,
 } from "react-native";
-import { View } from "react-native";
+import { ActivityIndicator, Text, View } from "react-native";
 import { ArrowDownIcon } from "@/components/icons";
 import { IconButton } from "@/components/ui";
 import { getShadowColor, ShadowTokens, useTheme } from "@/theme";
@@ -17,6 +17,7 @@ import type { Message } from "./types";
 type MessageListProps = {
 	messages: Message[];
 	isLoading?: boolean;
+	isLoadingHistory?: boolean;
 	onRevert?: (messageId: string) => void;
 	onFork?: (messageId: string) => void;
 	onSelectSession?: (sessionId: string) => void;
@@ -29,6 +30,7 @@ type MessageListProps = {
 export function MessageList({
 	messages,
 	isLoading,
+	isLoadingHistory,
 	onRevert,
 	onFork,
 	onSelectSession,
@@ -132,6 +134,24 @@ export function MessageList({
 		Haptics.selectionAsync();
 		listRef.current?.scrollToEnd({ animated: true });
 	}, []);
+
+	if (messages.length === 0 && isLoadingHistory) {
+		return (
+			<View
+				style={{
+					flex: 1,
+					alignItems: "center",
+					justifyContent: "center",
+					gap: 10,
+				}}
+			>
+				<ActivityIndicator size="small" color={colors.primary} />
+				<Text style={{ color: colors.mutedForeground, fontSize: 14 }}>
+					正在加载会话…
+				</Text>
+			</View>
+		);
+	}
 
 	if (messages.length === 0 && !isLoading) {
 		return (

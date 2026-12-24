@@ -7,6 +7,7 @@ const STORAGE_KEYS = {
 	DIRECTORY: "openchamber_directory",
 	PINNED_DIRECTORIES: "openchamber_pinned_directories",
 	MODE: "codex_remote_mode",
+	ROUTE_URLS: "codex_remote_route_urls",
 } as const;
 
 export type ConnectionMode = "opencode" | "codex";
@@ -14,6 +15,7 @@ export type ConnectionMode = "opencode" | "codex";
 interface ConnectionState {
 	serverUrl: string | null;
 	authToken: string | null;
+	routeUrls: string[];
 	mode: ConnectionMode;
 	directory: string | null;
 	homeDirectory: string | null;
@@ -28,7 +30,10 @@ interface ConnectionActions {
 		serverUrl: string,
 		authToken: string,
 		mode?: ConnectionMode,
+		routeUrls?: string[],
 	) => Promise<void>;
+	refreshRoutesFromBridge: () => Promise<void>;
+	ensureReachableRoute: () => Promise<string | null>;
 	setDirectory: (directory: string) => Promise<void>;
 	syncServerDirectory: () => Promise<void>;
 	loadPinnedDirectories: () => Promise<void>;
@@ -41,6 +46,7 @@ type ConnectionStore = ConnectionState & ConnectionActions;
 export const useConnectionStore = create<ConnectionStore>((set, get) => ({
 	serverUrl: null,
 	authToken: null,
+	routeUrls: [],
 	mode: "opencode",
 	directory: null,
 	homeDirectory: null,
@@ -50,12 +56,13 @@ export const useConnectionStore = create<ConnectionStore>((set, get) => ({
 
 	initialize: async () => {
 		try {
-			const [serverUrl, authToken, directory, pinnedDirectoriesRaw, storedMode] = await Promise.all([
+			const [serverUrl, authToken, directory, pinnedDirectoriesRaw, storedMode, routeUrlsRaw] = await Promise.all([
 				SecureStore.getItemAsync(STORAGE_KEYS.SERVER_URL),
 				SecureStore.getItemAsync(STORAGE_KEYS.AUTH_TOKEN),
 				SecureStore.getItemAsync(STORAGE_KEYS.DIRECTORY),
 				SecureStore.getItemAsync(STORAGE_KEYS.PINNED_DIRECTORIES),
 				SecureStore.getItemAsync(STORAGE_KEYS.MODE),
+				SecureStore.getItemAsync(STORAGE_KEYS.ROUTE_URLS),
 			]);
 
 			let pinnedDirectories: string[] = [];
@@ -68,10 +75,22 @@ export const useConnectionStore = create<ConnectionStore>((set, get) => ({
 			}
 
 			const mode: ConnectionMode = storedMode === "codex" ? "codex" : "opencode";
+			let routeUrls: string[] = [];
+			if (routeUrlsRaw) {
+				try {
+					const parsed = JSON.parse(routeUrlsRaw);
+					if (Array.isArray(parsed)) {
+						routeUrls = parsed.filter((item): item is string => typeof item === "string");
+					}
+				} catch {
+					routeUrls = [];
+				}
+			}
 
 			set({
 				serverUrl,
 				authToken,
+				routeUrls,
 				mode,
 				directory,
 				pinnedDirectories,
@@ -79,6 +98,7 @@ export const useConnectionStore = create<ConnectionStore>((set, get) => ({
 				isInitialized: true,
 			});
 			if (mode === "codex" && serverUrl && authToken) {
+				await get().refreshRoutesFromBridge();
 				await get().syncServerDirectory();
 			}
 		} catch {
@@ -90,17 +110,26 @@ export const useConnectionStore = create<ConnectionStore>((set, get) => ({
 		serverUrl: string,
 		authToken: string,
 		mode: ConnectionMode = "opencode",
+		routeUrls: string[] = [],
 	) => {
 		const previous = get();
+		const normalizedRouteUrls = Array.from(
+			new Set([serverUrl, ...routeUrls].filter(Boolean)),
+		);
 		await Promise.all([
 			SecureStore.setItemAsync(STORAGE_KEYS.SERVER_URL, serverUrl),
 			SecureStore.setItemAsync(STORAGE_KEYS.AUTH_TOKEN, authToken),
 			SecureStore.setItemAsync(STORAGE_KEYS.MODE, mode),
+			SecureStore.setItemAsync(
+				STORAGE_KEYS.ROUTE_URLS,
+				JSON.stringify(normalizedRouteUrls),
+			),
 		]);
 
 		set({
 			serverUrl,
 			authToken,
+			routeUrls: normalizedRouteUrls,
 			mode,
 			isConnected: true,
 			...(previous.mode !== mode ? { directory: null } : {}),
@@ -108,9 +137,81 @@ export const useConnectionStore = create<ConnectionStore>((set, get) => ({
 
 		// After connecting, sync the server's working directory
 		const state = get();
+		if (mode === "codex") {
+			await state.refreshRoutesFromBridge();
+		}
 		if (mode === "codex" || !state.directory) {
 			await state.syncServerDirectory();
 		}
+	},
+
+	refreshRoutesFromBridge: async () => {
+		const { serverUrl, authToken, routeUrls } = get();
+		if (!serverUrl || !authToken) return;
+		const controller = new AbortController();
+		const timer = setTimeout(() => controller.abort(), 4000);
+		try {
+			const response = await fetch(`${serverUrl.replace(/\/+$/, "")}/api/info`, {
+				headers: {
+					Authorization: `Bearer ${authToken}`,
+					Accept: "application/json",
+				},
+				signal: controller.signal,
+			});
+			if (!response.ok) return;
+			const data = await response.json();
+			const reported = Array.isArray(data?.urls)
+				? data.urls.filter((item: unknown): item is string => typeof item === "string")
+				: [];
+			const next = Array.from(
+				new Set([serverUrl, ...routeUrls, ...reported].filter(Boolean)),
+			);
+			if (next.length === routeUrls.length && next.every((value) => routeUrls.includes(value))) {
+				return;
+			}
+			await SecureStore.setItemAsync(STORAGE_KEYS.ROUTE_URLS, JSON.stringify(next));
+			set({ routeUrls: next });
+		} catch {
+			// Keep the last known routes when the bridge is temporarily unreachable.
+		} finally {
+			clearTimeout(timer);
+		}
+	},
+
+	ensureReachableRoute: async () => {
+		const { serverUrl, authToken, routeUrls } = get();
+		if (!serverUrl || !authToken) return null;
+		const candidates = Array.from(new Set([serverUrl, ...routeUrls]));
+		for (const candidate of candidates) {
+			const controller = new AbortController();
+			const timer = setTimeout(
+				() => controller.abort(),
+				candidate === serverUrl ? 1500 : 4000,
+			);
+			try {
+				const response = await fetch(
+					`${candidate.replace(/\/+$/, "")}/v1/info`,
+					{
+						headers: {
+							Authorization: `Bearer ${authToken}`,
+							Accept: "application/json",
+						},
+						signal: controller.signal,
+					},
+				);
+				if (!response.ok) continue;
+				if (candidate !== serverUrl) {
+					await SecureStore.setItemAsync(STORAGE_KEYS.SERVER_URL, candidate);
+					set({ serverUrl: candidate });
+				}
+				return candidate;
+			} catch {
+				// Try the next route.
+			} finally {
+				clearTimeout(timer);
+			}
+		}
+		return null;
 	},
 
 	setDirectory: async (directory: string) => {
@@ -253,11 +354,13 @@ export const useConnectionStore = create<ConnectionStore>((set, get) => ({
 			SecureStore.deleteItemAsync(STORAGE_KEYS.DIRECTORY),
 			SecureStore.deleteItemAsync(STORAGE_KEYS.PINNED_DIRECTORIES),
 			SecureStore.deleteItemAsync(STORAGE_KEYS.MODE),
+			SecureStore.deleteItemAsync(STORAGE_KEYS.ROUTE_URLS),
 		]);
 
 		set({
 			serverUrl: null,
 			authToken: null,
+			routeUrls: [],
 			mode: "opencode",
 			directory: null,
 			homeDirectory: null,

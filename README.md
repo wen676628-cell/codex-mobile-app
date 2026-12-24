@@ -14,6 +14,12 @@
 > dashboard, and place every available Wi-Fi / remote route into one QR code
 > or `codexremote://pair` link.
 >
+> **Version 1.6.3** adds automatic route failover across every saved
+> LAN / OpenTunnel / Tailscale address, restarts dead public tunnels,
+> refreshes all Codex sessions from every workspace, and loads only the
+> most recent 400 history items so long conversations open immediately.
+> Android version code is 6 and iOS build number is 6.
+>
 > **Version 1.6.2** turns the Codex connection, onboarding, chat, sessions,
 > reasoning, tools, approvals, diff, files, Git, terminal, settings and
 > update prompts into Chinese, while keeping the 1.6.1 multi-route pairing,

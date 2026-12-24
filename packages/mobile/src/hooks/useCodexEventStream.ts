@@ -33,22 +33,29 @@ export function useCodexEventStream(
   const scheduleReconnect = useCallback(() => {
     if (!activeRef.current || !enabled || !isConnected) return;
     if (reconnectRef.current) return;
-    const delay = delayRef.current;
+    const delay = Math.min(MAX_RECONNECT_MS, delayRef.current);
     delayRef.current = Math.min(MAX_RECONNECT_MS, delay * 2);
     reconnectRef.current = setTimeout(() => {
       reconnectRef.current = null;
-      connectRef.current();
+      void useConnectionStore
+        .getState()
+        .ensureReachableRoute()
+        .catch(() => null)
+        .finally(() => {
+          connectRef.current();
+        });
     }, delay);
   }, [enabled, isConnected]);
 
   const connect = useCallback(() => {
-    if (!enabled || !serverUrl || !authToken || !isConnected) return;
+    const live = useConnectionStore.getState();
+    if (!enabled || !live.serverUrl || !live.authToken || !live.isConnected) return;
     if (!activeRef.current) return;
     if (socketRef.current) return;
     let socket: WebSocket;
     try {
       socket = new WebSocket(
-        buildCodexWsUrl(serverUrl, authToken, cursorRef.current),
+        buildCodexWsUrl(live.serverUrl, live.authToken, cursorRef.current),
       );
     } catch {
       scheduleReconnect();
@@ -87,7 +94,7 @@ export function useCodexEventStream(
       if (!activeRef.current) return;
       scheduleReconnect();
     };
-  }, [enabled, serverUrl, authToken, isConnected, scheduleReconnect]);
+  }, [enabled, scheduleReconnect]);
   connectRef.current = connect;
 
   useEffect(() => {

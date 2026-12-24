@@ -228,7 +228,16 @@ bundle from the adapted router tree.
 `.github/workflows/mobile-release.yml` builds the first mobile release line on
 GitHub Actions:
 
-The `codex-mobile-v1.6.2` release line uses Android `versionCode` 5 and iOS
+The `codex-mobile-v1.6.3` release line uses Android `versionCode` 6 and iOS
+build number 6 under the same `dev.ayan.codexmobile` application ID.
+
+Version 1.6.3 stores every route from the pairing link and automatically
+switches from LAN to OpenTunnel / Tailscale when a route stops responding.
+The Bridge keeps public tunnels alive and history requests return the latest
+400 timeline items by default, while the session list refreshes all Codex
+workspaces.
+
+The `codex-mobile-v1.6.2` release line used Android `versionCode` 5 and iOS
 build number 5 under the same `dev.ayan.codexmobile` application ID.
 
 Version 1.6.2 localizes the user-facing mobile shell into Simplified Chinese:

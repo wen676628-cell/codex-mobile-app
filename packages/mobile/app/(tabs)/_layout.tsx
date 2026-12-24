@@ -124,6 +124,9 @@ export default function TabsLayout() {
 	const fetchSessions = useCallback(async () => {
 		setIsLoadingSessions(true);
 		try {
+			if (mode === "codex") {
+				await useConnectionStore.getState().refreshRoutesFromBridge();
+			}
 			const { sessions: data } = await fetchSessionsWithCache();
 			setSessions(data);
 
@@ -140,7 +143,7 @@ export default function TabsLayout() {
 		} finally {
 			setIsLoadingSessions(false);
 		}
-	}, []);
+	}, [mode]);
 
 	// Load sessions on connect
 	useEffect(() => {

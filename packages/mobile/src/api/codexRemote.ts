@@ -1,5 +1,6 @@
 import {
   buildCodexWsUrl,
+  codexRoutePriority,
   createStreamMappingState,
   historyToShellMessages,
   mapCodexStreamMessage,
@@ -24,7 +25,7 @@ import { getConnectionState } from "../stores/useConnectionStore";
 
 export interface CodexProbeResult {
   host: CodexHostInfo;
-  target: CodexConnectionCandidate;
+  target: CodexConnectionTarget;
 }
 
 class BridgeProbeError extends Error {
@@ -34,6 +35,16 @@ class BridgeProbeError extends Error {
   ) {
     super(message);
     this.name = "BridgeProbeError";
+  }
+}
+
+class BridgeRequestError extends Error {
+  constructor(
+    message: string,
+    readonly status?: number,
+  ) {
+    super(message);
+    this.name = "BridgeRequestError";
   }
 }
 
@@ -91,21 +102,45 @@ async function codexRequest<T>(
   path: string,
   init: RequestInit = {},
 ): Promise<T> {
-  const { serverUrl, authToken } = getConnectionState();
+  const state = getConnectionState();
+  const { serverUrl, authToken } = state;
   if (!serverUrl || !authToken) throw new Error("尚未连接 Codex Bridge");
   const headers = new Headers(init.headers);
   headers.set("Authorization", `Bearer ${authToken}`);
   headers.set("Accept", "application/json");
   if (init.body) headers.set("Content-Type", "application/json");
-  const response = await fetch(`${serverUrl.replace(/\/+$/, "")}${path}`, {
-    ...init,
-    headers,
-  });
-  if (!response.ok) {
-    throw new Error(`Codex Bridge 返回 HTTP ${response.status}`);
+
+  const request = async (baseUrl: string): Promise<T> => {
+    let response: Response;
+    try {
+      response = await fetch(`${baseUrl.replace(/\/+$/, "")}${path}`, {
+        ...init,
+        headers,
+      });
+    } catch (error) {
+      throw new BridgeRequestError(
+        error instanceof Error ? error.message : "Codex Bridge 连接中断",
+      );
+    }
+    if (!response.ok) {
+      throw new BridgeRequestError(
+        `Codex Bridge 返回 HTTP ${response.status}`,
+        response.status,
+      );
+    }
+    const text = await response.text();
+    return (text ? JSON.parse(text) : undefined) as T;
+  };
+
+  try {
+    return await request(serverUrl);
+  } catch (error) {
+    const status = error instanceof BridgeRequestError ? error.status : undefined;
+    if (status !== undefined && status < 500) throw error;
+    const next = await state.ensureReachableRoute();
+    if (next && next !== serverUrl) return request(next);
+    throw error;
   }
-  const text = await response.text();
-  return (text ? JSON.parse(text) : undefined) as T;
 }
 
 export const codexRemoteApi = {
@@ -121,54 +156,61 @@ export const codexRemoteApi = {
     if (candidates.length === 0) {
       throw new BridgeProbeError("配对链接里没有可用的 Bridge 路线");
     }
-    return new Promise<CodexProbeResult>((resolve, reject) => {
-      let remaining = candidates.length;
-      let settled = false;
-      const failures: BridgeProbeError[] = [];
+    const results: Array<CodexProbeResult & { priority: number }> = [];
+    const failures: BridgeProbeError[] = [];
 
-      for (const candidate of candidates) {
-        probeCandidate(candidate, 4500)
-          .then((host) => {
-            if (settled) return;
-            settled = true;
-            resolve({ host, target: candidate });
-          })
-          .catch((error: unknown) => {
-            failures.push(
-              error instanceof BridgeProbeError
-                ? error
-                : new BridgeProbeError(
-                    error instanceof Error
-                      ? error.message
-                      : "无法连接 Codex Bridge",
-                  ),
-            );
-            remaining -= 1;
-            if (settled || remaining > 0) return;
-
-            const authFailure = failures.find(
-              (failure) =>
-                failure.status === 401 || failure.status === 403,
-            );
-            if (authFailure) {
-              reject(authFailure);
-              return;
-            }
-            if (candidates.length > 1) {
-              reject(
-                new BridgeProbeError(
-                  "无法连接任何 Codex Bridge 路线。请保持电脑端配对运行；如果二维码过期，请重新生成。",
-                ),
-              );
-              return;
-            }
-            reject(
-              failures[0] ??
-                new BridgeProbeError("Could not reach Codex Bridge"),
-            );
+    await Promise.all(
+      candidates.map(async (candidate) => {
+        try {
+          const host = await probeCandidate(candidate, 3500);
+          results.push({
+            host,
+            target: candidate,
+            priority: codexRoutePriority(candidate.route),
           });
-      }
-    });
+        } catch (error) {
+          failures.push(
+            error instanceof BridgeProbeError
+              ? error
+              : new BridgeProbeError(
+                  error instanceof Error
+                    ? error.message
+                    : "无法连接 Codex Bridge",
+                ),
+          );
+        }
+      }),
+    );
+
+    if (results.length > 0) {
+      results.sort((left, right) => left.priority - right.priority);
+      const successfulUrls = new Set(
+        results.map((result) => result.target.baseUrl),
+      );
+      const orderedCandidates = [
+        ...results.map((result) => result.target),
+        ...candidates.filter((candidate) => !successfulUrls.has(candidate.baseUrl)),
+      ];
+      const best = results[0];
+      return {
+        host: best.host,
+        target: {
+          ...best.target,
+          candidates: orderedCandidates,
+        },
+      };
+    }
+
+    const authFailure = failures.find(
+      (failure) => failure.status === 401 || failure.status === 403,
+    );
+    if (authFailure) throw authFailure;
+    if (candidates.length > 1) {
+      throw new BridgeProbeError(
+        "无法连接任何 Codex Bridge 路线。请保持电脑端配对运行；如果二维码过期，请重新生成。",
+      );
+    }
+    throw failures[0] ?? new BridgeProbeError("Could not reach Codex Bridge");
   },
 
   getHost(): Promise<CodexHostInfo> {
@@ -229,7 +271,7 @@ export const codexRemoteApi = {
   async getMessages(sessionId: string): Promise<ShellMessage[]> {
     const [history, session] = await Promise.all([
       codexRequest<CodexHistory>(
-        `/v1/sessions/${encodeURIComponent(sessionId)}/history`,
+        `/v1/sessions/${encodeURIComponent(sessionId)}/history?limit=400`,
       ),
       codexRequest<CodexSession>(
         `/v1/sessions/${encodeURIComponent(sessionId)}`,
