@@ -1434,7 +1434,7 @@ export default function ChatScreen() {
 						onSend={handleSend}
 						onStop={mode === "codex" ? handleStop : undefined}
 						isLoading={isLoading}
-						allowAttachments={mode !== "codex"}
+						allowAttachments
 						placeholder={
 							isConnected
 								? mode === "codex"

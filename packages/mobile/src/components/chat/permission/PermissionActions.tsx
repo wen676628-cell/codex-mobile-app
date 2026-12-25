@@ -39,7 +39,7 @@ export function PermissionActions({
 				isDisabled={isResponding}
 			>
 				<ClockIcon size={14} color={colors.mutedForeground} />
-				<Button.Label>总是允许</Button.Label>
+				<Button.Label>本会话允许</Button.Label>
 			</Button>
 
 			<Button

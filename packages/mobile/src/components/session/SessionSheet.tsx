@@ -522,6 +522,25 @@ export const SessionSheet = forwardRef<BottomSheet, SessionSheetProps>(
 									>
 										{item.group.label}
 									</Text>
+									{!item.group.isMain && item.group.description ? (
+										<Text
+											numberOfLines={1}
+											ellipsizeMode="middle"
+											style={[
+												typography.micro,
+												{
+													color: withOpacity(
+														colors.foreground,
+														OPACITY.secondary,
+													),
+													fontSize: 10,
+													lineHeight: 13,
+												},
+											]}
+										>
+											{item.group.description}
+										</Text>
+									) : null}
 								</TouchableOpacity>
 								<TouchableOpacity
 									onPress={() =>

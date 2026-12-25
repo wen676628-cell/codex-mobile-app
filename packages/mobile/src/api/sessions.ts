@@ -191,15 +191,13 @@ export const sessionsApi = {
 		reasoningEffort?: string,
 	): Promise<void> {
 		if (codexMode()) {
-			if (attachments && attachments.length > 0) {
-				throw new Error("File attachments are not available through the Codex Bridge yet");
-			}
 			return codexRemoteApi.sendMessage(
 				sessionId,
 				text,
 				providerID,
 				modelID,
 				reasoningEffort,
+				attachments,
 			);
 		}
 		// Build parts array - files first, then text

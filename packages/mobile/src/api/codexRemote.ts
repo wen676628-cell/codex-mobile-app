@@ -336,9 +336,24 @@ export const codexRemoteApi = {
     _providerID?: string,
     modelID?: string,
     reasoningEffort?: string,
+    attachments?: Array<{ name?: string; type?: string; base64?: string }>,
   ): Promise<void> {
     // Codex app-server expects the raw model id, not OpenCode's provider/model pair.
     const model = modelID?.trim() || undefined;
+    const files = (attachments ?? []).filter(
+      (file) => typeof file.base64 === "string" && file.base64.length > 0,
+    );
+    const unsupported = files.filter(
+      (file) => !(file.type ?? "").toLowerCase().startsWith("image/"),
+    );
+    if (unsupported.length > 0) {
+      throw new Error("通过 Bridge 发送附件目前只支持图片");
+    }
+    const images = files.map((file) => ({
+      ...(file.name ? { name: file.name } : {}),
+      mime: String(file.type),
+      dataBase64: String(file.base64),
+    }));
     await codexRequest(`/v1/sessions/${encodeURIComponent(sessionId)}/turns`, {
       method: "POST",
       body: JSON.stringify({
@@ -346,6 +361,7 @@ export const codexRemoteApi = {
         mode: "start",
         ...(model ? { model } : {}),
         ...(reasoningEffort ? { reasoningEffort } : {}),
+        ...(images.length > 0 ? { images } : {}),
       }),
     });
   },
