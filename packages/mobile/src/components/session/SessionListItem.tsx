@@ -42,6 +42,7 @@ interface SessionListItemProps {
 	isMissingDirectory?: boolean;
 	cacheInfo?: SessionCacheInfo;
 	isOffline?: boolean;
+	canManage?: boolean;
 	worktreePath?: string;
 	onSelect: () => void;
 	onToggleExpand?: () => void;
@@ -90,6 +91,7 @@ export function SessionListItem({
 	isMissingDirectory = false,
 	cacheInfo,
 	isOffline = false,
+	canManage = true,
 	worktreePath,
 	onSelect,
 	onToggleExpand,
@@ -375,6 +377,7 @@ export function SessionListItem({
 					</View>
 				</TouchableOpacity>
 
+				{canManage && (
 				<View
 					ref={menuButtonRef}
 					style={{
@@ -398,6 +401,7 @@ export function SessionListItem({
 						accessibilityLabel="会话选项"
 					/>
 				</View>
+				)}
 
 				{isSelected && (
 					<View

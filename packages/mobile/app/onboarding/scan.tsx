@@ -15,6 +15,7 @@ import { CameraIcon, ChevronLeftIcon } from "@/components/icons";
 import { Button } from "@/components/ui";
 import { useServerConnection } from "@/hooks/useServerConnection";
 import { codexRemoteApi } from "../../src/api/codexRemote";
+import { hostBackend } from "../../src/lib/agentBrand";
 import { useConnectionStore } from "../../src/stores/useConnectionStore";
 import { Spacing, typography, useTheme } from "../../src/theme";
 
@@ -57,6 +58,7 @@ export default function ScanScreen() {
 	const [scanned, setScanned] = useState(false);
 	const { pairWithQRCode, isConnecting } = useServerConnection();
 	const setConnection = useConnectionStore((state) => state.setConnection);
+	const setBackend = useConnectionStore((state) => state.setBackend);
 
 	useEffect(() => {
 		if (!permission?.granted) {
@@ -76,8 +78,9 @@ export default function ScanScreen() {
 					const target = codexRemoteApi.resolveConnection({
 						pairingLink: data,
 					});
-					const { target: selectedTarget } =
+					const { host, target: selectedTarget } =
 						await codexRemoteApi.probeConnection(target);
+					await setBackend(hostBackend(host));
 					await setConnection(
 						selectedTarget.baseUrl,
 						selectedTarget.token,

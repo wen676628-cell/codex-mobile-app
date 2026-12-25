@@ -132,7 +132,7 @@ function SetupChoice({ kind, recommended, onPress }: SetupChoiceProps) {
 						]}
 					>
 						{claude
-							? "安装一次后，在 Claude Code 里输入 /claude-mobile-pair 即可开始配对。"
+							? "安装一次后，在 Claude Code 里输入 /claude-mobile:pair 即可开始配对。"
 							: desktop
 								? "安装一次后，在 Codex 里输入 $codex-mobile-pair 即可开始配对。"
 								: "运行一条命令，Bridge 会打印二维码并打开同一个配对页面。"}
@@ -172,7 +172,7 @@ function SetupChoice({ kind, recommended, onPress }: SetupChoiceProps) {
 							{ color: colors.mutedForeground, flex: 1, lineHeight: 17 },
 						]}
 					>
-						启动 Codex Bridge 并打开本机配对页
+						{claude ? "启动 Claude Code Bridge 并打开本机配对页" : "启动 Codex Bridge 并打开本机配对页"}
 					</Text>
 				</View>
 				<View style={styles.factRow}>

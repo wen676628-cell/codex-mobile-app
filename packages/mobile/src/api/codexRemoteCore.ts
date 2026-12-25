@@ -183,10 +183,10 @@ function normalizeHttpBase(raw: string): string {
   try {
     parsed = new URL(value);
   } catch {
-    throw new Error("Invalid Codex bridge URL");
+    throw new Error("Bridge 地址格式不正确");
   }
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-    throw new Error("Codex bridge URL must use http or https");
+    throw new Error("Bridge 地址必须以 http:// 或 https:// 开头");
   }
   parsed.hash = "";
   parsed.search = "";
@@ -239,10 +239,10 @@ export function resolveCodexConnection(
     try {
       parsed = new URL(pairingLink);
     } catch {
-      throw new Error("Invalid Codex pairing link");
+      throw new Error("配对链接格式不正确");
     }
     if (parsed.hostname !== "pair") {
-      throw new Error("Invalid Codex pairing link host");
+      throw new Error("配对链接里的主机地址无效");
     }
     const relay = parsed.searchParams.get("relay");
     const directValues = [
@@ -251,7 +251,7 @@ export function resolveCodexConnection(
     ];
     const token = parsed.searchParams.get("token")?.trim();
     if (!token) {
-      throw new Error("Pairing link is missing its token");
+      throw new Error("配对链接缺少 token，请重新复制完整链接");
     }
     const name = parsed.searchParams.get("name") ?? undefined;
     const host = parsed.searchParams.get("host") ?? undefined;
@@ -279,28 +279,28 @@ export function resolveCodexConnection(
     if (deduped.length > 0) {
       return { ...deduped[0], candidates: deduped };
     }
-    throw new Error("Pairing link is missing a relay or direct bridge URL");
+    throw new Error("配对链接缺少 relay 或 direct 地址");
   }
 
   let direct = input.directUrl?.trim() ?? "";
   if (!direct && pairingLink) direct = pairingLink;
-  if (!direct) throw new Error("Paste a Codex pairing link or bridge URL");
+  if (!direct) throw new Error("请粘贴配对链接或 Bridge 地址");
   if (!/^https?:\/\//i.test(direct)) direct = `http://${direct}`;
 
   let parsed: URL;
   try {
     parsed = new URL(direct);
   } catch {
-    throw new Error("Invalid Codex bridge URL");
+    throw new Error("Bridge 地址格式不正确");
   }
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-    throw new Error("Codex bridge URL must use http or https");
+    throw new Error("Bridge 地址必须以 http:// 或 https:// 开头");
   }
 
   let token = input.token?.trim() || parsed.searchParams.get("token") || "";
   const relayMatch = parsed.pathname.match(/\/c\/([^/]+)\/?$/);
   if (!token && relayMatch?.[1]) token = decodeURIComponent(relayMatch[1]);
-  if (!token) throw new Error("A Codex bridge token is required");
+  if (!token) throw new Error("需要 Bridge token");
 
   const basePath = parsed.pathname.replace(/\/+$/, "");
   const baseUrl = `${parsed.protocol}//${parsed.host}${basePath === "/" ? "" : basePath}`;

@@ -93,6 +93,8 @@ interface SessionSheetProps {
 	isRefreshing?: boolean;
 	sessionsError?: string | null;
 	onRetrySessions?: () => void;
+	supportsSessionManagement?: boolean;
+	supportsPerDirectoryCreate?: boolean;
 }
 
 const MAX_VISIBLE_SESSIONS = 7;
@@ -132,6 +134,8 @@ export const SessionSheet = forwardRef<BottomSheet, SessionSheetProps>(
 			isRefreshing = false,
 			sessionsError,
 			onRetrySessions,
+			supportsSessionManagement = true,
+			supportsPerDirectoryCreate = true,
 		},
 		ref,
 	) {
@@ -180,13 +184,25 @@ export const SessionSheet = forwardRef<BottomSheet, SessionSheetProps>(
 			overshootClamping: true,
 		});
 
+		// A turn can run in any session (started on the desktop or another tab),
+		// so derive "active" from the session status as well as local streaming.
+		const activeSessionIds = useMemo(() => {
+			const ids = new Set(streamingSessionIds ?? []);
+			for (const session of sessions) {
+				if (session.status === "running" || session.status === "waiting_approval") {
+					ids.add(session.id);
+				}
+			}
+			return ids;
+		}, [sessions, streamingSessionIds]);
+
 		const recentSessions = useMemo(
 			() =>
 				sortSessionsByRecentActivity(
 					sessions,
-					streamingSessionIds,
+					activeSessionIds,
 				) as Session[],
-			[sessions, streamingSessionIds],
+			[sessions, activeSessionIds],
 		);
 
 		const filteredSessions = useMemo(
@@ -432,7 +448,7 @@ export const SessionSheet = forwardRef<BottomSheet, SessionSheetProps>(
 						isExpanded,
 						childCount,
 						cacheInfo: sessionCacheInfo?.get(session.id),
-						isStreaming: streamingSessionIds?.has(session.id) || false,
+						isStreaming: activeSessionIds.has(session.id),
 						isSelected: session.id === currentSessionId,
 					});
 
@@ -445,7 +461,7 @@ export const SessionSheet = forwardRef<BottomSheet, SessionSheetProps>(
 				expandedParents,
 				countChildren,
 				sessionCacheInfo,
-				streamingSessionIds,
+				activeSessionIds,
 				currentSessionId,
 			],
 		);
@@ -542,6 +558,7 @@ export const SessionSheet = forwardRef<BottomSheet, SessionSheetProps>(
 										</Text>
 									) : null}
 								</TouchableOpacity>
+								{supportsPerDirectoryCreate && (
 								<TouchableOpacity
 									onPress={() =>
 									handleGroupCreateSession(item.group.directory)
@@ -558,6 +575,7 @@ export const SessionSheet = forwardRef<BottomSheet, SessionSheetProps>(
 										size={18}
 									/>
 								</TouchableOpacity>
+								)}
 							</View>
 						</View>
 					);
@@ -637,6 +655,7 @@ export const SessionSheet = forwardRef<BottomSheet, SessionSheetProps>(
 							session={session}
 							isSelected={item.isSelected}
 							isStreaming={item.isStreaming}
+							canManage={supportsSessionManagement}
 							depth={item.depth}
 							childCount={item.childCount}
 							isExpanded={item.isExpanded}
@@ -711,6 +730,29 @@ export const SessionSheet = forwardRef<BottomSheet, SessionSheetProps>(
 							离线模式
 						</Text>
 					</View>
+				)}
+
+				{sessionsError && sessions.length > 0 && (
+					<TouchableOpacity
+						onPress={onRetrySessions}
+						activeOpacity={0.7}
+						style={{
+							marginHorizontal: 12,
+							marginBottom: 8,
+							paddingHorizontal: 12,
+							paddingVertical: 7,
+							borderRadius: 10,
+							borderWidth: 1,
+							borderColor: withOpacity(colors.border, OPACITY.strong),
+						}}
+					>
+						<Text
+							numberOfLines={1}
+							style={[typography.micro, { color: colors.mutedForeground }]}
+						>
+							刷新失败，显示的是上次数据 · 点此重试
+						</Text>
+					</TouchableOpacity>
 				)}
 
 				<DirectoryRow
@@ -815,7 +857,7 @@ export const SessionSheet = forwardRef<BottomSheet, SessionSheetProps>(
 					</Text>
 				)}
 
-				{isLoading ? (
+				{isLoading && sessions.length === 0 ? (
 					<View className="items-center py-6 gap-1">
 						<Text
 							style={[

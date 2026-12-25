@@ -371,7 +371,14 @@ export default function TabsLayout() {
 								: undefined
 						}
 						sessionWorking={Boolean(
-							currentSessionId && streamingSessionIds.has(currentSessionId),
+							currentSessionId &&
+								(streamingSessionIds.has(currentSessionId) ||
+									(() => {
+										const status = sessions.find(
+											(item) => item.id === currentSessionId,
+										)?.status;
+										return status === "running" || status === "waiting_approval";
+									})()),
 						)}
 						sessionOnline={isConnected && serverReachable}
 					/>
@@ -397,6 +404,8 @@ export default function TabsLayout() {
 						isRefreshing={isLoadingSessions}
 						sessionsError={sessionsError}
 						onRetrySessions={fetchSessions}
+						supportsSessionManagement={mode !== "codex"}
+						supportsPerDirectoryCreate={mode === "codex"}
 					/>
 				</View>
 			</ContextUsageContext.Provider>

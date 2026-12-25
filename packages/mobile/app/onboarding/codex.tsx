@@ -120,7 +120,7 @@ export default function CodexConnectScreen() {
 						{ color: colors.mutedForeground, marginTop: 8, lineHeight: 20 },
 					]}
 				>
-					先在 Codex 桌面插件或终端启动器里开始配对，然后粘贴复制好的配对链接。链接里已包含最佳可达路线，不需要再选网络。
+					先在 Codex 桌面插件、Claude Code 插件或终端启动器里开始配对，然后粘贴复制好的配对链接。链接里已包含最佳可达路线，不需要再选网络。
 				</Text>
 
 				<Pressable

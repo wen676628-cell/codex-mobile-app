@@ -13,13 +13,14 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ChevronLeftIcon } from "@/components/icons";
 import { codexRemoteApi } from "../../src/api/codexRemote";
 import type { CodexWorkspace } from "../../src/api/codexRemoteCore";
+import { agentLabel, bridgeLabel } from "../../src/lib/agentBrand";
 import { useConnectionStore } from "../../src/stores/useConnectionStore";
 import { Spacing, typography, useTheme } from "../../src/theme";
 
 export default function WorkspaceScreen() {
 	const insets = useSafeAreaInsets();
 	const { colors } = useTheme();
-	const { directory, setDirectory, isConnected } = useConnectionStore();
+	const { directory, setDirectory, isConnected, backend } = useConnectionStore();
 	const [workspaces, setWorkspaces] = useState<CodexWorkspace[]>([]);
 	const [isLoading, setIsLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
@@ -43,7 +44,7 @@ export default function WorkspaceScreen() {
 			loadWorkspaces();
 		} else {
 			setIsLoading(false);
-			setError("请先连接 Codex Bridge");
+			setError(`请先连接 ${bridgeLabel(backend)}`);
 		}
 	}, [isConnected, loadWorkspaces]);
 
@@ -92,7 +93,7 @@ export default function WorkspaceScreen() {
 						{ color: colors.mutedForeground, marginTop: 8, lineHeight: 20 },
 					]}
 				>
-					新的 Codex 会话会在所选工作区中创建。
+					{`新的 ${agentLabel(backend)} 会话会在所选工作区中创建。`}
 				</Text>
 
 				{isLoading ? (

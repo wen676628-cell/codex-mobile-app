@@ -451,6 +451,7 @@ export default function PairingSetupScreen() {
 					</View>
 				</View>
 
+				{mode !== "claude" && (
 				<Button
 					variant="outline"
 					size="md"
@@ -470,6 +471,7 @@ export default function PairingSetupScreen() {
 							: `复制全部${mode === "desktop" ? "插件" : "CLI"}命令`}
 					</Button.Label>
 				</Button>
+				)}
 
 				<View style={styles.actionArea}>
 					<Button
