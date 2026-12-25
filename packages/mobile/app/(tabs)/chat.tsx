@@ -5,7 +5,9 @@ import {
 	Keyboard,
 	KeyboardAvoidingView,
 	Platform,
+	Pressable,
 	StyleSheet,
+	Text,
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -62,7 +64,7 @@ import {
 } from "../../src/lib/modelsMetadata";
 import type { MessagePart as StreamingPart } from "../../src/lib/streaming";
 import { useConnectionStore } from "../../src/stores/useConnectionStore";
-import { useTheme } from "../../src/theme";
+import { typography, useTheme } from "../../src/theme";
 
 const DEFAULT_CONTEXT_LIMIT = 200000;
 const DEFAULT_OUTPUT_LIMIT = 8192;
@@ -148,6 +150,7 @@ export default function ChatScreen() {
 	const [isLoadingHistory, setIsLoadingHistory] = useState(false);
 	const [sessionId, setSessionId] = useState<string | null>(null);
 	const [permissions, setPermissions] = useState<Permission[]>([]);
+	const [historyError, setHistoryError] = useState<string | null>(null);
 
 	const [providers, setProviders] = useState<Provider[]>([]);
 	const [modelsMetadata, setModelsMetadata] = useState<
@@ -907,6 +910,7 @@ export default function ChatScreen() {
 
 			const requestId = ++loadSequenceRef.current;
 			setIsLoadingHistory(true);
+			setHistoryError(null);
 
 			try {
 				const data = await sessionsApi.getMessages(id);
@@ -1036,6 +1040,11 @@ export default function ChatScreen() {
 			} catch (error) {
 				if (requestId === loadSequenceRef.current) {
 					console.error("Failed to load session messages:", error);
+					setHistoryError(
+						error instanceof Error && error.message
+							? error.message
+							: "请检查网络后重试",
+					);
 				}
 			} finally {
 				if (requestId === loadSequenceRef.current) {
@@ -1334,6 +1343,42 @@ export default function ChatScreen() {
 				keyboardVerticalOffset={keyboardOffset}
 			>
 				<View style={styles.messageContainer}>
+					{historyError && (
+						<View
+							style={{
+								flexDirection: "row",
+								alignItems: "center",
+								gap: 8,
+								marginHorizontal: 12,
+								marginTop: 6,
+								paddingHorizontal: 12,
+								paddingVertical: 8,
+								borderRadius: 12,
+								borderWidth: 1,
+								borderColor: colors.border,
+								backgroundColor: colors.card,
+							}}
+						>
+							<Text
+								numberOfLines={2}
+								style={[typography.meta, { color: colors.destructive, flex: 1 }]}
+							>
+								历史加载失败：{historyError}
+							</Text>
+							<Pressable
+								onPress={() => {
+									if (sessionId) void loadSessionMessages(sessionId);
+								}}
+								hitSlop={10}
+								accessibilityRole="button"
+								accessibilityLabel="重试加载历史"
+							>
+								<Text style={[typography.uiLabel, { color: colors.primary }]}>
+									重试
+								</Text>
+							</Pressable>
+						</View>
+					)}
 					<MessageList
 						messages={visibleMessages}
 						isLoading={isLoading}

@@ -97,8 +97,52 @@ function BashDetails({ permission }: { permission: Permission }) {
 	);
 }
 
+function FilesList({ files }: { files: string[] }) {
+	const { colors } = useTheme();
+	const shown = files.slice(0, 6);
+	const rest = files.length - shown.length;
+	return (
+		<View className="gap-1">
+			<Text
+				style={[
+					typography.micro,
+					{ color: colors.mutedForeground, fontFamily: Fonts.medium },
+				]}
+			>
+				{files.length > 1 ? `将修改 ${files.length} 个文件：` : "文件："}
+			</Text>
+			{shown.map((file) => (
+				<View
+					key={file}
+					className="px-2 py-1 rounded"
+					style={{ backgroundColor: colors.muted }}
+				>
+					<Text
+						style={[typography.code, { color: colors.foreground }]}
+						numberOfLines={1}
+					>
+						{file}
+					</Text>
+				</View>
+			))}
+			{rest > 0 && (
+				<Text style={[typography.micro, { color: colors.mutedForeground }]}>
+					…以及另外 {rest} 个文件
+				</Text>
+			)}
+		</View>
+	);
+}
+
+function permissionFiles(permission: Permission): string[] {
+	return Array.isArray(permission.metadata.files)
+		? permission.metadata.files.filter((file): file is string => typeof file === "string")
+		: [];
+}
+
 function EditDetails({ permission }: { permission: Permission }) {
 	const { colors } = useTheme();
+	const files = permissionFiles(permission);
 	const filePath =
 		getMeta(permission.metadata, "file_path") ||
 		getMeta(permission.metadata, "path") ||
@@ -117,28 +161,32 @@ function EditDetails({ permission }: { permission: Permission }) {
 					{description}
 				</Text>
 			)}
-			{filePath && (
-				<View className="flex-row items-center gap-2 flex-wrap">
-					<Text
-						style={[
-							typography.micro,
-							{ color: colors.mutedForeground, fontFamily: Fonts.medium },
-						]}
-					>
-						文件：
-					</Text>
-					<View
-						className="flex-1 px-2 py-1 rounded"
-						style={{ backgroundColor: colors.muted }}
-					>
+			{files.length > 0 ? (
+				<FilesList files={files} />
+			) : (
+				filePath && (
+					<View className="flex-row items-center gap-2 flex-wrap">
 						<Text
-							style={[typography.code, { color: colors.foreground }]}
-							numberOfLines={1}
+							style={[
+								typography.micro,
+								{ color: colors.mutedForeground, fontFamily: Fonts.medium },
+							]}
 						>
-							{filePath}
+							文件：
 						</Text>
+						<View
+							className="flex-1 px-2 py-1 rounded"
+							style={{ backgroundColor: colors.muted }}
+						>
+							<Text
+								style={[typography.code, { color: colors.foreground }]}
+								numberOfLines={1}
+							>
+								{filePath}
+							</Text>
+						</View>
 					</View>
-				</View>
+				)
 			)}
 		</View>
 	);
@@ -146,6 +194,7 @@ function EditDetails({ permission }: { permission: Permission }) {
 
 function WriteDetails({ permission }: { permission: Permission }) {
 	const { colors } = useTheme();
+	const files = permissionFiles(permission);
 	const filePath =
 		getMeta(permission.metadata, "file_path") ||
 		getMeta(permission.metadata, "path");
@@ -163,28 +212,32 @@ function WriteDetails({ permission }: { permission: Permission }) {
 					{description}
 				</Text>
 			)}
-			{filePath && (
-				<View className="flex-row items-center gap-2 flex-wrap">
-					<Text
-						style={[
-							typography.micro,
-							{ color: colors.mutedForeground, fontFamily: Fonts.medium },
-						]}
-					>
-						文件：
-					</Text>
-					<View
-						className="flex-1 px-2 py-1 rounded"
-						style={{ backgroundColor: colors.muted }}
-					>
+			{files.length > 0 ? (
+				<FilesList files={files} />
+			) : (
+				filePath && (
+					<View className="flex-row items-center gap-2 flex-wrap">
 						<Text
-							style={[typography.code, { color: colors.foreground }]}
-							numberOfLines={1}
+							style={[
+								typography.micro,
+								{ color: colors.mutedForeground, fontFamily: Fonts.medium },
+							]}
 						>
-							{filePath}
+							文件：
 						</Text>
+						<View
+							className="flex-1 px-2 py-1 rounded"
+							style={{ backgroundColor: colors.muted }}
+						>
+							<Text
+								style={[typography.code, { color: colors.foreground }]}
+								numberOfLines={1}
+							>
+								{filePath}
+							</Text>
+						</View>
 					</View>
-				</View>
+				)
 			)}
 		</View>
 	);

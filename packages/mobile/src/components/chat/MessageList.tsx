@@ -46,12 +46,22 @@ export function MessageList({
 	const lastContentHeightRef = useRef(0);
 	const lastScrollOffsetRef = useRef(0);
 
+	const messagesRef = useRef(messages);
+	messagesRef.current = messages;
+	// Changes only when the user/assistant shape changes (new message or
+	// pagination), not when a streaming delta rewrites the last message.
+	const roleSignature = useMemo(
+		() => messages.map((message) => (message.role === "user" ? "u" : "a")).join(""),
+		[messages],
+	);
+
 	const extraData = useMemo(
 		() => ({
 			messageCount: messages.length,
 			isLoading,
+			roleSignature,
 		}),
-		[messages.length, isLoading],
+		[messages.length, isLoading, roleSignature],
 	);
 
 	const hasMoreRef = useRef(hasMore);
@@ -62,8 +72,10 @@ export function MessageList({
 
 	const renderItem = useCallback(
 		({ item, index }: { item: Message; index: number }) => {
-			// Determine if we should show header based on previous message
-			const previousMessage = index > 0 ? messages[index - 1] : null;
+			// Read the previous message through a ref so renderItem keeps a stable
+			// identity while a turn streams.
+			const previousMessage =
+				index > 0 ? messagesRef.current[index - 1] : null;
 			const showHeader = !previousMessage || previousMessage.role === "user";
 
 			return (
@@ -76,7 +88,7 @@ export function MessageList({
 				/>
 			);
 		},
-		[messages, onRevert, onFork, onSelectSession],
+		[onRevert, onFork, onSelectSession],
 	);
 
 	const keyExtractor = useCallback((item: Message) => item.id, []);

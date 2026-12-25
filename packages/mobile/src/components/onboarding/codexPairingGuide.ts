@@ -1,4 +1,4 @@
-export type PairingSetupMode = "desktop" | "terminal";
+export type PairingSetupMode = "desktop" | "terminal" | "claude";
 
 export interface PairingSetupStep {
 	id: string;
@@ -23,6 +23,9 @@ export interface NetworkRoute {
 
 export const CODEX_MOBILE_PLUGIN_REPO =
 	"wen676628-cell/codex-mobile-plugin";
+
+export const CLAUDE_MOBILE_PLUGIN_REPO =
+	"wen676628-cell/claude-mobile-plugin";
 
 export const CODEX_PAIRING_GUIDES: Record<
 	PairingSetupMode,
@@ -89,6 +92,38 @@ export const CODEX_PAIRING_GUIDES: Record<
 				description:
 					"扫描启动器或配对页显示的二维码；手机端无需再做额外选择。",
 				note: "使用 Codex Mobile 时保持终端窗口打开。",
+			},
+		],
+	},
+	claude: {
+		eyebrow: "CLAUDE CODE 插件",
+		title: "把 Claude Code 接到手机",
+		summary:
+			"插件会启动 Claude Code Bridge（Claude 后端）；手机端看到的就是这台电脑上真实的 Claude Code 会话。",
+		steps: [
+			{
+				id: "install-plugin",
+				title: "在 Claude Code 里安装插件",
+				description:
+					"在 Claude Code 中运行下面两条命令，安装一次即可。",
+				command:
+					"/plugin marketplace add wen676628-cell/claude-mobile-plugin\n/plugin install claude-mobile@claude-mobile",
+				note: "需要 Node.js 22+ 和已登录的 Claude Code；Bridge 复用同一份登录凭据。",
+			},
+			{
+				id: "start-pairing",
+				title: "在 Claude Code 里启动配对",
+				description:
+					"输入斜杠命令，或直接说“启动 Claude Mobile 配对”。",
+				command: "/claude-mobile-pair",
+				note: "插件会启动 Claude Code Bridge 并打开 http://127.0.0.1:8788 显示二维码和链接。",
+			},
+			{
+				id: "pair-phone",
+				title: "扫描二维码或粘贴链接",
+				description:
+					"回到 Codex Mobile 扫描配对页的二维码；不方便扫码时点“粘贴配对链接”。",
+				note: "使用手机期间保持 Claude Code 会话或插件进程运行。",
 			},
 		],
 	},

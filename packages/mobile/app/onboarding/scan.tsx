@@ -97,7 +97,7 @@ export default function ScanScreen() {
 				}
 				Alert.alert(
 					"二维码无效",
-					"请扫描桌面插件或终端启动器显示的 Codex Mobile 配对二维码。",
+					"请扫描桌面插件、Claude Code 插件或终端启动器显示的配对二维码。",
 				);
 				setScanned(false);
 				return;

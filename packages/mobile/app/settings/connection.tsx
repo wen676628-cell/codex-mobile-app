@@ -6,6 +6,7 @@ import {
 	SettingsScreen,
 } from "@/components/settings";
 import { settingsApi } from "@/api";
+import { bridgeLabel } from "@/lib/agentBrand";
 import { useConnectionStore } from "@/stores/useConnectionStore";
 
 function getConnectionType(url: string | null): {
@@ -25,7 +26,7 @@ function getConnectionType(url: string | null): {
 }
 
 export default function ConnectionScreen() {
-	const { serverUrl, directory, mode } = useConnectionStore();
+	const { serverUrl, directory, mode, backend } = useConnectionStore();
 	const isCodex = mode === "codex";
 
 	const serverHost = serverUrl ? new URL(serverUrl).host : "Not connected";
@@ -59,9 +60,9 @@ export default function ConnectionScreen() {
 	};
 
 	return (
-		<SettingsScreen title={isCodex ? "Codex Bridge" : "Connection"}>
+		<SettingsScreen title={isCodex ? bridgeLabel(backend) : "Connection"}>
 			<SettingsGroup
-				footer={isCodex ? "Codex Bridge" : `Connected ${connectionInfo.label}`}
+				footer={isCodex ? bridgeLabel(backend) : `Connected ${connectionInfo.label}`}
 			>
 				<SettingsRow
 					title={isCodex ? "Bridge" : "Server"}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { Animated, Image, Pressable, Text, View } from "react-native";
 import { FontFamilySans, FontSizes, fontStyle, Radius, Spacing, typography, useTheme } from "@/theme";
 import { withOpacity, OPACITY } from "@/utils/colors";
@@ -560,7 +560,11 @@ function AssistantMessage({
 	);
 }
 
-export function ChatMessage({
+/**
+ * Memoized so a streaming delta (which replaces one Message object) never
+ * re-renders or re-parses Markdown for the other mounted messages.
+ */
+export const ChatMessage = memo(function ChatMessage({
 	message,
 	onBranchSession,
 	onRevert,
@@ -587,4 +591,4 @@ export function ChatMessage({
 			showHeader={showHeader}
 		/>
 	);
-}
+});

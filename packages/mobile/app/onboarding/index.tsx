@@ -12,6 +12,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
 	CheckIcon,
 	ChevronRightIcon,
+	CommandIcon,
 	GlobeIcon,
 	QrCodeIcon,
 	SparkleIcon,
@@ -36,7 +37,7 @@ function BrandLogo({ size = 60 }: { size?: number }) {
 }
 
 interface SetupChoiceProps {
-	kind: "desktop" | "terminal";
+	kind: "desktop" | "terminal" | "claude";
 	recommended?: boolean;
 	onPress: () => void;
 }
@@ -44,16 +45,19 @@ interface SetupChoiceProps {
 function SetupChoice({ kind, recommended, onPress }: SetupChoiceProps) {
 	const { colors, glass } = useTheme();
 	const desktop = kind === "desktop";
-	const accent = desktop ? colors.primary : colors.info;
+	const claude = kind === "claude";
+	const accent = claude ? "#D97757" : desktop ? colors.primary : colors.info;
 
 	return (
 		<Pressable
 			onPress={onPress}
 			accessibilityRole="button"
 			accessibilityLabel={
-				desktop
-					? "Codex 桌面插件配对设置，打开详细安装步骤。"
-					: "终端 CLI 配对设置，打开详细安装步骤。"
+				claude
+					? "Claude Code 插件配对设置，打开详细安装步骤。"
+					: desktop
+						? "Codex 桌面插件配对设置，打开详细安装步骤。"
+						: "终端 CLI 配对设置，打开详细安装步骤。"
 			}
 			style={({ pressed }) => [
 				styles.choiceCard,
@@ -72,7 +76,9 @@ function SetupChoice({ kind, recommended, onPress }: SetupChoiceProps) {
 						{ backgroundColor: `${accent}1A` },
 					]}
 				>
-					{desktop ? (
+					{claude ? (
+						<CommandIcon size={24} color={accent} />
+					) : desktop ? (
 						<SparkleIcon size={24} color={accent} />
 					) : (
 						<TerminalIcon size={24} color={accent} />
@@ -90,7 +96,7 @@ function SetupChoice({ kind, recommended, onPress }: SetupChoiceProps) {
 								},
 							]}
 						>
-							{desktop ? "Codex 桌面插件" : "终端 CLI"}
+							{claude ? "Claude Code 插件" : desktop ? "Codex 桌面插件" : "终端 CLI"}
 						</Text>
 						{recommended ? (
 							<View
@@ -125,9 +131,11 @@ function SetupChoice({ kind, recommended, onPress }: SetupChoiceProps) {
 							},
 						]}
 					>
-						{desktop
-							? "安装一次后，在 Codex 里输入 $codex-mobile-pair 即可开始配对。"
-							: "运行一条命令，Bridge 会打印二维码并打开同一个配对页面。"}
+						{claude
+							? "安装一次后，在 Claude Code 里输入 /claude-mobile-pair 即可开始配对。"
+							: desktop
+								? "安装一次后，在 Codex 里输入 $codex-mobile-pair 即可开始配对。"
+								: "运行一条命令，Bridge 会打印二维码并打开同一个配对页面。"}
 					</Text>
 				</View>
 				<ChevronRightIcon size={18} color={colors.mutedForeground} />
@@ -149,9 +157,11 @@ function SetupChoice({ kind, recommended, onPress }: SetupChoiceProps) {
 							{ color: colors.mutedForeground, flex: 1, lineHeight: 17 },
 						]}
 					>
-						{desktop
-							? "详细的插件安装与一行命令启动步骤"
-							: "需要 Node.js 22+ 和已登录的 Codex CLI"}
+						{claude
+							? "把手机接到本机真实的 Claude Code 会话"
+							: desktop
+								? "详细的插件安装与一行命令启动步骤"
+								: "需要 Node.js 22+ 和已登录的 Codex CLI"}
 					</Text>
 				</View>
 				<View style={styles.factRow}>
@@ -185,7 +195,7 @@ export default function OnboardingIndex() {
 	const insets = useSafeAreaInsets();
 	const { colors, glass } = useTheme();
 
-	function openSetup(mode: "desktop" | "terminal") {
+	function openSetup(mode: "desktop" | "terminal" | "claude") {
 		Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 		router.push({
 			pathname: "/onboarding/computer",
@@ -224,7 +234,7 @@ export default function OnboardingIndex() {
 								},
 							]}
 						>
-							让手机连接电脑上的 Codex。
+							让手机连接电脑上的 Codex 或 Claude Code。
 						</Text>
 					</View>
 				</View>
@@ -274,6 +284,10 @@ export default function OnboardingIndex() {
 					<SetupChoice
 						kind="terminal"
 						onPress={() => openSetup("terminal")}
+					/>
+					<SetupChoice
+						kind="claude"
+						onPress={() => openSetup("claude")}
 					/>
 				</View>
 

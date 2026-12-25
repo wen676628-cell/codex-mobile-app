@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
 	CheckIcon,
 	ChevronLeftIcon,
+	CommandIcon,
 	CloudIcon,
 	CopyIcon,
 	GlobeIcon,
@@ -53,7 +54,11 @@ export default function PairingSetupScreen() {
 	const { colors, glass } = useTheme();
 	const params = useLocalSearchParams<{ mode?: string }>();
 	const initialMode: PairingSetupMode =
-		params.mode === "terminal" ? "terminal" : "desktop";
+		params.mode === "terminal"
+			? "terminal"
+			: params.mode === "claude"
+				? "claude"
+				: "desktop";
 	const [mode, setMode] = useState<PairingSetupMode>(initialMode);
 	const [copiedKey, setCopiedKey] = useState<string | null>(null);
 	const guide = getPairingSetupGuide(mode);
@@ -91,7 +96,9 @@ export default function PairingSetupScreen() {
 						{ backgroundColor: `${colors.primary}1A` },
 					]}
 				>
-					{mode === "desktop" ? (
+					{mode === "claude" ? (
+						<CommandIcon size={28} color={colors.primary} />
+					) : mode === "desktop" ? (
 						<SparkleIcon size={28} color={colors.primary} />
 					) : (
 						<TerminalIcon size={28} color={colors.primary} />
@@ -146,7 +153,7 @@ export default function PairingSetupScreen() {
 					]}
 					accessibilityRole="tablist"
 				>
-					{(["desktop", "terminal"] as const).map((item) => {
+					{(["desktop", "terminal", "claude"] as const).map((item) => {
 						const active = mode === item;
 						return (
 							<Pressable
@@ -162,12 +169,19 @@ export default function PairingSetupScreen() {
 								accessibilityRole="tab"
 								accessibilityState={{ selected: active }}
 								accessibilityLabel={
-									item === "desktop"
-										? "Codex 桌面插件"
-										: "终端 CLI"
+									item === "claude"
+										? "Claude Code 插件"
+										: item === "desktop"
+											? "Codex 桌面插件"
+											: "终端 CLI"
 								}
 							>
-								{item === "desktop" ? (
+								{item === "claude" ? (
+									<CommandIcon
+										size={16}
+										color={active ? colors.foreground : colors.mutedForeground}
+									/>
+								) : item === "desktop" ? (
 									<SparkleIcon
 										size={16}
 										color={active ? colors.foreground : colors.mutedForeground}
@@ -189,7 +203,11 @@ export default function PairingSetupScreen() {
 										},
 									]}
 								>
-									{item === "desktop" ? "桌面插件" : "终端"}
+									{item === "claude"
+										? "Claude Code"
+										: item === "desktop"
+											? "桌面插件"
+											: "终端"}
 								</Text>
 							</Pressable>
 						);
