@@ -70,55 +70,56 @@ export function useAssistantStatus(
 			};
 		}
 
-		// Find the most recent active part (running tool or streaming text)
-		let activeToolPart: MessagePart | null = null;
-		let hasStreamingText = false;
-		let hasThinking = false;
+		const isToolPart = (part: MessagePart) =>
+			part.type === "tool" ||
+			part.type === "tool-invocation" ||
+			part.type === "tool-call" ||
+			part.type === "tool-result";
+		const isRunningTool = (part: MessagePart) => {
+			if (!isToolPart(part)) return false;
+			if (part.state === "running") return true;
+			const state = part.state as { status?: string } | undefined;
+			return state?.status === "running";
+		};
 
-		for (let i = parts.length - 1; i >= 0; i--) {
+		let runningTool: MessagePart | null = null;
+		for (let i = parts.length - 1; i >= 0; i -= 1) {
 			const part = parts[i];
-
-			// Check for running tool
-			if (part.type === "tool-invocation" && part.state === "running") {
-				activeToolPart = part;
+			if (part && isRunningTool(part)) {
+				runningTool = part;
 				break;
-			}
-
-			// Check for streaming text (text part without complete state)
-			if (part.type === "text" && part.state !== "complete") {
-				hasStreamingText = true;
-			}
-
-			// Check for thinking/reasoning
-			if (
-				part.type === "reasoning" ||
-				part.type === "thinking" ||
-				(part.type === "text" && part.text?.startsWith("<thinking>"))
-			) {
-				hasThinking = true;
 			}
 		}
 
-		// Determine activity type and status
-		if (activeToolPart && activeToolPart.toolName) {
-			const toolName = activeToolPart.toolName;
-			const statusPhrase = getToolStatusPhrase(toolName);
-
-			// Capitalize first letter
-			const capitalizedStatus =
-				statusPhrase.charAt(0).toUpperCase() + statusPhrase.slice(1);
-
+		if (runningTool) {
+			const toolName = String(runningTool.toolName ?? "工具");
 			return {
 				isActive: true,
-				activityType: toolName.toLowerCase().includes("edit")
-					? "editing"
-					: "tool",
-				statusText: `${capitalizedStatus}…`,
+				activityType: toolName.toLowerCase().includes("edit") ? "editing" : "tool",
+				statusText: `${getToolStatusPhrase(toolName)}…`,
 				toolName,
 			};
 		}
 
-		if (hasThinking) {
+		// Only the newest meaningful part decides between thinking and output.
+		let lastPart: MessagePart | null = null;
+		for (let i = parts.length - 1; i >= 0; i -= 1) {
+			const part = parts[i];
+			if (!part) continue;
+			if (part.type === "step-start" || part.type === "step-finish") continue;
+			lastPart = part;
+			break;
+		}
+
+		const lastIsThinking =
+			lastPart !== null &&
+			(lastPart.type === "reasoning" ||
+				lastPart.type === "thinking" ||
+				(lastPart.type === "text" &&
+					typeof lastPart.text === "string" &&
+					lastPart.text.startsWith("<thinking>")));
+
+		if (lastIsThinking) {
 			return {
 				isActive: true,
 				activityType: "reasoning",
@@ -127,7 +128,7 @@ export function useAssistantStatus(
 			};
 		}
 
-		if (hasStreamingText) {
+		if (lastPart?.type === "text") {
 			return {
 				isActive: true,
 				activityType: "text",
@@ -136,7 +137,6 @@ export function useAssistantStatus(
 			};
 		}
 
-		// Default streaming state
 		return {
 			isActive: true,
 			activityType: "text",

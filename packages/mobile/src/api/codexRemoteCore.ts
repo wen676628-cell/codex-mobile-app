@@ -565,6 +565,9 @@ export function mapCodexStreamMessage(
   const sid = eventSessionId ?? sessionId ?? "";
   const turnId = typeof event.turnId === "string" ? event.turnId : undefined;
   const itemId = typeof event.itemId === "string" ? event.itemId : undefined;
+  // One assistant bubble per turn: every part event of a turn shares this
+  // message id, so new items never remount the bubble mid-turn.
+  const turnMessageId = turnId ? `turn:${turnId}` : undefined;
 
   if (type === "message.delta" && itemId) {
     const delta = typeof event.delta === "string" ? event.delta : "";
@@ -575,8 +578,8 @@ export function mapCodexStreamMessage(
       type: "message.part.updated",
       properties: {
         sessionID: sid,
-        messageID: itemId,
-        info: { id: itemId, sessionID: sid, role: "assistant" },
+        messageID: turnMessageId ?? itemId,
+        info: { id: turnMessageId ?? itemId, sessionID: sid, role: "assistant" },
         part: { id: itemId, type: "text", text, content: text },
       },
     };
@@ -596,8 +599,8 @@ export function mapCodexStreamMessage(
       type: "message.part.updated",
       properties: {
         sessionID: sid,
-        messageID: itemId,
-        info: { id: itemId, sessionID: sid, role: "assistant" },
+        messageID: turnMessageId ?? itemId,
+        info: { id: turnMessageId ?? itemId, sessionID: sid, role: "assistant" },
         part: { id: itemId, type: "text", text, content: text },
       },
     };
@@ -612,8 +615,8 @@ export function mapCodexStreamMessage(
       type: "message.part.updated",
       properties: {
         sessionID: sid,
-        messageID: itemId,
-        info: { id: itemId, sessionID: sid, role: "assistant" },
+        messageID: turnMessageId ?? itemId,
+        info: { id: turnMessageId ?? itemId, sessionID: sid, role: "assistant" },
         part: { id: itemId, type: "reasoning", text, content: text },
       },
     };
@@ -630,8 +633,8 @@ export function mapCodexStreamMessage(
       type: "message.part.updated",
       properties: {
         sessionID: sid,
-        messageID: itemId,
-        info: { id: itemId, sessionID: sid, role: "assistant" },
+        messageID: turnMessageId ?? itemId,
+        info: { id: turnMessageId ?? itemId, sessionID: sid, role: "assistant" },
         part: { id: itemId, type: "reasoning", text, content: text },
       },
     };
@@ -646,8 +649,8 @@ export function mapCodexStreamMessage(
       type: "message.part.updated",
       properties: {
         sessionID: sid,
-        messageID: itemId,
-        info: { id: itemId, sessionID: sid, role: "assistant" },
+        messageID: turnMessageId ?? itemId,
+        info: { id: turnMessageId ?? itemId, sessionID: sid, role: "assistant" },
         part: {
           id: itemId,
           type: "tool",
@@ -669,8 +672,8 @@ export function mapCodexStreamMessage(
       type: "message.part.updated",
       properties: {
         sessionID: sid,
-        messageID: itemId,
-        info: { id: itemId, sessionID: sid, role: "assistant" },
+        messageID: turnMessageId ?? itemId,
+        info: { id: turnMessageId ?? itemId, sessionID: sid, role: "assistant" },
         part: {
           id: itemId,
           type: "tool",
@@ -700,8 +703,8 @@ export function mapCodexStreamMessage(
       type: "message.part.updated",
       properties: {
         sessionID: sid,
-        messageID: itemId,
-        info: { id: itemId, sessionID: sid, role: "assistant" },
+        messageID: turnMessageId ?? itemId,
+        info: { id: turnMessageId ?? itemId, sessionID: sid, role: "assistant" },
         part: {
           id: itemId,
           type: "tool",
@@ -782,13 +785,17 @@ export function mapCodexStreamMessage(
   }
 
   if (type === "turn.failed") {
+    const messageId =
+      turnMessageId ?? state.lastAssistantItem ?? `turn:${turnId ?? "failed"}`;
+    // Append the error as its own part: the streamed text, tools and reasoning
+    // of this turn must stay visible.
     return {
       type: "message.updated",
       properties: {
         sessionID: sid,
-        messageID: state.lastAssistantItem ?? `turn:${turnId ?? "failed"}`,
+        messageID: messageId,
         info: {
-          id: state.lastAssistantItem ?? `turn:${turnId ?? "failed"}`,
+          id: messageId,
           sessionID: sid,
           role: "assistant",
           finish: "error",
@@ -796,12 +803,9 @@ export function mapCodexStreamMessage(
         },
         parts: [
           {
-            id: state.lastAssistantItem ?? `turn:${turnId ?? "failed"}`,
+            id: `error:${turnId ?? "turn"}`,
             type: "text",
-            text:
-              state.lastAssistantItem && state.assistantText[state.lastAssistantItem]
-                ? state.assistantText[state.lastAssistantItem]
-                : `Codex 错误：${event.message ?? "回合失败"}`,
+            text: `错误：${typeof event.message === "string" ? event.message : "回合失败"}`,
           },
         ],
       },
@@ -810,16 +814,18 @@ export function mapCodexStreamMessage(
 
   if (type === "turn.completed") {
     const status = typeof event.status === "string" ? event.status : "completed";
-    const id = state.lastAssistantItem ?? `turn:${turnId ?? "completed"}`;
-    const text = state.assistantText[id] ?? "";
+    const messageId =
+      turnMessageId ?? state.lastAssistantItem ?? `turn:${turnId ?? "completed"}`;
+    const textId = state.lastAssistantItem ?? `${messageId}:final`;
+    const text = state.assistantText[textId] ?? "";
     const now = atMs(typeof event.at === "string" ? event.at : undefined);
     return {
       type: "message.updated",
       properties: {
         sessionID: sid,
-        messageID: id,
+        messageID: messageId,
         info: {
-          id,
+          id: messageId,
           sessionID: sid,
           role: "assistant",
           finish:
@@ -830,9 +836,7 @@ export function mapCodexStreamMessage(
                 : "stop",
           time: { created: now, completed: now },
         },
-        parts: text
-          ? [{ id, type: "text", text, content: text }]
-          : [],
+        parts: text ? [{ id: textId, type: "text", text, content: text }] : [],
       },
     };
   }
@@ -841,14 +845,15 @@ export function mapCodexStreamMessage(
     const errorText =
       typeof event.message === "string" ? event.message : "Codex 错误";
     if (eventSessionId) {
-      const id = state.lastAssistantItem ?? `error:${Date.now()}`;
+      const messageId =
+        turnMessageId ?? state.lastAssistantItem ?? `error:${Date.now()}`;
       return {
         type: "message.updated",
         properties: {
           sessionID: sid,
-          messageID: id,
+          messageID: messageId,
           info: {
-            id,
+            id: messageId,
             sessionID: sid,
             role: "assistant",
             finish: "error",
@@ -856,9 +861,9 @@ export function mapCodexStreamMessage(
           },
           parts: [
             {
-              id,
+              id: `error:${turnId ?? Date.now()}`,
               type: "text",
-              text: `Codex 错误：${errorText}`,
+              text: `错误：${errorText}`,
             },
           ],
         },

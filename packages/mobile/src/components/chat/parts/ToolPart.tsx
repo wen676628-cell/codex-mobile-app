@@ -276,8 +276,19 @@ function formatGlobExpandedOutput(output: string, maxFiles: number = 5): string 
 	return `${preview}\n…以及另外 ${remaining} 个文件`;
 }
 
+function normalizeToolInput(
+	raw: unknown,
+): Record<string, unknown> | null {
+	// Bridge history sends { changes } / { query }; live Codex tool.started
+	// sends the bare array / string as the input.
+	if (Array.isArray(raw)) return { changes: raw };
+	if (typeof raw === "string") return { query: raw };
+	if (raw && typeof raw === "object") return raw as Record<string, unknown>;
+	return null;
+}
+
 function formatToolDescription(part: ToolPartData): string {
-	const input = part.input;
+	const input = normalizeToolInput(part.input);
 	if (!input) return "";
 	const name = (part.toolName || "").toLowerCase();
 
@@ -289,9 +300,12 @@ function formatToolDescription(part: ToolPartData): string {
 		name === "file_write"
 	) {
 		const changes = Array.isArray(input.changes) ? input.changes : [];
-		const firstChange = changes[0] as { path?: string } | undefined;
+		const firstChange = changes[0] as { path?: string } | string | undefined;
 		const filePath =
-			firstChange?.path || input.filePath || input.file_path || input.path;
+			(typeof firstChange === "string" ? firstChange : firstChange?.path) ||
+			input.filePath ||
+			input.file_path ||
+			input.path;
 		if (typeof filePath === "string") {
 			const base = filePath.split(/[\\/]/).pop() || filePath;
 			return changes.length > 1 ? `${base} 等 ${changes.length} 个文件` : base;

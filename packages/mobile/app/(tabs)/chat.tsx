@@ -6,6 +6,7 @@ import {
 	KeyboardAvoidingView,
 	Platform,
 	Pressable,
+	ScrollView,
 	StyleSheet,
 	Text,
 	View,
@@ -151,6 +152,7 @@ export default function ChatScreen() {
 	const [sessionId, setSessionId] = useState<string | null>(null);
 	const [permissions, setPermissions] = useState<Permission[]>([]);
 	const [historyError, setHistoryError] = useState<string | null>(null);
+	const [scrollSignal, setScrollSignal] = useState(0);
 
 	const [providers, setProviders] = useState<Provider[]>([]);
 	const [modelsMetadata, setModelsMetadata] = useState<
@@ -458,6 +460,7 @@ export default function ChatScreen() {
 						? prev.map((p) => (p.id === permission.id ? permission : p))
 						: [...prev, permission],
 				);
+				Keyboard.dismiss();
 				return;
 			}
 
@@ -877,6 +880,22 @@ export default function ChatScreen() {
 
 		const STUCK_TIMEOUT_MS = 60000;
 		const checkInterval = setInterval(() => {
+			// Waiting for the user to answer an approval (or a turn the bridge
+			// still reports as running) is not a stuck stream.
+			const waitingApproval = permissions.some(
+				(permission) => permission.sessionID === sessionId,
+			);
+			const liveStatus = sessionsRef.current.find(
+				(item) => item.id === sessionId,
+			)?.status;
+			if (
+				waitingApproval ||
+				liveStatus === "waiting_approval" ||
+				liveStatus === "running"
+			) {
+				lastEventTimeRef.current = Date.now();
+				return;
+			}
 			const timeSinceLastEvent = Date.now() - lastEventTimeRef.current;
 			if (
 				lastEventTimeRef.current > 0 &&
@@ -902,7 +921,7 @@ export default function ChatScreen() {
 		}, 10000);
 
 		return () => clearInterval(checkInterval);
-	}, [isLoading]);
+	}, [isLoading, permissions, sessionId]);
 
 	const loadSessionMessages = useCallback(
 		async (id: string) => {
@@ -1125,6 +1144,7 @@ export default function ChatScreen() {
 			}
 
 			setIsLoading(true);
+			lastEventTimeRef.current = Date.now();
 
 			// Build display content showing attachments
 			let displayContent = content;
@@ -1141,11 +1161,16 @@ export default function ChatScreen() {
 			};
 
 			setMessages((prev) => [...prev, userMessage]);
+			setScrollSignal((value) => value + 1);
 
 			try {
 				let currentSessionId = sessionId;
 				if (!currentSessionId) {
 					currentSessionId = await createSession();
+					// The local session id propagates to the tabs context right
+					// after this; treat it as the current session so the switch
+					// effect does not wipe the just-sent bubble.
+					prevContextSessionIdRef.current = currentSessionId;
 					setSessionId(currentSessionId);
 				}
 
@@ -1260,7 +1285,9 @@ export default function ChatScreen() {
 		try {
 			await sessionsApi.interrupt(sessionId);
 			setIsLoading(false);
-			currentAssistantMessageIdRef.current = null;
+			// Keep currentAssistantMessageIdRef and the parts map: the bridge
+			// still sends turn.completed for this turn and it must finalize the
+			// same bubble instead of creating a duplicate one.
 			setMessages((prev) =>
 				prev.map((message) =>
 					message.isStreaming ? { ...message, isStreaming: false } : message,
@@ -1272,7 +1299,6 @@ export default function ChatScreen() {
 			const message = error instanceof Error ? error.message : "停止失败";
 			if (status === 404 || status === 409 || /no active turn/i.test(message)) {
 				setIsLoading(false);
-				currentAssistantMessageIdRef.current = null;
 				setMessages((prev) =>
 					prev.map((item) =>
 						item.isStreaming ? { ...item, isStreaming: false } : item,
@@ -1381,6 +1407,8 @@ export default function ChatScreen() {
 					)}
 					<MessageList
 						messages={visibleMessages}
+						sessionId={sessionId}
+						scrollSignal={scrollSignal}
 						isLoading={isLoading}
 						isLoadingHistory={isLoadingHistory}
 						onRevert={handleRevert}
@@ -1409,15 +1437,23 @@ export default function ChatScreen() {
 							{ backgroundColor: colors.background },
 						]}
 					>
-						{activePermissions.map((permission) => (
-							<PermissionCard
-								key={permission.id}
-								permission={permission}
-								onResponse={(response) =>
-									handlePermissionResponse(permission.id, response)
-								}
-							/>
-						))}
+						<ScrollView
+							style={{ maxHeight: 300 }}
+							contentContainerStyle={{ gap: 4 }}
+							nestedScrollEnabled
+							keyboardShouldPersistTaps="handled"
+							showsVerticalScrollIndicator={false}
+						>
+							{activePermissions.map((permission) => (
+								<PermissionCard
+									key={permission.id}
+									permission={permission}
+									onResponse={(response) =>
+										handlePermissionResponse(permission.id, response)
+									}
+								/>
+							))}
+						</ScrollView>
 					</View>
 				)}
 

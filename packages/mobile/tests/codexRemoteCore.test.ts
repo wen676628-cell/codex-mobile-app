@@ -551,6 +551,45 @@ test("keeps a turn open across agentMessage items until turn.completed", () => {
   expect((finished?.properties.info as { finish?: string })?.finish).toBe("stop");
 });
 
+test("uses one stable assistant message id per turn", () => {
+  const state = createStreamMappingState();
+  const delta = mapCodexStreamMessage(
+    {
+      type: "event",
+      event: { type: "message.delta", sessionId: "s1", turnId: "t1", itemId: "i1", delta: "a" },
+    },
+    "s1",
+    state,
+  );
+  const tool = mapCodexStreamMessage(
+    {
+      type: "event",
+      event: {
+        type: "tool.started",
+        sessionId: "s1",
+        turnId: "t1",
+        itemId: "tool1",
+        name: "commandExecution",
+      },
+    },
+    "s1",
+    state,
+  );
+  const done = mapCodexStreamMessage(
+    {
+      type: "event",
+      event: { type: "turn.completed", sessionId: "s1", turnId: "t1", status: "completed" },
+    },
+    "s1",
+    state,
+  );
+  expect(delta?.properties.messageID).toBe("turn:t1");
+  expect(tool?.properties.messageID).toBe("turn:t1");
+  expect(done?.properties.messageID).toBe("turn:t1");
+  expect((delta?.properties.part as { id?: string }).id).toBe("i1");
+  expect((tool?.properties.part as { id?: string }).id).toBe("tool1");
+});
+
 test("maps reasoning deltas and completion into reasoning parts", () => {
   const state = createStreamMappingState();
   const delta = mapCodexStreamMessage(

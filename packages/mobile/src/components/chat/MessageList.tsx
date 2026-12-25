@@ -1,6 +1,6 @@
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import * as Haptics from "expo-haptics";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
 	NativeScrollEvent,
 	NativeSyntheticEvent,
@@ -16,6 +16,8 @@ import type { Message } from "./types";
 
 type MessageListProps = {
 	messages: Message[];
+	sessionId?: string | null;
+	scrollSignal?: number;
 	isLoading?: boolean;
 	isLoadingHistory?: boolean;
 	onRevert?: (messageId: string) => void;
@@ -29,6 +31,8 @@ type MessageListProps = {
 
 export function MessageList({
 	messages,
+	sessionId,
+	scrollSignal,
 	isLoading,
 	isLoadingHistory,
 	onRevert,
@@ -141,6 +145,16 @@ export function MessageList({
 		},
 		[],
 	);
+
+	// Opening another session or sending a message always returns to the latest
+	// messages instead of keeping the previous scroll position / button.
+	useEffect(() => {
+		setShowScrollButton(false);
+		const timer = setTimeout(() => {
+			listRef.current?.scrollToEnd({ animated: false });
+		}, 40);
+		return () => clearTimeout(timer);
+	}, [sessionId, scrollSignal]);
 
 	const scrollToBottom = useCallback(() => {
 		Haptics.selectionAsync();
