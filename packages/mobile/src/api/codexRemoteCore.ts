@@ -160,6 +160,7 @@ export interface CodexWsMessage {
 
 export interface StreamMappingState {
   assistantText: Record<string, string>;
+  reasoningText?: Record<string, string>;
   toolOutput: Record<string, string>;
   toolName: Record<string, string>;
   toolInput: Record<string, unknown>;
@@ -531,7 +532,13 @@ export function parseCodexDiff(diff: string): CodexDiffFile[] {
 }
 
 export function createStreamMappingState(): StreamMappingState {
-  return { assistantText: {}, toolOutput: {}, toolName: {}, toolInput: {} };
+  return {
+    assistantText: {},
+    reasoningText: {},
+    toolOutput: {},
+    toolName: {},
+    toolInput: {},
+  };
 }
 
 function eventSession(
@@ -592,6 +599,40 @@ export function mapCodexStreamMessage(
         messageID: itemId,
         info: { id: itemId, sessionID: sid, role: "assistant" },
         part: { id: itemId, type: "text", text, content: text },
+      },
+    };
+  }
+
+  if (type === "reasoning.delta" && itemId) {
+    const delta = typeof event.delta === "string" ? event.delta : "";
+    state.reasoningText = state.reasoningText ?? {};
+    const text = (state.reasoningText[itemId] ?? "") + delta;
+    state.reasoningText[itemId] = text;
+    return {
+      type: "message.part.updated",
+      properties: {
+        sessionID: sid,
+        messageID: itemId,
+        info: { id: itemId, sessionID: sid, role: "assistant" },
+        part: { id: itemId, type: "reasoning", text, content: text },
+      },
+    };
+  }
+
+  if (type === "reasoning.completed" && itemId) {
+    state.reasoningText = state.reasoningText ?? {};
+    const text =
+      typeof event.text === "string"
+        ? event.text
+        : (state.reasoningText[itemId] ?? "");
+    state.reasoningText[itemId] = text;
+    return {
+      type: "message.part.updated",
+      properties: {
+        sessionID: sid,
+        messageID: itemId,
+        info: { id: itemId, sessionID: sid, role: "assistant" },
+        part: { id: itemId, type: "reasoning", text, content: text },
       },
     };
   }

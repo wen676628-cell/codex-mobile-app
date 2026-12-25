@@ -551,6 +551,34 @@ test("keeps a turn open across agentMessage items until turn.completed", () => {
   expect((finished?.properties.info as { finish?: string })?.finish).toBe("stop");
 });
 
+test("maps reasoning deltas and completion into reasoning parts", () => {
+  const state = createStreamMappingState();
+  const delta = mapCodexStreamMessage(
+    {
+      type: "event",
+      event: { type: "reasoning.delta", sessionId: "s1", itemId: "r1", delta: "先看" },
+    },
+    "s1",
+    state,
+  );
+  expect(delta?.type).toBe("message.part.updated");
+  const dp = delta?.properties.part as { type?: string; text?: string } | undefined;
+  expect(dp?.type).toBe("reasoning");
+  expect(dp?.text).toBe("先看");
+
+  const completed = mapCodexStreamMessage(
+    {
+      type: "event",
+      event: { type: "reasoning.completed", sessionId: "s1", itemId: "r1", text: "先看代码" },
+    },
+    "s1",
+    state,
+  );
+  const cp = completed?.properties.part as { type?: string; text?: string } | undefined;
+  expect(cp?.type).toBe("reasoning");
+  expect(cp?.text).toBe("先看代码");
+});
+
 test("maps approval resolution and file-change file lists", () => {
   const state = createStreamMappingState();
   const requested = mapCodexStreamMessage(
