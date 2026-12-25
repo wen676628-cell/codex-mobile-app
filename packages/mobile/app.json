@@ -2,7 +2,7 @@
   "expo": {
     "name": "Codex Mobile",
     "slug": "codex-mobile-remote",
-    "version": "1.7.1",
+    "version": "1.7.2",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": [
@@ -24,7 +24,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "dev.ayan.codexmobile",
-      "buildNumber": "14",
+      "buildNumber": "15",
       "infoPlist": {
         "NSCameraUsageDescription": "Codex Mobile 需要相机权限来扫描 Codex Bridge 配对二维码",
         "NSFaceIDUsageDescription": "Codex Mobile 使用面容 ID 保护你的 Bridge 登录令牌",
@@ -47,7 +47,7 @@
     },
     "android": {
       "package": "dev.ayan.codexmobile",
-      "versionCode": 14,
+      "versionCode": 15,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#FFFFFF"
@@ -55,7 +55,8 @@
       "permissions": [
         "android.permission.CAMERA",
         "android.permission.RECORD_AUDIO",
-        "android.permission.USE_BIOMETRIC"
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.REQUEST_INSTALL_PACKAGES"
       ],
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW"

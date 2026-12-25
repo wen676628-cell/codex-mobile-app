@@ -3,6 +3,8 @@ export const MOBILE_RELEASE_REPO = "wen676628-cell/codex-mobile-app";
 export interface MobileReleaseAsset {
 	name: string;
 	browser_download_url: string;
+	size?: number;
+	digest?: string;
 }
 
 export interface MobileRelease {
@@ -21,6 +23,20 @@ export interface AppUpdateInfo {
 	releaseUrl: string;
 	downloadUrl: string;
 	publishedAt?: string;
+	/** Release notes from the GitHub release body, shown inside the app. */
+	releaseNotes?: string;
+	/** Exact APK/IPA size reported by GitHub, used to validate the download. */
+	sizeBytes?: number;
+	/** SHA-256 from the release asset digest when GitHub provides one. */
+	sha256?: string;
+	/** Whether a platform installer file exists (otherwise only the release page). */
+	directDownload: boolean;
+}
+
+export interface AppUpdateCheckResult {
+	update: AppUpdateInfo | null;
+	/** True when the check itself could not run (offline, API error). */
+	failed: boolean;
 }
 
 export type MobilePlatform = "android" | "ios";
@@ -49,20 +65,23 @@ export function isNewerVersion(candidate: string, current: string): boolean {
 	return compareVersions(candidate, current) > 0;
 }
 
-function findDownloadUrl(release: MobileRelease, platform: MobilePlatform): string {
+export function parseSha256Digest(digest?: string): string | undefined {
+	if (typeof digest !== "string") return undefined;
+	const match = digest.match(/^sha256:([a-f0-9]{64})$/i);
+	return match ? match[1].toLowerCase() : undefined;
+}
+
+function findDownloadAsset(
+	release: MobileRelease,
+	platform: MobilePlatform,
+): MobileReleaseAsset | undefined {
 	const assets = release.assets ?? [];
 	if (platform === "android") {
-		return (
-			assets.find((asset) => /android\.apk$/i.test(asset.name))
-				?.browser_download_url ?? release.html_url
-		);
+		return assets.find((asset) => /android\.apk$/i.test(asset.name));
 	}
 	return (
-		assets.find((asset) => /ios-unsigned\.ipa$/i.test(asset.name))
-			?.browser_download_url ??
+		assets.find((asset) => /ios-unsigned\.ipa$/i.test(asset.name)) ??
 		assets.find((asset) => /ios-simulator\.zip$/i.test(asset.name))
-			?.browser_download_url ??
-		release.html_url
 	);
 }
 
@@ -88,19 +107,27 @@ export function selectAvailableUpdate(
 
 	const latest = candidates[0];
 	if (!latest) return null;
+	const asset = findDownloadAsset(latest.release, platform);
 	return {
 		version: latest.version,
 		tagName: latest.release.tag_name,
 		releaseUrl: latest.release.html_url,
-		downloadUrl: findDownloadUrl(latest.release, platform),
+		downloadUrl: asset?.browser_download_url ?? latest.release.html_url,
 		publishedAt: latest.release.published_at,
+		releaseNotes: latest.release.body?.trim() || undefined,
+		sizeBytes:
+			typeof asset?.size === "number" && asset.size > 0
+				? asset.size
+				: undefined,
+		sha256: parseSha256Digest(asset?.digest),
+		directDownload: Boolean(asset),
 	};
 }
 
 export async function fetchAvailableUpdate(
 	currentVersion: string,
 	platform: MobilePlatform,
-): Promise<AppUpdateInfo | null> {
+): Promise<AppUpdateCheckResult> {
 	const controller = new AbortController();
 	const timer = setTimeout(() => controller.abort(), 8000);
 	try {
@@ -113,12 +140,15 @@ export async function fetchAvailableUpdate(
 				},
 			},
 		);
-		if (!response.ok) return null;
+		if (!response.ok) return { update: null, failed: true };
 		const releases = (await response.json()) as MobileRelease[];
-		if (!Array.isArray(releases)) return null;
-		return selectAvailableUpdate(releases, currentVersion, platform);
+		if (!Array.isArray(releases)) return { update: null, failed: true };
+		return {
+			update: selectAvailableUpdate(releases, currentVersion, platform),
+			failed: false,
+		};
 	} catch {
-		return null;
+		return { update: null, failed: true };
 	} finally {
 		clearTimeout(timer);
 	}

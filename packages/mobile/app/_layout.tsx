@@ -1,18 +1,15 @@
 import "../src/styles/index.css";
 
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useFonts } from "expo-font";
-import * as Linking from "expo-linking";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
-import { Alert, Platform } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import packageJson from "../package.json";
-import { fetchAvailableUpdate } from "../src/lib/appUpdates";
+import { AppUpdateDialog } from "../src/components/updates/AppUpdateDialog";
+import { useAppUpdateStore } from "../src/stores/useAppUpdateStore";
 import { ThemeProvider, useTheme } from "../src/theme";
 
 // Keep the splash screen visible until we explicitly hide it
@@ -21,52 +18,16 @@ SplashScreen.preventAutoHideAsync();
 
 function RootLayoutContent() {
 	const { colors, isDark } = useTheme();
+	const checkForUpdates = useAppUpdateStore((state) => state.check);
 
 	useEffect(() => {
-		let active = true;
+		// Silent check shortly after launch; the dialog only appears when a
+		// newer release exists and this version was not dismissed before.
 		const timer = setTimeout(() => {
-			void (async () => {
-				const platform = Platform.OS === "ios" ? "ios" : "android";
-				const update = await fetchAvailableUpdate(packageJson.version, platform);
-				if (!active || !update) return;
-
-				const dismissedKey = `@codex-mobile/dismissed-update:${update.version}`;
-				const dismissed = await AsyncStorage.getItem(dismissedKey).catch(
-					() => null,
-				);
-				if (!active || dismissed) return;
-
-				const targetUrl =
-					platform === "android" ? update.downloadUrl : update.releaseUrl;
-				Alert.alert(
-					`发现新版本：v${update.version}`,
-					platform === "android"
-						? "有新的已签名 Android 版本可用，直接安装即可更新并保留数据。"
-						: "GitHub 上有新的 iOS 版本，打开发布页下载并重新签名 IPA。",
-					[
-						{
-							text: "稍后",
-							style: "cancel",
-							onPress: () => {
-								void AsyncStorage.setItem(dismissedKey, "1").catch(() => {});
-							},
-						},
-						{
-							text: "更新",
-							onPress: () => {
-								void Linking.openURL(targetUrl).catch(() => {});
-							},
-						},
-					],
-				);
-			})();
+			void checkForUpdates();
 		}, 1500);
-
-		return () => {
-			active = false;
-			clearTimeout(timer);
-		};
-	}, []);
+		return () => clearTimeout(timer);
+	}, [checkForUpdates]);
 
 	return (
 		<>
@@ -91,6 +52,7 @@ function RootLayoutContent() {
 					}}
 				/>
 			</Stack>
+			<AppUpdateDialog />
 			<StatusBar style={isDark ? "light" : "dark"} />
 		</>
 	);

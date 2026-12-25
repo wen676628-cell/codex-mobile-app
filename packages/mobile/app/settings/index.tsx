@@ -1,41 +1,33 @@
 import * as Linking from "expo-linking";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
-import { Alert, Platform } from "react-native";
+import { useEffect } from "react";
+import { Alert } from "react-native";
 import {
 	SettingsGroup,
 	SettingsRow,
 	SettingsScreen,
 } from "@/components/settings";
 import { BridgeHealthCard } from "@/components/settings/BridgeHealthCard";
-import {
-	fetchAvailableUpdate,
-	type AppUpdateInfo,
-} from "@/lib/appUpdates";
 import { bridgeLabel } from "@/lib/agentBrand";
+import { useAppUpdateStore } from "@/stores/useAppUpdateStore";
 import { useConnectionStore } from "@/stores/useConnectionStore";
 import packageJson from "../../package.json";
 
 export default function SettingsIndexScreen() {
 	const { disconnect, mode, isConnected, backend } = useConnectionStore();
 	const isCodex = mode === "codex";
-	const [updateInfo, setUpdateInfo] = useState<AppUpdateInfo | null>(null);
-	const [checkingUpdate, setCheckingUpdate] = useState(true);
-	const platform = Platform.OS === "ios" ? "ios" : "android";
+	const updateInfo = useAppUpdateStore((state) => state.update);
+	const updateStatus = useAppUpdateStore((state) => state.status);
+	const upToDate = useAppUpdateStore((state) => state.upToDate);
+	const checkForUpdates = useAppUpdateStore((state) => state.check);
+	const openUpdateDialog = useAppUpdateStore((state) => state.openDialog);
 
 	useEffect(() => {
-		let active = true;
-		fetchAvailableUpdate(packageJson.version, platform)
-			.then((info) => {
-				if (active) setUpdateInfo(info);
-			})
-			.finally(() => {
-				if (active) setCheckingUpdate(false);
-			});
-		return () => {
-			active = false;
-		};
-	}, [platform]);
+		const state = useAppUpdateStore.getState();
+		if (!state.update) {
+			void state.check();
+		}
+	}, []);
 
 	const handleDisconnect = () => {
 		Alert.alert(
@@ -63,38 +55,12 @@ export default function SettingsIndexScreen() {
 		);
 	};
 
-	const openUpdateTarget = (info: AppUpdateInfo) => {
-		const targetUrl =
-			platform === "android" ? info.downloadUrl : info.releaseUrl;
-		void Linking.openURL(targetUrl).catch(() => {});
-	};
-
 	const handleCheckForUpdates = async () => {
 		if (updateInfo) {
-			openUpdateTarget(updateInfo);
+			openUpdateDialog();
 			return;
 		}
-		setCheckingUpdate(true);
-		const info = await fetchAvailableUpdate(packageJson.version, platform);
-		setCheckingUpdate(false);
-		if (!info) {
-			Alert.alert("Codex Mobile", "你已经在使用最新版本。");
-			return;
-		}
-		setUpdateInfo(info);
-		Alert.alert(
-			`发现新版本：v${info.version}`,
-			platform === "android"
-				? "下载已签名 APK 并覆盖安装，保留现有数据。"
-				: "打开发布页下载更新后的 iOS 安装包。",
-			[
-				{ text: "稍后", style: "cancel" },
-				{
-					text: "更新",
-					onPress: () => openUpdateTarget(info),
-				},
-			],
-		);
+		await checkForUpdates({ manual: true });
 	};
 
 	return (
@@ -158,9 +124,13 @@ export default function SettingsIndexScreen() {
 					value={
 						updateInfo
 							? `v${updateInfo.version}`
-							: checkingUpdate
+							: updateStatus === "checking"
 								? "检查中…"
-								: "已是最新版本"
+								: updateStatus === "downloading"
+									? "下载中…"
+									: upToDate
+										? "已是最新版本"
+										: undefined
 					}
 					onPress={() => {
 						void handleCheckForUpdates();

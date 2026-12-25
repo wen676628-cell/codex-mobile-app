@@ -40,6 +40,7 @@ import {
   compareVersions,
   isNewerVersion,
   normalizeReleaseVersion,
+  parseSha256Digest,
   selectAvailableUpdate,
 } from "../src/lib/appUpdates";
 
@@ -726,4 +727,53 @@ test("selects newer stable mobile releases and the platform download asset", () 
   const ios = selectAvailableUpdate(releases, "1.6.0", "ios");
   expect(ios?.downloadUrl).toBe("https://example.test/app.ipa");
   expect(selectAvailableUpdate(releases, "1.6.1", "android")).toBeNull();
+});
+
+test("exposes APK metadata and release notes for in-app installs", () => {
+  const releases = [
+    {
+      tag_name: "codex-mobile-v1.8.0",
+      html_url: "https://github.com/example/releases/v1.8.0",
+      body: "  ## 更新内容\n- 应用内下载并安装\n  ",
+      prerelease: false,
+      draft: false,
+      assets: [
+        {
+          name: "CodexMobile-1.8.0-android.apk",
+          browser_download_url: "https://example.test/app-1.8.0.apk",
+          size: 48_234_496,
+          digest: "sha256:" + "a".repeat(64),
+        },
+      ],
+    },
+  ];
+
+  const update = selectAvailableUpdate(releases, "1.7.2", "android");
+  expect(update?.directDownload).toBe(true);
+  expect(update?.sizeBytes).toBe(48_234_496);
+  expect(update?.sha256).toBe("a".repeat(64));
+  expect(update?.releaseNotes).toContain("应用内下载并安装");
+  expect(update?.downloadUrl).toBe("https://example.test/app-1.8.0.apk");
+
+  const noAsset = selectAvailableUpdate(
+    [
+      {
+        tag_name: "codex-mobile-v1.8.0",
+        html_url: "https://github.com/example/releases/v1.8.0",
+        prerelease: false,
+        draft: false,
+        assets: [],
+      },
+    ],
+    "1.7.2",
+    "android",
+  );
+  expect(noAsset?.directDownload).toBe(false);
+  expect(noAsset?.downloadUrl).toBe(
+    "https://github.com/example/releases/v1.8.0",
+  );
+
+  expect(parseSha256Digest("sha256:" + "B".repeat(64))).toBe("b".repeat(64));
+  expect(parseSha256Digest("md5:abc")).toBeUndefined();
+  expect(parseSha256Digest(undefined)).toBeUndefined();
 });

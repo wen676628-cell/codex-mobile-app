@@ -17,7 +17,7 @@ export default {
   expo: {
     name: getAppName(),
     slug: 'codex-mobile-remote',
-    version: '1.7.1',
+    version: '1.7.2',
     orientation: 'portrait',
     icon: './assets/icon.png',
     scheme: ['codexmobile', 'codexremote', 'opencode'],
@@ -32,7 +32,7 @@ export default {
     ios: {
       supportsTablet: true,
       bundleIdentifier: getBundleId(),
-      buildNumber: '14',
+      buildNumber: '15',
       infoPlist: {
         NSCameraUsageDescription:
           'Codex Mobile 需要相机权限来扫描 Codex Bridge 配对二维码',
@@ -58,7 +58,7 @@ export default {
     },
     android: {
       package: getBundleId(),
-      versionCode: 14,
+      versionCode: 15,
       adaptiveIcon: {
         foregroundImage: './assets/adaptive-icon.png',
         backgroundColor: '#FFFFFF',
@@ -67,6 +67,7 @@ export default {
         'android.permission.CAMERA',
         'android.permission.RECORD_AUDIO',
         'android.permission.USE_BIOMETRIC',
+        'android.permission.REQUEST_INSTALL_PACKAGES',
       ],
       blockedPermissions: ['android.permission.SYSTEM_ALERT_WINDOW'],
       usesCleartextTraffic: true,
@@ -75,6 +76,7 @@ export default {
     plugins: [
       'expo-router',
       './plugins/withAndroidCleartext',
+      './plugins/withAndroidUpdateQueries',
       [
         'expo-splash-screen',
         {
